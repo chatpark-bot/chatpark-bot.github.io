@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chatpark · Kick yayının için hepsi bir arada</title>
+<meta name="description" content="Chatpark: Kick yayıncıları için chat oyunları, widget'lar, uyarılar, sohbet botu, sadakat sistemi ve entegrasyonlar. Windows uygulaması.">
+<meta property="og:title" content="Chatpark · Kick yayının için hepsi bir arada">
+<meta property="og:description" content="11 chat oyunu, 19 widget, uyarılar, sohbet botu, sadakat mağazası, Discord/Spotify/OBS entegrasyonları. Windows uygulaması.">
+<meta property="og:image" content="img/k-widgetlar.webp">
+<link rel="icon" href="img/favicon.png">
+<style>
+@font-face { font-family: "Pixelify Sans"; font-weight: 700; font-display: swap; src: url(fonts/pixelify-sans-latin-ext-700-normal.woff2) format("woff2"); unicode-range: U+0100-02AF; }
+@font-face { font-family: "Pixelify Sans"; font-weight: 700; font-display: swap; src: url(fonts/pixelify-sans-latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+2000-206F; }
+@font-face { font-family: "Inter"; font-weight: 100 900; font-display: swap; src: url(fonts/inter-latin-ext-wght-normal.woff2) format("woff2"); unicode-range: U+0100-02AF; }
+@font-face { font-family: "Inter"; font-weight: 100 900; font-display: swap; src: url(fonts/inter-latin-wght-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+2000-206F; }
+:root {
+  --bg: #0b0d14; --panel: #131722; --panel2: #1a1f2d; --cizgi: #252b3b; --cizgi2: #323a4f;
+  --yazi: #eceff6; --yazi2: #c3c9d8; --soluk: #8790a6; --vurgu: #ffcc3d; --kick: #53fc18;
+  --marka: "Pixelify Sans", "Inter", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--yazi); font: 16px/1.6 "Inter", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+img, video { display: block; max-width: 100%; }
+.kap { width: min(1160px, 100% - 40px); margin: 0 auto; }
+
+/* üst çubuk */
+.nav { position: sticky; top: 0; z-index: 10; background: rgba(11,13,20,.82); backdrop-filter: blur(12px); border-bottom: 1px solid var(--cizgi); }
+.nav .kap { display: flex; align-items: center; gap: 24px; height: 64px; }
+.logo { display: flex; align-items: center; gap: 10px; font: 700 22px var(--marka); text-decoration: none; }
+.logo img { width: 28px; height: 28px; image-rendering: pixelated; }
+.nav nav { display: flex; gap: 22px; margin-left: auto; font-size: 14.5px; color: var(--yazi2); }
+.nav nav a { text-decoration: none; } .nav nav a:hover { color: var(--yazi); }
+.dil { display: flex; background: var(--panel); border: 1px solid var(--cizgi); border-radius: 10px; padding: 3px; }
+.dil button { background: none; border: 0; color: var(--soluk); font: 700 12.5px inherit; font-family: inherit; padding: 5px 10px; border-radius: 7px; cursor: pointer; }
+.dil button.secili { background: var(--panel2); color: var(--yazi); }
+.nav .indir.kucuk { padding: 8px 14px; font-size: 14px; border-radius: 10px; box-shadow: none; }
+
+/* hero */
+.hero { padding: 72px 0 36px; position: relative; overflow: hidden; }
+.hero::before { content: ""; position: absolute; inset: -40% -10% auto; height: 120%; background: radial-gradient(closest-side, rgba(255,204,61,.12), transparent 70%), radial-gradient(closest-side at 80% 30%, rgba(83,252,24,.08), transparent 70%); pointer-events: none; }
+.hero .kap { display: grid; grid-template-columns: 1fr 1.1fr; gap: 48px; align-items: center; position: relative; }
+.rozet { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--kick); }
+.rozet i { width: 8px; height: 8px; border-radius: 50%; background: var(--kick); box-shadow: 0 0 10px var(--kick); }
+h1 { font: 700 clamp(40px, 6vw, 64px)/1.04 var(--marka); margin: 16px 0 18px; letter-spacing: .5px; }
+h1 span { color: var(--vurgu); }
+.alt { font-size: 18.5px; color: var(--yazi2); max-width: 540px; margin: 0 0 30px; }
+.indir { display: inline-flex; align-items: center; gap: 14px; background: var(--vurgu); color: #17130a; text-decoration: none; font-weight: 800; font-size: 17px; padding: 15px 26px; border-radius: 14px; box-shadow: 0 10px 34px rgba(255,204,61,.25); transition: transform .15s, box-shadow .15s; }
+.indir:hover { transform: translateY(-2px); box-shadow: 0 14px 40px rgba(255,204,61,.35); }
+.indir svg { width: 22px; height: 22px; flex-shrink: 0; }
+.indir small { display: block; font-size: 12px; font-weight: 650; opacity: .7; }
+.indir-not { font-size: 13px; color: var(--soluk); margin-top: 14px; }
+.ekran { border-radius: 18px; overflow: hidden; border: 1px solid var(--cizgi2); box-shadow: 0 30px 80px rgba(0,0,0,.55); background: #000; aspect-ratio: 900 / 588; }
+.ekran video { width: 100%; height: 100%; object-fit: cover; }
+
+/* sayılar */
+.hero .sayilar { grid-column: 1 / -1; }
+.sayilar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--cizgi); border: 1px solid var(--cizgi); border-radius: 16px; overflow: hidden; margin-top: 52px; }
+.sayilar div { background: var(--panel); padding: 20px 22px; }
+.sayilar b { display: block; font: 700 34px/1 var(--marka); color: var(--vurgu); }
+.sayilar span { color: var(--yazi2); font-size: 14.5px; }
+
+/* bölümler */
+section.bolum { padding: 80px 0; }
+.bolum h2 { font: 700 clamp(28px, 4vw, 40px)/1.1 var(--marka); margin: 0 0 10px; }
+.bolum .ac { color: var(--soluk); margin: 0 0 36px; max-width: 660px; }
+code { font: 600 13.5px ui-monospace, Consolas, monospace; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); padding: 1px 6px; border-radius: 6px; color: #ffe08a; }
+
+/* kategoriler */
+.kat { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 24px; align-items: start; }
+.kat-liste { display: grid; gap: 4px; position: sticky; top: 84px; }
+.kat-liste button { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: none; border: 1px solid transparent; color: var(--yazi2); font: 650 15.5px inherit; font-family: inherit; padding: 12px 14px; border-radius: 12px; cursor: pointer; transition: background .15s, color .15s; }
+.kat-liste button:hover { background: var(--panel); color: var(--yazi); }
+.kat-liste button.secili { background: var(--panel); border-color: var(--cizgi2); color: var(--yazi); }
+.kat-liste button .ki { width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; background: var(--panel2); font-size: 17px; flex-shrink: 0; }
+.kat-liste button.secili .ki { background: rgba(255,204,61,.14); }
+.kat-liste button small { display: block; font-size: 12.5px; color: var(--soluk); font-weight: 550; }
+.kat-detay { background: var(--panel); border: 1px solid var(--cizgi); border-radius: 20px; overflow: hidden; }
+.kat-ust { padding: 28px 30px 22px; }
+.kat-ust h3 { font: 700 26px/1.15 var(--marka); margin: 0 0 8px; }
+.kat-ust > p { color: var(--yazi2); margin: 0 0 18px; max-width: 680px; }
+.maddeler { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 26px; margin: 0; padding: 0; list-style: none; }
+.maddeler li { position: relative; padding-left: 22px; color: var(--yazi2); font-size: 15px; line-height: 1.5; }
+.maddeler li::before { content: ""; position: absolute; left: 2px; top: 8px; width: 8px; height: 8px; border-radius: 2px; background: var(--vurgu); }
+.maddeler b { color: var(--yazi); font-weight: 700; }
+.etiketler { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 18px; }
+.etiketler span { font-size: 13px; color: var(--yazi2); background: var(--panel2); border: 1px solid var(--cizgi); padding: 4px 9px; border-radius: 6px; }
+.kat-gorsel { border-top: 1px solid var(--cizgi); background: #0e111a; padding: 22px 30px 0; }
+.kat-gorsel img { border-radius: 12px 12px 0 0; border: 1px solid var(--cizgi2); border-bottom: 0; box-shadow: 0 -10px 40px rgba(0,0,0,.35); width: 100%; }
+.kat-gorsel.telefon { display: flex; justify-content: center; padding-top: 26px; }
+.kat-gorsel.telefon img { width: 300px; border-radius: 26px 26px 0 0; border-width: 6px; border-color: #2a3042; }
+.kat-detay.gir .kat-ust, .kat-detay.gir .kat-gorsel { animation: gir .35s ease both; }
+.kat-detay.gir .kat-gorsel { animation-delay: .05s; }
+@keyframes gir { from { opacity: 0; transform: translateY(8px); } }
+
+/* oyunlar */
+.oyunlar { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+.oyun { background: var(--panel); border: 1px solid var(--cizgi); border-radius: 16px; overflow: hidden; transition: transform .15s, border-color .15s; }
+.oyun:hover { transform: translateY(-3px); border-color: var(--cizgi2); }
+.oyun img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; background: #1a1f2d; }
+.oyun div { padding: 14px 16px 16px; }
+.oyun h3 { margin: 0; font-size: 17px; display: flex; align-items: center; gap: 8px; }
+.oyun h3 em { font-style: normal; font-size: 11px; font-weight: 750; color: var(--kick); border: 1px solid rgba(83,252,24,.35); padding: 1px 7px; border-radius: 5px; }
+.oyun p { margin: 6px 0 0; color: var(--soluk); font-size: 14px; line-height: 1.5; }
+
+.son { text-align: center; padding: 80px 0; background: linear-gradient(180deg, transparent, rgba(255,204,61,.05)); border-top: 1px solid var(--cizgi); }
+.son h2 { font: 700 clamp(28px, 4vw, 40px)/1.1 var(--marka); margin: 0 0 10px; }
+.son p { color: var(--soluk); margin: 0 0 26px; }
+footer { border-top: 1px solid var(--cizgi); padding: 26px 0 40px; color: var(--soluk); font-size: 13.5px; }
+footer .kap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+@media (max-width: 980px) {
+  .kat { grid-template-columns: 1fr; }
+  .kat-liste { position: static; display: flex; overflow-x: auto; gap: 6px; padding-bottom: 6px; scrollbar-width: none; }
+  .kat-liste button { width: auto; white-space: nowrap; padding: 9px 12px; }
+  .kat-liste button small { display: none; }
+  .kat-liste button .ki { width: 28px; height: 28px; font-size: 15px; }
+}
+@media (max-width: 900px) {
+  .hero .kap { grid-template-columns: 1fr; }
+  .sayilar { grid-template-columns: 1fr 1fr; }
+  .maddeler { grid-template-columns: 1fr; }
+  .nav nav, .nav .indir.kucuk { display: none; }
+  .dil { margin-left: auto; }
+  .kat-ust { padding: 22px 20px 18px; } .kat-gorsel { padding: 16px 16px 0; }
+}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="kap">
+    <a class="logo" href="#"><img src="img/favicon.png" alt="">Chatpark</a>
+    <nav><a href="#neler" data-t="nNeler">Neler var</a><a href="#oyunlar" data-t="nOyunlar">Oyunlar</a></nav>
+    <div class="dil"><button data-dil="tr" class="secili">TR</button><button data-dil="en">EN</button></div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="kap">
+    <div>
+      <span class="rozet"><i></i><span data-t="rozet">Kick yayıncıları için</span></span>
+      <h1 data-t-html="baslik">Kick yayının için<br><span>hepsi bir arada</span></h1>
+      <p class="alt" data-t="alt">Chat oyunları, widget'lar, uyarılar, sohbet botu, sadakat mağazası ve entegrasyonlar. Ayrı ayrı sitelere üye olmana gerek yok; hepsi tek uygulamada.</p>
+      <a class="indir" id="indir" href="https://github.com/tandeniza/chatpark-surumler/releases/latest">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>
+        <span><span data-t="indir">Windows için indir</span><small id="surum">&nbsp;</small></span>
+      </a>
+      <p class="indir-not" data-t="indirNot">Windows 10 / 11</p>
+    </div>
+    <div class="ekran"><video src="img/tanitim.webm" autoplay muted loop playsinline></video></div>
+  </div>
+  <div class="kap"><div class="sayilar" id="sayilar"></div></div>
+</section>
+
+<section class="bolum" id="neler">
+  <div class="kap">
+    <h2 data-t="nelerBaslik">Yayında ihtiyacın olan her şey</h2>
+    <p class="ac" data-t="nelerAc">Bir kategori seç, içinde neler olduğuna bak. Hepsi tek bir panelden yönetilir.</p>
+    <div class="kat">
+      <div class="kat-liste" id="katListe" role="tablist"></div>
+      <div class="kat-detay" id="katDetay" role="tabpanel"></div>
+    </div>
+  </div>
+</section>
+
+<section class="bolum" id="oyunlar" style="background:linear-gradient(180deg,transparent,rgba(255,255,255,.015),transparent)">
+  <div class="kap">
+    <h2 data-t="oyunBaslik">11 oyun, hepsi chat'ten</h2>
+    <p class="ac" data-t="oyunAc">Aynı anda bir ana oyun çalışır; Çark onunla birlikte açık kalabilir. Her oyunun görünümü, komutları, sesleri ve chat mesajları panelden ayarlanır.</p>
+    <div class="oyunlar" id="oyunListe"></div>
+  </div>
+</section>
+
+<section class="son">
+  <div class="kap">
+    <h2 data-t="sonBaslik">Bu akşamki yayında dene</h2>
+    <p data-t="sonAc">İndir, Kick ile giriş yap, yayına başla.</p>
+    <a class="indir" id="indir2" href="https://github.com/tandeniza/chatpark-surumler/releases/latest">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>
+      <span data-t="indir">Windows için indir</span>
+    </a>
+  </div>
+</section>
+
+<footer><div class="kap"><span>© 2026 Chatpark</span><span data-t="altBilgi">Chatpark, Kick'in resmî bir ürünü değildir.</span></div></footer>
+
+<script>
+const SAYILAR = [['11', 'chat oyunu', 'chat games'], ['19', 'widget', 'widgets'], ['6', 'uyarı türü', 'alert types'], ['9', 'entegrasyon', 'integrations']];
+
+// kategori: [id, simge, TR ad, EN ad, TR kısa, EN kısa, TR açıklama, EN açıklama, [TR madde], [EN madde], görsel, [etiket], telefon?]
+const KATEGORI = [
+  ['oyunlar', '🎮', 'Chat oyunları', 'Chat games', '11 oyun, komutla oynanır', '11 games, played by command',
+   'İzleyiciler chat\'e komut yazarak oynar; sonuçları bot chat\'e yazar, skor tablosu ekranda.',
+   'Viewers play by typing commands in chat; the bot posts results and the scoreboard shows on screen.',
+   ['<b>Atla, Arena, Bilye, Boss</b> gibi aksiyon oyunları', '<b>Bilgi, Kelime, Tabu, Çizim</b> gibi tahmin oyunları', '<b>Çark</b>: Kick kanal puanıyla ödül çarkı, ana oyunla birlikte', 'Abonelere özel tepkiler: altın paraşüt, altın zırh, süper vuruş', 'Otomatik program: oyunlar sırayla kendiliğinden gelir', 'Her oyunun görünümü, sesi ve mesajları ayarlanır'],
+   ['Action games like <b>Drop, Arena, Marble Race, Boss</b>', 'Guessing games like <b>Trivia, Word Guess, Taboo, Draw</b>', '<b>Wheel</b>: a prize wheel spun with Kick channel points, alongside the main game', 'Special reactions for subs: golden parachute, golden armor, super hits', 'Auto schedule: games rotate on their own', 'Every game\'s look, sounds and messages are customizable'],
+   'k-kutuphane.webp'],
+  ['widgetlar', '🧩', 'Widget\'lar', 'Widgets', '19 widget, tek tıkla aç', '19 widgets, one click on',
+   'Yayın ekranını süsleyen ve izleyiciyi işin içine katan araçlar. Aç, ayarla, ekranda.',
+   'Tools that dress up your stream and pull viewers in. Turn it on, style it, it\'s on screen.',
+   ['<b>Takipçi, abone ve bağış hedefleri</b>', '<b>Chat overlay</b>, ekranda emojiler ve emoji kombosu', '<b>Anket, çekiliş, hype treni, subathon</b>', '<b>Şu an çalan</b>: Spotify şarkısı kapağıyla', '<b>TTS</b>: mesajları sesli okut', 'Her widget için renk, konum, boyut ve tema'],
+   ['<b>Follower, sub and donation goals</b>', '<b>Chat overlay</b>, on-screen emotes and emote combos', '<b>Polls, giveaways, hype train, subathon</b>', '<b>Now playing</b>: your Spotify song with its cover', '<b>TTS</b>: read messages aloud', 'Color, position, size and theme for every widget'],
+   'k-widgetlar.webp',
+   ['Takipçi Hedefi', 'Abone Hedefi', 'Bağış Hedefi', 'Chat Overlay', 'Aktivite Akışı', 'Anketler', 'Çekilişler', 'Ekranda Emojiler', 'Emoji Kombosu', 'Etkinlik Etiketleri', 'Hype Treni', 'İzleyici Sayacı', 'Kapanış Jeneriği', 'Sabitlenmiş Mesajlar', 'Shoutout', 'Şu An Çalan', 'Subathon', 'Kupa', 'TTS'],
+   ['Follower Goal', 'Sub Goal', 'Donation Goal', 'Chat Overlay', 'Activity Feed', 'Polls', 'Giveaways', 'On-screen Emotes', 'Emote Combo', 'Event Labels', 'Hype Train', 'Viewer Count', 'End Credits', 'Pinned Messages', 'Shoutout', 'Now Playing', 'Subathon', 'Trophy', 'TTS']],
+  ['uyarilar', '🔔', 'Uyarılar', 'Alerts', 'Takip, abone, bağış, raid', 'Follows, subs, donations, raids',
+   'Biri takip ettiğinde, abone olduğunda, hediye attığında, raid ya da bağış geldiğinde ekranda kutlama.',
+   'An on-screen celebration when someone follows, subscribes, gifts, raids or donates.',
+   ['<b>6 tür</b>: abone, hediye abonelik, takip, raid, bağış, KICKs', 'Her tür için ayrı stil, animasyon, görsel ve ses', 'Kendi GIF\'ini ve sesini yükle ya da hazır seslerden seç', 'Mesajı sesli okutma (TTS)', 'Miktara göre farklı uyarı (varyantlar)', 'Test düğmeleriyle yayından önce dene'],
+   ['<b>6 types</b>: sub, gifted sub, follow, raid, donation, KICKs', 'Separate style, animation, image and sound for each', 'Upload your own GIF and sound or pick a built-in one', 'Read the message aloud (TTS)', 'Different alerts by amount (variations)', 'Try them before going live with test buttons'],
+   'k-uyarilar.webp'],
+  ['bot', '🤖', 'Sohbet botu', 'Chat bot', 'Moderasyon, komutlar, zamanlayıcı', 'Moderation, commands, timers',
+   'Sohbeti temiz tutan ve kendi kendine işleyen bot. Komutlar, zamanlayıcılar ve moderasyon tek yerde.',
+   'A bot that keeps chat clean and runs by itself. Commands, timers and moderation in one place.',
+   ['<b>Otomatik moderasyon</b>: büyük harf, link, emoji, sembol, küfür', 'Uyar, sil, sustur ya da banla; muaf tutulacakları seç', '<b>Özel komutlar</b> ve hazır komutlar', '<b>Zamanlayıcılar</b>: belli aralıkla otomatik mesaj', 'Seviye ve izleme süresi takibi', 'Takip, abone ve raid\'de sohbete teşekkür'],
+   ['<b>Auto moderation</b>: caps, links, emotes, symbols, swearing', 'Warn, delete, timeout or ban; choose who is exempt', '<b>Custom commands</b> and built-in ones', '<b>Timers</b>: automatic messages on an interval', 'Level and watch time tracking', 'Thank-you messages for follows, subs and raids'],
+   'k-sohbetbotu.webp'],
+  ['sadakat', '👑', 'Sadakat ve mağaza', 'Loyalty and store', 'Kick kanal puanıyla mağaza', 'A store for Kick channel points',
+   'İzleyicilerin Kick kanal puanlarını yayında harcayabileceği ödüller: ses, görsel, şarkı isteği ve daha fazlası.',
+   'Rewards your viewers spend their Kick channel points on: sounds, images, song requests and more.',
+   ['<b>Mağaza</b>: ödüller Kick\'te kanal puanı ödülü olur', '<b>Sıralama</b>: seviye ve izleme süresiyle', 'Ödül olarak ses, yayında görsel, sohbet mesajı, sesli mesaj', '<b>Spotify şarkı isteği</b> ve <b>OBS sahne değişimi</b> ödülleri', 'Onaylı ödüller', 'Stok ve bekleme süresi'],
+   ['<b>Store</b>: rewards become Kick channel point rewards', '<b>Leaderboard</b> by level and watch time', 'Rewards: a sound, an image on stream, a chat message, a voice message', '<b>Spotify song request</b> and <b>OBS scene</b> rewards', 'Approval rewards', 'Stock and cooldowns'],
+   'k-magaza.webp'],
+  ['moderasyon', '💬', 'Sohbet ve moderasyon', 'Chat and moderation', 'Canlı sohbet, kullanıcı kartı', 'Live chat, user cards',
+   'Sohbeti Chatpark\'ta izle, tek tıkla müdahale et.',
+   'Follow chat in Chatpark and act with one click.',
+   ['Canlı sohbet akışı, arama, silinenleri görme', 'Tek tıkla <b>sil, 1 / 10 dk sustur, banla</b>', '<b>Kullanıcı kartı</b>: seviye ve izleme süresi', 'Moderasyon geçmişi ve mağaza alımları', 'Karttan sohbete uyarı gönder', 'Sohbete bot olarak yaz'],
+   ['Live chat feed, search, see deleted messages', 'One click to <b>delete, timeout 1 / 10 min, ban</b>', '<b>User card</b>: level and watch time', 'Moderation history and store purchases', 'Send a warning to chat from the card', 'Write to chat as the bot'],
+   'k-sohbet.webp'],
+  ['entegrasyon', '🔌', 'Entegrasyonlar', 'Integrations', 'Discord, bağış, Spotify, OBS', 'Discord, donations, Spotify, OBS',
+   'Yayın dışında kullandığın araçları Chatpark\'a bağla.',
+   'Connect the tools you use outside the stream.',
+   ['<b>Discord bildirimleri</b>: Kick, Twitch, YouTube canlı ve video, TikTok', 'Tek tıkla Discord bağlantısı', '<b>StreamElements ve Streamlabs</b> bağışları uyarı olarak', '<b>Spotify</b>: çalan şarkı widget\'ı, <code>!sr</code> ile şarkı isteği', '<b>OBS</b>: sahne değiştir, kaynak göster/gizle', 'Bağış hedefi widget\'ı'],
+   ['<b>Discord notifications</b>: Kick, Twitch, YouTube live and videos, TikTok', 'One-click Discord connection', '<b>StreamElements and Streamlabs</b> donations as alerts', '<b>Spotify</b>: now playing widget, <code>!sr</code> song requests', '<b>OBS</b>: switch scenes, show/hide sources', 'Donation goal widget'],
+   'k-entegrasyonlar.webp'],
+  ['kontrol', '📱', 'Yayın kontrolü', 'Stream control', 'Telefon, kısayol, yedek', 'Phone, hotkeys, backup',
+   'Yayındayken panele dönmeden her şeyi yönet.',
+   'Run everything without going back to the panel while you\'re live.',
+   ['<b>Telefonla kontrol</b>: telefonun kumanda olsun', '<b>Başlık ve kategori</b>yi Chatpark\'tan değiştir', '<b>Kısayollar ve Stream Deck</b>', '<b>Kanal puanıyla ses panosu</b>', '<b>Yedekleme</b>: ayarlarını başka bilgisayara taşı', 'Türkçe ve English'],
+   ['<b>Phone control</b>: your phone becomes a remote', 'Change your <b>title and category</b> from Chatpark', '<b>Hotkeys and Stream Deck</b>', '<b>Sound board with channel points</b>', '<b>Backup</b>: move your settings to another computer', 'Turkish and English'],
+   'k-telefon.webp', null, null, true]
+];
+
+const OYUNLAR = [
+  ['atla', 'Atla', 'Drop', '!atla', '!drop', 'İzleyiciler paraşütle atlar; havuzun merkezine en yakın inen kazanır.', 'Viewers parachute down; whoever lands closest to the center of the pool wins.'],
+  ['arena', 'Arena', 'Arena', '!katil', '!join', 'Battle royale: karakterler birbirine çarpar, daralan alanda son kalan kazanır.', 'Battle royale: characters crash into each other; the last one standing wins.'],
+  ['bilgi', 'Bilgi Yarışması', 'Trivia', 'A / B / C / D', 'A / B / C / D', 'Ekranda soru çıkar, chat şıkkı yazar. Hızlı ve doğru cevap en çok puanı alır.', 'A question appears, chat types the answer. Fast, correct answers earn the most points.'],
+  ['kelime', 'Kelime Tahmini', 'Word Guess', '', '', 'Harfleri gizli kelimeyi ipucundan bul; harfler zamanla açılır.', 'Find the hidden word from the hint; letters are revealed over time.'],
+  ['balik', 'Balık Tutma', 'Fishing', '!balik', '!fish', 'Olta at, sıradan balıktan mitik canavarlara 30 tür yakala, kovanı doldur.', 'Cast your line and catch 30 kinds, from common fish to mythic monsters.'],
+  ['tabu', 'Tabu', 'Taboo', '', '', 'Sen yasaklı kelimeleri kullanmadan anlatırsın, chat tahmin eder.', 'You describe the word without the forbidden words, chat guesses.'],
+  ['bilye', 'Bilye Yarışı', 'Marble Race', '!bilye', '!marble', 'Bilyeler rampalardan, çivilerden yuvarlanır; bitişe ilk varan kazanır.', 'Marbles roll past ramps and pins; first to the finish line wins.'],
+  ['bomba', 'Bomba', 'Bomb', '!at', '!pass', 'Bomba elden ele geçer. Fitil ne zaman biter belli değil; elinde patlayan elenir.', 'The bomb passes from hand to hand. Nobody knows when the fuse ends.'],
+  ['boss', 'Boss Savaşı', 'Boss Battle', '!vur', '!hit', 'Chat hep birlikte vurarak dev canavarı yener; abonelikler süper vuruş sayılır.', 'Chat hits the giant monster together; subs count as super hits.'],
+  ['cizim', 'Çizim Tahmini', 'Draw & Guess', '', '', 'Çizim yavaş yavaş belirir ya da sen çizersin; chat ne olduğunu tahmin eder.', 'A drawing appears bit by bit, or you draw; chat guesses what it is.'],
+  ['cark', 'Çark', 'Wheel', '!cark', '!wheel', 'Kick kanal puanıyla ödül çarkı çevrilir; çıkan ödül ekranda duyurulur.', 'Spin the prize wheel with Kick channel points.', 1],
+];
+const METIN = {
+  tr: {},
+  en: {
+    nNeler: 'Features', nOyunlar: 'Games', rozet: 'For Kick streamers',
+    baslik: 'Everything your<br><span>Kick stream</span> needs', alt: 'Chat games, widgets, alerts, a chat bot, a loyalty store and integrations. No signing up for a dozen sites; it\'s all in one app.',
+    indir: 'Download for Windows', indirNot: 'Windows 10 / 11',
+    nelerBaslik: 'Everything you need on stream', nelerAc: 'Pick a category to see what\'s inside. It\'s all managed from one panel.',
+    oyunBaslik: '11 games, all from chat', oyunAc: 'One main game runs at a time; the Wheel can stay open alongside it. Every game\'s look, commands, sounds and chat messages are set in the panel.',
+    sonBaslik: 'Try it on tonight\'s stream', sonAc: 'Download, log in with Kick, go live.', altBilgi: 'Chatpark is not an official Kick product.'
+  }
+};
+let dil = (localStorage.getItem('dil') || (navigator.language || 'tr')).startsWith('tr') ? 'tr' : 'en';
+let seciliKat = 'oyunlar';
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function katCiz(gir) {
+  const en = dil === 'en', k = KATEGORI.find(x => x[0] === seciliKat);
+  document.getElementById('katListe').innerHTML = KATEGORI.map(x => `<button role="tab" aria-selected="${x[0] === seciliKat}" data-kat="${x[0]}" class="${x[0] === seciliKat ? 'secili' : ''}"><span class="ki">${x[1]}</span><span>${esc(en ? x[3] : x[2])}<small>${esc(en ? x[5] : x[4])}</small></span></button>`).join('');
+  const d = document.getElementById('katDetay');
+  d.className = 'kat-detay' + (gir ? ' gir' : '');
+  const etiket = en ? k[12] : k[11];
+  d.innerHTML = `<div class="kat-ust"><h3>${k[1]} ${esc(en ? k[3] : k[2])}</h3><p>${esc(en ? k[7] : k[6])}</p>
+    <ul class="maddeler">${(en ? k[9] : k[8]).map(m => `<li>${m}</li>`).join('')}</ul>
+    ${etiket ? `<div class="etiketler">${etiket.map(e => `<span>${esc(e)}</span>`).join('')}</div>` : ''}</div>
+    <div class="kat-gorsel${k[13] ? ' telefon' : ''}"><img src="img/${k[10]}" alt="${esc(en ? k[3] : k[2])}" loading="lazy"></div>`;
+}
+function ciz() {
+  const en = dil === 'en';
+  document.documentElement.lang = dil;
+  document.querySelectorAll('[data-t],[data-t-html]').forEach(e => {
+    const k = e.dataset.t || e.dataset.tHtml;
+    if (!e.dataset.orijinal) e.dataset.orijinal = e.dataset.t ? e.textContent : e.innerHTML;
+    const v = en ? METIN.en[k] : null;
+    if (e.dataset.t) e.textContent = v || e.dataset.orijinal; else e.innerHTML = v || e.dataset.orijinal;
+  });
+  document.querySelectorAll('.dil button').forEach(b => b.classList.toggle('secili', b.dataset.dil === dil));
+  document.getElementById('sayilar').innerHTML = SAYILAR.map(s => `<div><b>${s[0]}</b><span>${esc(en ? s[2] : s[1])}</span></div>`).join('');
+  katCiz(false);
+  document.getElementById('oyunListe').innerHTML = OYUNLAR.map(o => `<article class="oyun"><img src="img/${o[0]}.webp" alt="${esc(en ? o[2] : o[1])}" loading="lazy"><div>
+    <h3>${esc(en ? o[2] : o[1])}${o[7] ? `<em>${en ? 'side game' : 'yan oyun'}</em>` : ''}</h3><p>${esc(en ? o[6] : o[5])}${(en ? o[4] : o[3]) ? ` <code>${esc(en ? o[4] : o[3])}</code>` : ''}</p></div></article>`).join('');
+  document.title = en ? 'Chatpark · Everything your Kick stream needs' : 'Chatpark · Kick yayının için hepsi bir arada';
+  surumYaz();
+}
+document.querySelector('.dil').onclick = e => { const b = e.target.closest('[data-dil]'); if (b) { dil = b.dataset.dil; localStorage.setItem('dil', dil); ciz(); } };
+document.getElementById('katListe').onclick = e => { const b = e.target.closest('[data-kat]'); if (b && b.dataset.kat !== seciliKat) { seciliKat = b.dataset.kat; katCiz(true); } };
+// ok tuşlarıyla kategori değiştir
+document.getElementById('katListe').onkeydown = e => {
+  if (!['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft'].includes(e.key)) return;
+  e.preventDefault();
+  const i = KATEGORI.findIndex(x => x[0] === seciliKat), y = (i + (e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : -1) + KATEGORI.length) % KATEGORI.length;
+  seciliKat = KATEGORI[y][0]; katCiz(true); document.querySelector(`[data-kat="${seciliKat}"]`).focus();
+};
+// görselleri önceden yükle: kategori değişince beklemesin
+window.addEventListener('load', () => KATEGORI.forEach(k => { const i = new Image(); i.src = 'img/' + k[10]; }));
+
+// son sürümün kurulum dosyasına doğrudan bağlan
+let surum = null;
+function surumYaz() {
+  if (!surum) return;
+  const mb = (surum.boyut / 1048576).toFixed(0);
+  document.getElementById('surum').textContent = `${dil === 'en' ? 'Version' : 'Sürüm'} ${surum.ad} · ${mb} MB`;
+}
+fetch('https://api.github.com/repos/tandeniza/chatpark-surumler/releases/latest').then(r => r.json()).then(j => {
+  const a = (j.assets || []).find(x => /\.exe$/i.test(x.name)); if (!a) return;
+  surum = { ad: String(j.tag_name || '').replace(/^v/, ''), boyut: a.size };
+  ['indir', 'indir2'].forEach(id => document.getElementById(id).href = a.browser_download_url);
+  surumYaz();
+}).catch(() => {});
+ciz();
+</script>
+</body>
+</html>
