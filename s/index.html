@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ses panosu · Chatpark</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0b0d14">
+<link rel="icon" href="/img/favicon.png">
+<script src="/s/ayar.js"></script>
+<style>
+@font-face { font-family: "Pixelify Sans"; font-weight: 700; font-display: swap; src: url(/fonts/pixelify-sans-latin-ext-700-normal.woff2) format("woff2"); unicode-range: U+0100-02AF; }
+@font-face { font-family: "Pixelify Sans"; font-weight: 700; font-display: swap; src: url(/fonts/pixelify-sans-latin-700-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+2000-206F; }
+@font-face { font-family: "Inter"; font-weight: 100 900; font-display: swap; src: url(/fonts/inter-latin-ext-wght-normal.woff2) format("woff2"); unicode-range: U+0100-02AF; }
+@font-face { font-family: "Inter"; font-weight: 100 900; font-display: swap; src: url(/fonts/inter-latin-wght-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+2000-206F; }
+:root {
+  --bg: #0b0d14; --panel: #131722; --panel2: #1a1f2d; --panel3: #222838; --cizgi: #252b3b; --cizgi2: #323a4f;
+  --yazi: #eceff6; --yazi2: #c3c9d8; --soluk: #8790a6; --vurgu: #ffcc3d; --kick: #53fc18; --tehlike: #ff5c6c;
+  --marka: "Pixelify Sans", "Inter", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--yazi); font: 15px/1.5 "Inter", "Segoe UI", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+.gizli { display: none !important; }
+.kap { max-width: 1100px; margin: 0 auto; padding: 0 18px; }
+
+/* üst */
+.ust { position: sticky; top: 0; z-index: 20; background: rgba(11, 13, 20, .86); backdrop-filter: blur(14px); border-bottom: 1px solid var(--cizgi); }
+.ust .kap { display: flex; align-items: center; gap: 12px; height: 62px; }
+.kanal { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+.kanal img, .kanal .yer { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; background: var(--panel2); flex: none; border: 2px solid var(--cizgi2); }
+.kanal-ad { min-width: 0; }
+.kanal-ad b { display: block; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.durum { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--soluk); font-weight: 600; }
+.durum i { width: 7px; height: 7px; border-radius: 50%; background: var(--soluk); }
+.durum.acik { color: var(--kick); } .durum.acik i { background: var(--kick); box-shadow: 0 0 8px var(--kick); }
+.dil { display: flex; background: var(--panel); border: 1px solid var(--cizgi); border-radius: 10px; padding: 3px; flex: none; }
+.dil button { background: none; border: 0; color: var(--soluk); font-weight: 700; font-size: 12px; padding: 4px 9px; border-radius: 7px; }
+.dil button.secili { background: var(--panel3); color: var(--yazi); }
+.ben { display: flex; align-items: center; gap: 8px; flex: none; }
+.bakiye { display: inline-flex; align-items: center; gap: 7px; background: var(--panel); border: 1px solid var(--cizgi2); border-radius: 999px; padding: 6px 12px 6px 8px; font-weight: 800; font-size: 14px; }
+.bakiye .pul { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--vurgu); color: #17130a; font-size: 12px; }
+.bakiye.degisti { animation: zipla .5s; }
+@keyframes zipla { 40% { transform: scale(1.12); } }
+.giris { text-decoration: none; display: inline-flex; align-items: center; gap: 8px; background: var(--kick); color: #0b1a03; border: 0; border-radius: 10px; padding: 9px 14px; font-weight: 800; font-size: 14px; white-space: nowrap; }
+.giris svg { width: 16px; height: 16px; }
+.cikis { background: none; border: 0; color: var(--soluk); font-size: 12px; padding: 4px; }
+.cikis:hover { color: var(--yazi); }
+
+/* bilgi */
+.bilgi { margin: 18px 0 6px; padding: 14px 16px; border-radius: 14px; background: linear-gradient(135deg, rgba(83, 252, 24, .08), rgba(255, 204, 61, .06)); border: 1px solid var(--cizgi); display: flex; gap: 14px; align-items: flex-start; }
+.bilgi .ik { font-size: 22px; line-height: 1; margin-top: 2px; }
+.bilgi b { display: block; margin-bottom: 4px; }
+.bilgi p { margin: 0; color: var(--yazi2); font-size: 14px; }
+.kazan { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.kazan span { font-size: 12.5px; background: var(--panel); border: 1px solid var(--cizgi); border-radius: 999px; padding: 3px 10px; color: var(--yazi2); }
+.kazan span b { display: inline; color: var(--vurgu); margin: 0; }
+
+/* araçlar */
+.arac { display: flex; gap: 10px; align-items: center; margin: 16px 0 10px; flex-wrap: wrap; }
+.ara { flex: 1 1 240px; position: relative; }
+.ara input { width: 100%; background: var(--panel); border: 1px solid var(--cizgi); border-radius: 12px; padding: 11px 14px 11px 38px; color: var(--yazi); font: inherit; outline: none; }
+.ara input:focus { border-color: var(--cizgi2); }
+.ara svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 17px; height: 17px; color: var(--soluk); }
+.siralama { display: flex; background: var(--panel); border: 1px solid var(--cizgi); border-radius: 12px; padding: 3px; }
+.siralama button { background: none; border: 0; color: var(--soluk); font-weight: 700; font-size: 13px; padding: 7px 12px; border-radius: 9px; }
+.siralama button.secili { background: var(--panel3); color: var(--yazi); }
+.kategoriler { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 10px; scrollbar-width: none; }
+.kategoriler::-webkit-scrollbar { display: none; }
+.kategoriler button { flex: none; background: var(--panel); border: 1px solid var(--cizgi); color: var(--yazi2); border-radius: 999px; padding: 6px 14px; font-size: 13px; font-weight: 600; }
+.kategoriler button.secili { background: var(--yazi); color: var(--bg); border-color: var(--yazi); }
+
+/* ızgara */
+.izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; padding-bottom: 60px; }
+.ses { position: relative; border: 1px solid var(--cizgi); background: var(--panel); border-radius: 16px; overflow: hidden; text-align: left; padding: 0; transition: transform .12s, border-color .12s; }
+.ses:hover { transform: translateY(-2px); border-color: var(--cizgi2); }
+.ses:focus-visible { outline: 2px solid var(--vurgu); outline-offset: 2px; }
+.kapak { aspect-ratio: 1 / 1; display: grid; place-items: center; background-size: cover; background-position: center; position: relative; }
+.kapak .emoji { font-size: 52px; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .4)); }
+.ses .govde { padding: 10px 12px 12px; }
+.ses .ad { font-weight: 700; font-size: 14.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ses .fiyat { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; color: var(--vurgu); font-weight: 800; margin-top: 2px; }
+.etiketler { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; gap: 5px; flex-wrap: wrap; }
+.etiket { font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: rgba(0, 0, 0, .62); backdrop-filter: blur(6px); color: #fff; }
+.etiket.abone { color: var(--vurgu); }
+.etiket.bekle { color: #8fd3ff; }
+.ses.kilitli .kapak { filter: grayscale(.6) brightness(.7); }
+.ses .dinle-mini { position: absolute; right: 8px; bottom: 8px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(0, 0, 0, .6); color: #fff; display: grid; place-items: center; backdrop-filter: blur(6px); }
+.ses .dinle-mini svg { width: 15px; height: 15px; }
+.ses .dinle-mini.caliyor { background: var(--kick); color: #0b1a03; }
+.bos { grid-column: 1 / -1; text-align: center; color: var(--soluk); padding: 50px 10px; }
+
+/* kart (alt sayfa) */
+.perde { position: fixed; inset: 0; z-index: 50; background: rgba(4, 5, 9, .66); backdrop-filter: blur(4px); display: flex; align-items: flex-end; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .18s; }
+.perde.acik { opacity: 1; pointer-events: auto; }
+.kart { width: 100%; max-width: 440px; background: var(--panel); border: 1px solid var(--cizgi2); border-radius: 22px 22px 0 0; padding: 18px 18px calc(18px + env(safe-area-inset-bottom)); transform: translateY(30px); transition: transform .22s cubic-bezier(.2, .8, .3, 1); max-height: 92vh; overflow: auto; }
+.perde.acik .kart { transform: none; }
+@media (min-width: 640px) { .perde { align-items: center; } .kart { border-radius: 22px; } }
+.kart .kapak { border-radius: 16px; aspect-ratio: 16 / 10; }
+.kart .kapak .emoji { font-size: 76px; }
+.kart h2 { font: 700 26px/1.15 var(--marka); margin: 14px 0 4px; letter-spacing: .3px; }
+.kart .alt { color: var(--soluk); font-size: 13.5px; display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.kart .alt b { color: var(--yazi2); font-weight: 650; }
+.kart .not { margin-top: 12px; font-size: 13.5px; padding: 10px 12px; border-radius: 12px; background: var(--panel2); border: 1px solid var(--cizgi); color: var(--yazi2); }
+.kart .not.uyari { border-color: rgba(255, 204, 61, .35); }
+.kart .not.hata { border-color: rgba(255, 92, 108, .4); color: #ffc2c8; }
+.kart .not.ok { border-color: rgba(83, 252, 24, .4); color: #c9ffb3; }
+.dugmeler { display: grid; grid-template-columns: auto 1fr; gap: 10px; margin-top: 16px; }
+.dugme { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: 14px; padding: 14px 18px; font-weight: 800; font-size: 15px; border: 1px solid var(--cizgi2); background: var(--panel2); }
+.dugme svg { width: 18px; height: 18px; }
+.dugme.cal { background: var(--vurgu); color: #17130a; border-color: transparent; box-shadow: 0 10px 28px rgba(255, 204, 61, .2); }
+.dugme.cal:disabled { background: var(--panel3); color: var(--soluk); box-shadow: none; }
+.dugme.kick { background: var(--kick); color: #0b1a03; border-color: transparent; }
+.kapat-x { position: absolute; right: 26px; top: 26px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(0, 0, 0, .55); color: #fff; display: grid; place-items: center; z-index: 2; }
+.kart { position: relative; }
+.ilerleme { height: 4px; border-radius: 4px; background: var(--panel3); overflow: hidden; margin-top: 10px; }
+.ilerleme i { display: block; height: 100%; width: 0; background: var(--kick); }
+
+/* durum ekranları */
+.ekran { min-height: 60vh; display: grid; place-items: center; text-align: center; padding: 40px 18px; }
+.ekran .ik { font-size: 54px; }
+.ekran h1 { font: 700 30px var(--marka); margin: 12px 0 6px; }
+.ekran p { color: var(--yazi2); max-width: 440px; margin: 0 auto; }
+.ekran a { color: var(--vurgu); }
+.yukleniyor { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--cizgi2); border-top-color: var(--vurgu); animation: don 0.8s linear infinite; margin: 0 auto; }
+@keyframes don { to { transform: rotate(360deg); } }
+.toast { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); background: var(--panel2); border: 1px solid var(--cizgi2); border-radius: 12px; padding: 11px 16px; font-weight: 650; font-size: 14px; opacity: 0; transition: .2s; z-index: 80; box-shadow: 0 14px 40px rgba(0, 0, 0, .5); max-width: calc(100% - 30px); }
+.toast.acik { opacity: 1; transform: translate(-50%, 0); }
+.alt-bilgi { text-align: center; color: var(--soluk); font-size: 12.5px; padding: 10px 0 30px; }
+.alt-bilgi a { color: var(--yazi2); }
+@media (max-width: 520px) {
+  .izgara { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .kapak .emoji { font-size: 44px; }
+  .ust .kap { gap: 8px; }
+  .dil { display: none; }
+  .giris span { display: none; }
+}
+</style>
+</head>
+<body>
+<header class="ust"><div class="kap">
+  <div class="kanal"><span class="yer" id="kResim"></span><div class="kanal-ad"><b id="kAd">Chatpark</b><span class="durum" id="kDurum"><i></i><span data-t="Yükleniyor…">Yükleniyor…</span></span></div></div>
+  <div class="dil" id="dil"><button data-dil="tr">TR</button><button data-dil="en">EN</button></div>
+  <div class="ben" id="ben"></div>
+</div></header>
+
+<main class="kap" id="ana">
+  <div class="ekran"><div><div class="yukleniyor"></div></div></div>
+</main>
+
+<div class="perde" id="perde"><div class="kart" id="kart" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const SUNUCU = String(window.CHATPARK_SUNUCU || '').replace(/\/+$/, '');
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const IK = {
+    play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>',
+    ara: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+    yayin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.4 18.4a9 9 0 0 0 0-12.8"/></svg>',
+    x: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+    kick: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h6v4h2V5h2V3h8v6h-2v2h-2v2h2v2h2v6h-8v-2h-2v-2H9v4H3z"/></svg>'
+  };
+
+  // ---------- dil ----------
+  const EN = {
+    'Yükleniyor…': 'Loading…', 'Yayında çal': 'Play on stream', 'Dinle': 'Listen', 'Durdur': 'Stop', 'Ses puanı': 'Sound points',
+    'Kick ile giriş yap': 'Log in with Kick', 'Çıkış': 'Log out', 'Seslerde ara': 'Search sounds', 'Tümü': 'All', 'Popüler': 'Popular', 'Yeni': 'New', 'Ucuz': 'Cheapest',
+    'Chatpark açık': 'Chatpark is on', 'Chatpark kapalı': 'Chatpark is off', 'Yalnızca aboneler': 'Subscribers only', 'Abone': 'Sub',
+    'Bu kanalda ses sayfası yok': 'This channel has no sound page', 'Yayıncı ses sayfasını henüz açmamış ya da kapatmış.': 'The streamer hasn\'t opened the sound page yet, or has turned it off.',
+    'Ses sayfası yakında': 'Sound page coming soon', 'Bu sayfa henüz hazır değil.': 'This page is not ready yet.',
+    'Kanal adı eksik': 'Channel name missing', 'Adres chatpark-bot.github.io/s/kanaladi şeklinde olmalı.': 'The address should look like chatpark-bot.github.io/s/channelname.',
+    'Bağlanılamadı': 'Could not connect', 'Biraz sonra yeniden dene.': 'Try again in a moment.',
+    'Ses puanı nasıl kazanılır?': 'How do I earn sound points?',
+    'Kick\'te kanal puanınla al: 1 kanal puanı = 1 Ses puanı.': 'Buy them with your Kick channel points: 1 channel point = 1 sound point.',
+    'Kick marketinde': 'In the Kick store', 'Takip': 'Follow', 'Abonelik': 'Subscription', 'Hediye abonelik': 'Gifted sub', 'Raid': 'Raid', 'KICK başına': 'per KICK', 'Sohbette aktif olmak': 'Chatting',
+    '{0} dakikada bir': 'every {0} min', 'her biri': 'each', 'Aramaya uyan ses yok.': 'No sounds match your search.', 'Henüz ses yok.': 'No sounds yet.',
+    'sn bekleme': 's cooldown', '{0} sn sonra': 'in {0}s', '{0} kez çalındı': 'played {0} times', 'Bu ses sadece abonelere açık. Abone değilsen Ses puanın iade edilir.': 'This sound is for subscribers only. If you\'re not subscribed, your sound points are refunded.',
+    'Yayında çalmak için Kick hesabınla giriş yap.': 'Log in with your Kick account to play sounds on stream.',
+    'Yetersiz Ses puanı': 'Not enough sound points', 'Bu ses için {0} Ses puanı gerekiyor, sende {1} var.': 'This sound costs {0} sound points, you have {1}.',
+    'Kick\'te kanal puanınla Ses puanı al: marketteki "{0}" ödülü.': 'Get sound points with your Kick channel points: the "{0}" reward in the store.',
+    'Yayıncının Chatpark\'ı şu an kapalı. Açılınca ses çalabilirsin.': 'The streamer\'s Chatpark is off right now. You can play sounds once it\'s on.',
+    'Bu ses beklemede': 'This sound is on cooldown', 'Gönderiliyor…': 'Sending…', 'Sıraya alındı, yayında çalacak': 'Queued, it will play on stream', 'Yayında çaldı': 'Played on stream',
+    'Puanın iade edildi': 'Your points were refunded', 'Abone olmadığın için': 'You\'re not subscribed', 'Sırada çok ses vardı': 'The queue was full', 'Zamanında çalınamadı': 'It couldn\'t play in time', 'Ses kaldırılmış': 'The sound was removed',
+    'Bu ses şu an beklemede, biraz sonra dene.': 'This sound is on cooldown, try again in a bit.', 'Çok fazla isteğin bekliyor, biraz bekle.': 'You have too many pending requests, wait a bit.',
+    'Bir ses daha çalmak için biraz beklemelisin.': 'You need to wait a bit before playing another sound.', 'Bu ses artık yok.': 'This sound no longer exists.', 'Ses sayfası kapatılmış.': 'The sound page has been closed.',
+    'Oturumun sona erdi, yeniden giriş yap.': 'Your session has expired, log in again.', 'Giriş yapılamadı.': 'Could not log in.', 'Bir hata oldu, yeniden dene.': 'Something went wrong, try again.',
+    'Önizleme sadece sende çalar.': 'Preview only plays for you.', 'Chatpark ile yapıldı': 'Made with Chatpark', 'Kategori': 'Category', 'Fiyat': 'Price', 'Kişi başı bekleme': 'Per-person cooldown', 'sn': 's'
+  };
+  let dil = (() => { try { return localStorage.getItem('cp.dil') || ((navigator.language || '').toLowerCase().startsWith('tr') ? 'tr' : 'en'); } catch (e) { return 'tr'; } })();
+  const T = (t, ...a) => { let s = dil === 'en' ? (EN[t] || t) : t; a.forEach((v, i) => { s = s.split('{' + i + '}').join(v); }); return s; };
+  const sayiYaz = n => Number(n || 0).toLocaleString(dil === 'en' ? 'en-US' : 'tr-TR');
+
+  // ---------- durum ----------
+  const parca = location.pathname.split('/').filter(Boolean);
+  const slug = decodeURIComponent((parca[0] === 's' && parca[1]) || new URLSearchParams(location.search).get('k') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '');
+  let oturum = null; try { oturum = localStorage.getItem('cp.ses.oturum'); } catch (e) { /* */ }
+  let veri = null, kategori = '', sirala = 'pop', ara = '', aktifId = null, onizleme = null, onizlemeId = null, beklemeZaman = null;
+  const hash = new URLSearchParams(location.hash.slice(1));
+  if (hash.get('oturum')) { oturum = hash.get('oturum'); try { localStorage.setItem('cp.ses.oturum', oturum); } catch (e) { /* */ } }
+  const girisHata = hash.get('giris_hata');
+  if (location.hash || location.search) history.replaceState(null, '', '/s/' + encodeURIComponent(slug));
+
+  function toast(m, sure = 2600) { const t = $('toast'); t.textContent = m; t.classList.add('acik'); clearTimeout(toast.z); toast.z = setTimeout(() => t.classList.remove('acik'), sure); }
+  async function api(yol, o = {}) {
+    const h = { ...(o.headers || {}) };
+    if (oturum) h.Authorization = 'Bearer ' + oturum;
+    if (o.body) h['Content-Type'] = 'application/json';
+    const r = await fetch(SUNUCU + yol, { ...o, headers: h });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401 && oturum && yol !== '/ses/kanal/' + slug) cikis(true);
+    if (!r.ok) { const e = new Error(j.error || 'hata'); e.kod = j.error; e.durum = r.status; throw e; }
+    return j;
+  }
+  function cikis(sessiz) { oturum = null; try { localStorage.removeItem('cp.ses.oturum'); } catch (e) { /* */ } if (veri) veri.ben = null; benCiz(); if (aktifId) kartCiz(); if (sessiz === true) toast(T('Oturumun sona erdi, yeniden giriş yap.')); }
+  const girisAdresi = () => SUNUCU + '/ses/giris?don=' + encodeURIComponent('https://chatpark-bot.github.io/s/' + encodeURIComponent(slug));
+
+  function ekran(ik, baslik, metin) { $('ana').innerHTML = `<div class="ekran"><div><div class="ik">${ik}</div><h1>${esc(T(baslik))}</h1><p>${esc(T(metin))}</p><p style="margin-top:18px"><a href="/">${esc(T('Chatpark ile yapıldı'))}</a></p></div></div>`; }
+
+  async function yukle(ilk) {
+    try {
+      const j = await api('/ses/kanal/' + encodeURIComponent(slug));
+      const eskiBakiye = veri && veri.ben ? veri.ben.bakiye : null;
+      veri = j;
+      if (j.ben === null && oturum && ilk) { /* oturum geçersizse sunucu ben:null döner */ cikis(true); }
+      ustCiz();
+      if (j.kapali) { ekran('🔇', 'Bu kanalda ses sayfası yok', 'Yayıncı ses sayfasını henüz açmamış ya da kapatmış.'); return; }
+      if (ilk || !$('izgara')) anaCiz(); else { izgaraCiz(); bilgiCiz(); }
+      if (eskiBakiye !== null && veri.ben && veri.ben.bakiye !== eskiBakiye) { const b = document.querySelector('.bakiye'); if (b) { b.classList.remove('degisti'); void b.offsetWidth; b.classList.add('degisti'); } }
+      if (aktifId) kartCiz();
+    } catch (e) {
+      if (e.kod === 'kanal_yok') return ekran('🔇', 'Bu kanalda ses sayfası yok', 'Yayıncı ses sayfasını henüz açmamış ya da kapatmış.');
+      if (ilk) ekran('📡', 'Bağlanılamadı', 'Biraz sonra yeniden dene.');
+    }
+  }
+
+  function ustCiz() {
+    const k = (veri && veri.kanal) || {};
+    $('kAd').textContent = k.ad || slug;
+    document.title = (k.ad || slug) + ' · ' + (dil === 'en' ? 'Sound board' : 'Ses panosu');
+    const r = $('kResim');
+    if (k.resim && r.tagName !== 'IMG') { const img = document.createElement('img'); img.id = 'kResim'; img.alt = ''; img.src = k.resim; r.replaceWith(img); }
+    const d = $('kDurum'); d.className = 'durum' + (veri && veri.cevrimici ? ' acik' : '');
+    d.innerHTML = `<i></i><span>${esc(T(veri && veri.cevrimici ? 'Chatpark açık' : 'Chatpark kapalı'))}</span>`;
+    benCiz();
+  }
+  function benCiz() {
+    const b = $('ben'); if (!b) return;
+    if (!SUNUCU || !veri || veri.kapali) { b.innerHTML = ''; return; }
+    if (veri.ben) b.innerHTML = `<span class="bakiye" title="${esc(T('Ses puanı'))}"><span class="pul">🔊</span>${sayiYaz(veri.ben.bakiye)}</span><button class="cikis" id="cikis">${esc(T('Çıkış'))}</button>`;
+    else b.innerHTML = `<a class="giris" href="${esc(girisAdresi())}">${IK.kick}<span>${esc(T('Kick ile giriş yap'))}</span></a>`;
+    const c = $('cikis'); if (c) c.onclick = () => cikis();
+  }
+  function bilgiCiz() {
+    const el = $('bilgi'); if (!el || !veri) return;
+    const A = veri.ayar || {}, B = A.bonus || {}, p = A.paketler || [];
+    const l = [];
+    p.forEach(m => l.push(`<span>${esc(T('Kick marketinde'))}: <b>🔊 ${sayiYaz(m)}</b></span>`));
+    if (B.takip) l.push(`<span>${esc(T('Takip'))} <b>+${sayiYaz(B.takip)}</b></span>`);
+    if (B.abone) l.push(`<span>${esc(T('Abonelik'))} <b>+${sayiYaz(B.abone)}</b></span>`);
+    if (B.hediye) l.push(`<span>${esc(T('Hediye abonelik'))} <b>+${sayiYaz(B.hediye)}</b> ${esc(T('her biri'))}</span>`);
+    if (B.raid) l.push(`<span>${esc(T('Raid'))} <b>+${sayiYaz(B.raid)}</b></span>`);
+    if (B.kicks) l.push(`<span>${esc(T('KICK başına'))} <b>+${sayiYaz(B.kicks)}</b></span>`);
+    if (B.aktif) l.push(`<span>${esc(T('Sohbette aktif olmak'))} <b>+${sayiYaz(B.aktif)}</b> ${esc(T('{0} dakikada bir', B.aktifDk || 5))}</span>`);
+    el.innerHTML = `<span class="ik">💡</span><div><b>${esc(T('Ses puanı nasıl kazanılır?'))}</b><p>${esc(T('Kick\'te kanal puanınla al: 1 kanal puanı = 1 Ses puanı.'))}</p><div class="kazan">${l.join('')}</div></div>`;
+  }
+  function anaCiz() {
+    $('ana').innerHTML = `<section class="bilgi" id="bilgi"></section>
+      <div class="arac"><label class="ara">${IK.ara}<input id="ara" placeholder="${esc(T('Seslerde ara'))}" autocomplete="off"></label>
+        <div class="siralama" id="sirala">${[['pop', 'Popüler'], ['yeni', 'Yeni'], ['ucuz', 'Ucuz']].map(([v, a]) => `<button data-s="${v}" class="${v === sirala ? 'secili' : ''}">${esc(T(a))}</button>`).join('')}</div></div>
+      <div class="kategoriler" id="kategoriler"></div>
+      <div class="izgara" id="izgara"></div>
+      <div class="alt-bilgi"><a href="/">${esc(T('Chatpark ile yapıldı'))}</a></div>`;
+    $('ara').value = ara;
+    $('ara').oninput = e => { ara = e.target.value; izgaraCiz(); };
+    $('sirala').onclick = e => { const b = e.target.closest('button'); if (!b) return; sirala = b.dataset.s; $('sirala').querySelectorAll('button').forEach(x => x.classList.toggle('secili', x === b)); izgaraCiz(); };
+    $('kategoriler').onclick = e => { const b = e.target.closest('button'); if (!b) return; kategori = b.dataset.k; izgaraCiz(); };
+    $('izgara').onclick = e => {
+      const k = e.target.closest('.ses'); if (!k) return;
+      if (e.target.closest('.dinle-mini')) { e.stopPropagation(); dinle(k.dataset.id); return; }
+      kartAc(k.dataset.id);
+    };
+    bilgiCiz(); izgaraCiz();
+  }
+  const kalanBekleme = s => s.bekleme && s.son ? Math.max(0, Math.ceil((s.son + s.bekleme * 1000 - Date.now()) / 1000)) : 0;
+  const kapakStil = s => s.gorsel ? `background-image:url('${esc(s.gorsel)}')` : `background:linear-gradient(135deg, color-mix(in srgb, ${esc(s.renk || '#53fc18')} 50%, #10131c), color-mix(in srgb, ${esc(s.renk || '#53fc18')} 14%, #10131c))`;
+  function izgaraCiz() {
+    if (!veri || !$('izgara')) return;
+    const sesler = veri.sesler || [];
+    const kat = [...new Set(sesler.map(s => s.kategori).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'tr'));
+    if (kategori && !kat.includes(kategori)) kategori = '';
+    $('kategoriler').innerHTML = kat.length ? [['', T('Tümü')], ...kat.map(k => [k, k])].map(([v, a]) => `<button data-k="${esc(v)}" class="${v === kategori ? 'secili' : ''}">${esc(a)}</button>`).join('') : '';
+    const q = ara.toLocaleLowerCase('tr').trim();
+    let l = sesler.filter(s => (!kategori || s.kategori === kategori) && (!q || s.ad.toLocaleLowerCase('tr').includes(q) || String(s.kategori || '').toLocaleLowerCase('tr').includes(q)));
+    if (sirala === 'pop') l = l.slice().sort((a, b) => (b.sayi || 0) - (a.sayi || 0) || (b.yeni || 0) - (a.yeni || 0));
+    else if (sirala === 'yeni') l = l.slice().sort((a, b) => (b.yeni || 0) - (a.yeni || 0));
+    else l = l.slice().sort((a, b) => a.fiyat - b.fiyat || a.ad.localeCompare(b.ad, 'tr'));
+    $('izgara').innerHTML = l.length ? l.map(s => {
+      const kb = kalanBekleme(s);
+      return `<button class="ses${kb ? ' kilitli' : ''}" data-id="${esc(s.id)}">
+        <div class="kapak" style="${kapakStil(s)}">${s.gorsel ? '' : `<span class="emoji">${esc(s.ikon || '🔊')}</span>`}
+          <div class="etiketler">${s.abone ? `<span class="etiket abone">⭐ ${esc(T('Abone'))}</span>` : ''}${kb ? `<span class="etiket bekle">⏳ ${kb} ${esc(T('sn'))}</span>` : ''}</div>
+          <span class="dinle-mini${onizlemeId === s.id ? ' caliyor' : ''}" role="button" aria-label="${esc(T('Dinle'))}">${onizlemeId === s.id ? IK.pause : IK.play}</span></div>
+        <div class="govde"><div class="ad">${esc(s.ad)}</div><div class="fiyat">🔊 ${sayiYaz(s.fiyat)}</div></div></button>`;
+    }).join('') : `<p class="bos">${esc(T(sesler.length ? 'Aramaya uyan ses yok.' : 'Henüz ses yok.'))}</p>`;
+    clearTimeout(beklemeZaman);
+    if (sesler.some(kalanBekleme)) beklemeZaman = setTimeout(() => { izgaraCiz(); if (aktifId) kartCiz(); }, 1000);
+  }
+
+  // ---------- önizleme (yalnızca bu cihazda) ----------
+  function dinle(id) {
+    const s = (veri.sesler || []).find(x => x.id === id); if (!s) return;
+    if (onizleme) { onizleme.pause(); onizleme = null; }
+    if (onizlemeId === id) { onizlemeId = null; izgaraCiz(); if (aktifId) kartCiz(); return; }
+    onizlemeId = id;
+    const a = onizleme = new Audio(s.dosya); a.volume = 0.8;
+    const bitti = () => { if (onizleme === a) { onizleme = null; onizlemeId = null; izgaraCiz(); if (aktifId) kartCiz(); } };
+    a.onended = bitti; a.onerror = bitti;
+    a.ontimeupdate = () => { const i = document.querySelector('.ilerleme i'); if (i && a.duration) i.style.width = (a.currentTime / a.duration * 100) + '%'; };
+    a.play().catch(bitti);
+    izgaraCiz(); if (aktifId) kartCiz();
+  }
+
+  // ---------- kart ----------
+  let sonuc = null;   // { id, durum: 'gonderiliyor'|'sirada'|'caldi'|'iade'|'hata', metin }
+  function kartAc(id) { aktifId = id; sonuc = null; kartCiz(); $('perde').classList.add('acik'); setTimeout(() => { const b = $('kart').querySelector('.dugme.cal, .dugme.kick'); b && b.focus(); }, 60); }
+  function kartKapat() { aktifId = null; $('perde').classList.remove('acik'); }
+  function kartCiz() {
+    const s = veri && (veri.sesler || []).find(x => x.id === aktifId);
+    if (!s) { kartKapat(); return; }
+    const ben = veri.ben, kb = kalanBekleme(s), A = veri.ayar || {};
+    let not = '', dugme = '';
+    const r = sonuc && sonuc.id === s.id ? sonuc : null;
+    if (r) not = `<div class="not ${r.durum === 'caldi' ? 'ok' : r.durum === 'iade' || r.durum === 'hata' ? 'hata' : ''}">${esc(r.metin)}</div>`;
+    if (!SUNUCU) dugme = `<button class="dugme cal" disabled>${IK.yayin}${esc(T('Yayında çal'))}</button>`;
+    else if (!ben) { dugme = `<a class="dugme kick" href="${esc(girisAdresi())}">${IK.kick}${esc(T('Kick ile giriş yap'))}</a>`; if (!r) not = `<div class="not">${esc(T('Yayında çalmak için Kick hesabınla giriş yap.'))}</div>`; }
+    else {
+      const yetersiz = ben.bakiye < s.fiyat, kapali = !veri.cevrimici, gidiyor = r && r.durum === 'gonderiliyor';
+      dugme = `<button class="dugme cal" id="cal" ${yetersiz || kapali || kb || gidiyor ? 'disabled' : ''}>${IK.yayin}${gidiyor ? esc(T('Gönderiliyor…')) : kb ? esc(T('{0} sn sonra', kb)) : `${esc(T('Yayında çal'))} · ${sayiYaz(s.fiyat)}`}</button>`;
+      if (!r) {
+        if (kapali) not = `<div class="not uyari">${esc(T('Yayıncının Chatpark\'ı şu an kapalı. Açılınca ses çalabilirsin.'))}</div>`;
+        else if (yetersiz) not = `<div class="not uyari"><b>${esc(T('Yetersiz Ses puanı'))}</b><br>${esc(T('Bu ses için {0} Ses puanı gerekiyor, sende {1} var.', sayiYaz(s.fiyat), sayiYaz(ben.bakiye)))}${(A.paketler || []).length ? '<br>' + esc(T('Kick\'te kanal puanınla Ses puanı al: marketteki "{0}" ödülü.', '🔊 ' + A.paketler.map(sayiYaz).join(' / ') + ' ' + T('Ses puanı'))) : ''}</div>`;
+        else if (s.abone) not = `<div class="not uyari">⭐ ${esc(T('Bu ses sadece abonelere açık. Abone değilsen Ses puanın iade edilir.'))}</div>`;
+      }
+    }
+    const caliyor = onizlemeId === s.id;
+    const bilgi = [s.kategori ? `<span>${esc(T('Kategori'))}: <b>${esc(s.kategori)}</b></span>` : '', `<span>${esc(T('Fiyat'))}: <b>🔊 ${sayiYaz(s.fiyat)}</b></span>`, s.bekleme ? `<span>⏳ <b>${s.bekleme}</b> ${esc(T('sn bekleme'))}</span>` : '', s.sayi ? `<span>${esc(T('{0} kez çalındı', sayiYaz(s.sayi)))}</span>` : '', s.abone ? `<span>⭐ <b>${esc(T('Yalnızca aboneler'))}</b></span>` : ''].filter(Boolean).join('');
+    $('kart').innerHTML = `<button class="kapat-x" id="kapatX" aria-label="Kapat">${IK.x}</button>
+      <div class="kapak" style="${kapakStil(s)}">${s.gorsel ? '' : `<span class="emoji">${esc(s.ikon || '🔊')}</span>`}</div>
+      <h2>${esc(s.ad)}</h2><div class="alt">${bilgi}</div>
+      <div class="ilerleme"><i style="width:${caliyor && onizleme && onizleme.duration ? onizleme.currentTime / onizleme.duration * 100 : 0}%"></i></div>
+      ${not}
+      <div class="dugmeler"><button class="dugme" id="dinle" title="${esc(T('Önizleme sadece sende çalar.'))}">${caliyor ? IK.pause : IK.play}${esc(T(caliyor ? 'Durdur' : 'Dinle'))}</button>${dugme}</div>`;
+    $('kapatX').onclick = kartKapat;
+    $('dinle').onclick = () => dinle(s.id);
+    const c = $('cal'); if (c) c.onclick = () => cal(s);
+  }
+  const HATA = { yetersiz: 'Yetersiz Ses puanı', ses_beklemede: 'Bu ses şu an beklemede, biraz sonra dene.', cok_istek: 'Çok fazla isteğin bekliyor, biraz bekle.', kisi_beklemede: 'Bir ses daha çalmak için biraz beklemelisin.', ses_yok: 'Bu ses artık yok.', kanal_kapali: 'Ses sayfası kapatılmış.', cevrimdisi: 'Yayıncının Chatpark\'ı şu an kapalı. Açılınca ses çalabilirsin.', giris_gerekli: 'Oturumun sona erdi, yeniden giriş yap.' };
+  const IADE = { abone: 'Abone olmadığın için', sira: 'Sırada çok ses vardı', gecikti: 'Zamanında çalınamadı', ses_yok: 'Ses kaldırılmış' };
+  async function cal(s) {
+    sonuc = { id: s.id, durum: 'gonderiliyor', metin: T('Gönderiliyor…') }; kartCiz();
+    try {
+      const j = await api('/ses/cal', { method: 'POST', body: JSON.stringify({ kanal: veri.kanal.id, ses: s.id }) });
+      if (veri.ben && typeof j.bakiye === 'number') veri.ben.bakiye = j.bakiye;
+      benCiz();
+      sonuc = { id: s.id, durum: 'sirada', metin: '✓ ' + T('Sıraya alındı, yayında çalacak') }; kartCiz();
+      toast('🔊 ' + T('Sıraya alındı, yayında çalacak'));
+      if (j.istek) izle(j.istek, s.id);
+    } catch (e) {
+      sonuc = { id: s.id, durum: 'hata', metin: T(HATA[e.kod] || 'Bir hata oldu, yeniden dene.') };
+      kartCiz(); yukle();
+    }
+  }
+  async function izle(istek, sid) {
+    for (let i = 0; i < 40; i++) {
+      await new Promise(r => setTimeout(r, i < 5 ? 1500 : 3000));
+      try {
+        const j = await api('/ses/istek/' + istek);
+        if (j.durum === 'bekliyor') continue;
+        if (j.durum === 'caldi') { if (sonuc && sonuc.id === sid) sonuc = { id: sid, durum: 'caldi', metin: '🎉 ' + T('Yayında çaldı') }; toast('🎉 ' + T('Yayında çaldı')); }
+        else { const m = T('Puanın iade edildi') + (IADE[j.neden] ? ' · ' + T(IADE[j.neden]) : ''); if (sonuc && sonuc.id === sid) sonuc = { id: sid, durum: 'iade', metin: '↩ ' + m }; if (veri.ben && typeof j.bakiye === 'number') veri.ben.bakiye = j.bakiye; benCiz(); toast('↩ ' + m, 4000); }
+        if (aktifId) kartCiz();
+        yukle();
+        return;
+      } catch (e) { if (e.durum === 401 || e.durum === 404) return; }
+    }
+  }
+  $('perde').onclick = e => { if (e.target === $('perde')) kartKapat(); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && aktifId) kartKapat(); });
+
+  // dil düğmesi
+  $('dil').querySelectorAll('button').forEach(b => { b.classList.toggle('secili', b.dataset.dil === dil); b.onclick = () => { dil = b.dataset.dil; try { localStorage.setItem('cp.dil', dil); } catch (e) { /* */ } document.documentElement.lang = dil; $('dil').querySelectorAll('button').forEach(x => x.classList.toggle('secili', x === b)); if (veri && !veri.kapali) { ustCiz(); anaCiz(); if (aktifId) kartCiz(); } else yukle(true); }; });
+  document.documentElement.lang = dil;
+  document.querySelectorAll('[data-t]').forEach(el => { el.textContent = T(el.dataset.t); });
+
+  if (!slug) { ekran('🔊', 'Kanal adı eksik', 'Adres chatpark-bot.github.io/s/kanaladi şeklinde olmalı.'); return; }
+  $('kAd').textContent = slug;
+  if (!SUNUCU) { ekran('🔊', 'Ses sayfası yakında', 'Bu sayfa henüz hazır değil.'); return; }
+  if (girisHata) setTimeout(() => toast(T('Giriş yapılamadı.'), 3500), 300);
+  yukle(true);
+  setInterval(() => { if (!document.hidden) yukle(); }, 15000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) yukle(); });
+})();
+</script>
+</body>
+</html>
