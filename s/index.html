@@ -289,7 +289,10 @@ button:disabled { cursor: not-allowed; }
     bilgiCiz(); izgaraCiz();
   }
   const kalanBekleme = s => s.bekleme && s.son ? Math.max(0, Math.ceil((s.son + s.bekleme * 1000 - Date.now()) / 1000)) : 0;
-  const kapakStil = s => s.gorsel ? `background-image:url('${esc(s.gorsel)}')` : `background:linear-gradient(135deg, color-mix(in srgb, ${esc(s.renk || '#53fc18')} 50%, #10131c), color-mix(in srgb, ${esc(s.renk || '#53fc18')} 14%, #10131c))`;
+  // yayıncı verisi sayfaya güvenli girsin: renk yalnızca #rrggbb, adresler yalnızca https
+  const renkOk = r => /^#[0-9a-f]{6}$/i.test(r || '') ? r : '#53fc18';
+  const adresOk = u => typeof u === 'string' && /^https:\/\/[^\s"'()<>\\]+$/.test(u) ? u : '';
+  const kapakStil = s => adresOk(s.gorsel) ? `background-image:url('${adresOk(s.gorsel)}')` : `background:linear-gradient(135deg, color-mix(in srgb, ${renkOk(s.renk)} 50%, #10131c), color-mix(in srgb, ${renkOk(s.renk)} 14%, #10131c))`;
   function izgaraCiz() {
     if (!veri || !$('izgara')) return;
     const sesler = veri.sesler || [];
@@ -304,7 +307,7 @@ button:disabled { cursor: not-allowed; }
     $('izgara').innerHTML = l.length ? l.map(s => {
       const kb = kalanBekleme(s);
       return `<button class="ses${kb ? ' kilitli' : ''}" data-id="${esc(s.id)}">
-        <div class="kapak" style="${kapakStil(s)}">${s.gorsel ? '' : `<span class="emoji">${esc(s.ikon || '🔊')}</span>`}
+        <div class="kapak" style="${kapakStil(s)}">${adresOk(s.gorsel) ? '' : `<span class="emoji">${esc(s.ikon || '🔊')}</span>`}
           <div class="etiketler">${s.abone ? `<span class="etiket abone">⭐ ${esc(T('Abone'))}</span>` : ''}${kb ? `<span class="etiket bekle">⏳ ${kb} ${esc(T('sn'))}</span>` : ''}</div>
           <span class="dinle-mini${onizlemeId === s.id ? ' caliyor' : ''}" role="button" aria-label="${esc(T('Dinle'))}">${onizlemeId === s.id ? IK.pause : IK.play}</span></div>
         <div class="govde"><div class="ad">${esc(s.ad)}</div><div class="fiyat">🔊 ${sayiYaz(s.fiyat)}</div></div></button>`;
@@ -319,7 +322,7 @@ button:disabled { cursor: not-allowed; }
     if (onizleme) { onizleme.pause(); onizleme = null; }
     if (onizlemeId === id) { onizlemeId = null; izgaraCiz(); if (aktifId) kartCiz(); return; }
     onizlemeId = id;
-    const a = onizleme = new Audio(s.dosya); a.volume = 0.8;
+    const a = onizleme = new Audio(adresOk(s.dosya)); a.volume = 0.8;
     const bitti = () => { if (onizleme === a) { onizleme = null; onizlemeId = null; izgaraCiz(); if (aktifId) kartCiz(); } };
     a.onended = bitti; a.onerror = bitti;
     a.ontimeupdate = () => { const i = document.querySelector('.ilerleme i'); if (i && a.duration) i.style.width = (a.currentTime / a.duration * 100) + '%'; };
@@ -352,7 +355,7 @@ button:disabled { cursor: not-allowed; }
     const caliyor = onizlemeId === s.id;
     const bilgi = [s.kategori ? `<span>${esc(T('Kategori'))}: <b>${esc(s.kategori)}</b></span>` : '', `<span>${esc(T('Fiyat'))}: <b>🔊 ${sayiYaz(s.fiyat)}</b></span>`, s.bekleme ? `<span>⏳ <b>${s.bekleme}</b> ${esc(T('sn bekleme'))}</span>` : '', s.sayi ? `<span>${esc(T('{0} kez çalındı', sayiYaz(s.sayi)))}</span>` : '', s.abone ? `<span>⭐ <b>${esc(T('Yalnızca aboneler'))}</b></span>` : ''].filter(Boolean).join('');
     $('kart').innerHTML = `<button class="kapat-x" id="kapatX" aria-label="Kapat">${IK.x}</button>
-      <div class="kapak" style="${kapakStil(s)}">${s.gorsel ? '' : `<span class="emoji">${esc(s.ikon || '🔊')}</span>`}</div>
+      <div class="kapak" style="${kapakStil(s)}">${adresOk(s.gorsel) ? '' : `<span class="emoji">${esc(s.ikon || '🔊')}</span>`}</div>
       <h2>${esc(s.ad)}</h2><div class="alt">${bilgi}</div>
       <div class="ilerleme"><i style="width:${caliyor && onizleme && onizleme.duration ? onizleme.currentTime / onizleme.duration * 100 : 0}%"></i></div>
       ${not}
