@@ -213,13 +213,13 @@ button:disabled { cursor: not-allowed; }
     const r = await fetch(SUNUCU + yol, { ...o, headers: h });
     const j = await r.json().catch(() => ({}));
     if (r.status === 401 && oturum && yol !== '/ses/kanal/' + slug) cikis(true);
-    if (!r.ok) { const e = new Error(j.error || 'hata'); e.kod = j.error; e.durum = r.status; throw e; }
+    if (!r.ok) { const e = new Error(j.error || 'hata'); e.kod = j.error || ('http_' + r.status); e.ayrinti = j.error_description || ''; e.durum = r.status; throw e; }
     return j;
   }
   function cikis(sessiz) { oturum = null; try { localStorage.removeItem('cp.ses.oturum'); } catch (e) { /* */ } if (veri) veri.ben = null; benCiz(); if (aktifId) kartCiz(); if (sessiz === true) toast(T('Oturumun sona erdi, yeniden giriş yap.')); }
   const girisAdresi = () => SUNUCU + '/ses/giris?don=' + encodeURIComponent('https://chatpark-bot.github.io/s/' + encodeURIComponent(slug));
 
-  function ekran(ik, baslik, metin) { $('ana').innerHTML = `<div class="ekran"><div><div class="ik">${ik}</div><h1>${esc(T(baslik))}</h1><p>${esc(T(metin))}</p><p style="margin-top:18px"><a href="/">${esc(T('Chatpark ile yapıldı'))}</a></p></div></div>`; }
+  function ekran(ik, baslik, metin, kod) { $('ana').innerHTML = `<div class="ekran"><div><div class="ik">${ik}</div><h1>${esc(T(baslik))}</h1><p>${esc(T(metin))}</p>${kod ? `<p style="margin-top:10px;font-size:12px;color:var(--soluk)">${esc(kod)}</p>` : ''}<p style="margin-top:18px"><a href="/">${esc(T('Chatpark ile yapıldı'))}</a></p></div></div>`; }
 
   async function yukle(ilk) {
     try {
@@ -234,7 +234,7 @@ button:disabled { cursor: not-allowed; }
       if (aktifId) kartCiz();
     } catch (e) {
       if (e.kod === 'kanal_yok') return ekran('🔇', 'Bu kanalda ses sayfası yok', 'Yayıncı ses sayfasını henüz açmamış ya da kapatmış.');
-      if (ilk) ekran('📡', 'Bağlanılamadı', 'Biraz sonra yeniden dene.');
+      if (ilk) ekran('📡', 'Bağlanılamadı', 'Biraz sonra yeniden dene.', (e.kod || e.message || '') + (e.ayrinti ? ' · ' + e.ayrinti : ''));
     }
   }
 
