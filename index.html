@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chatpark · Kick yayının için hepsi bir arada</title>
-<meta name="description" content="Chatpark: Kick yayıncıları için chat oyunları, widget'lar, uyarılar, sohbet botu, sadakat sistemi ve entegrasyonlar. Windows uygulaması.">
+<meta name="description" content="Chatpark: Kick yayıncıları için yayıncı paneli, chat oyunları, widget'lar, temalar, uyarılar, sohbet botu, OBS kontrolü ve entegrasyonlar. Windows uygulaması.">
 <meta property="og:title" content="Chatpark · Kick yayının için hepsi bir arada">
-<meta property="og:description" content="11 chat oyunu, 19 widget, uyarılar, sohbet botu, sadakat mağazası, Discord/Spotify/OBS entegrasyonları. Windows uygulaması.">
+<meta property="og:description" content="11 chat oyunu, 26 widget, 31 tema, uyarılar, sohbet botu, yayıncı paneli ve OBS kontrolü. Windows uygulaması.">
 <link rel="canonical" href="https://chatpark-bot.github.io/">
 <meta property="og:url" content="https://chatpark-bot.github.io/">
-<meta property="og:image" content="https://chatpark-bot.github.io/img/k-widgetlar.webp">
+<meta property="og:image" content="https://chatpark-bot.github.io/img/og.jpg">
 <link rel="icon" href="img/favicon.png">
 <style>
 @font-face { font-family: "Pixelify Sans"; font-weight: 700; font-display: swap; src: url(fonts/pixelify-sans-latin-ext-700-normal.woff2) format("woff2"); unicode-range: U+0100-02AF; }
@@ -65,7 +65,7 @@ h1 span { color: var(--vurgu); }
 .sayilar span { color: var(--yazi2); font-size: 14.5px; }
 
 /* bölümler */
-section.bolum { padding: 80px 0; }
+section.bolum { padding: 80px 0; scroll-margin-top: 64px; }
 .bolum h2 { font: 700 clamp(28px, 4vw, 40px)/1.1 var(--marka); margin: 0 0 10px; }
 .bolum .ac { color: var(--soluk); margin: 0 0 36px; max-width: 660px; }
 code { font: 600 13.5px ui-monospace, Consolas, monospace; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.1); padding: 1px 6px; border-radius: 6px; color: #ffe08a; }
@@ -107,6 +107,10 @@ code { font: 600 13.5px ui-monospace, Consolas, monospace; background: rgba(255,
 .oyun h3 em { font-style: normal; font-size: 11px; font-weight: 750; color: var(--kick); border: 1px solid rgba(83,252,24,.35); padding: 1px 7px; border-radius: 5px; }
 .oyun p { margin: 6px 0 0; color: var(--soluk); font-size: 14px; line-height: 1.5; }
 
+.tema-kat { display: flex; flex-wrap: wrap; gap: 8px; margin: -12px 0 26px; }
+.tema-kat span { font-size: 14px; color: var(--yazi2); background: var(--panel); border: 1px solid var(--cizgi); padding: 7px 12px; border-radius: 10px; }
+.tema-kat b { color: var(--vurgu); font-weight: 700; margin-left: 6px; }
+.tema-gorsel { border-radius: 18px; overflow: hidden; border: 1px solid var(--cizgi2); box-shadow: 0 30px 80px rgba(0,0,0,.45); }
 .son { text-align: center; padding: 80px 0; background: linear-gradient(180deg, transparent, rgba(255,204,61,.05)); border-top: 1px solid var(--cizgi); }
 .son h2 { font: 700 clamp(28px, 4vw, 40px)/1.1 var(--marka); margin: 0 0 10px; }
 .son p { color: var(--soluk); margin: 0 0 26px; }
@@ -134,7 +138,7 @@ footer .kap { display: flex; justify-content: space-between; gap: 16px; flex-wra
 <header class="nav">
   <div class="kap">
     <a class="logo" href="#"><img src="img/favicon.png" alt="">Chatpark</a>
-    <nav><a href="#neler" data-t="nNeler">Neler var</a><a href="#oyunlar" data-t="nOyunlar">Oyunlar</a></nav>
+    <nav><a href="#neler" data-t="nNeler">Neler var</a><a href="#oyunlar" data-t="nOyunlar">Oyunlar</a><a href="#temalar" data-t="nTemalar">Temalar</a></nav>
     <div class="dil"><button data-dil="tr" class="secili">TR</button><button data-dil="en">EN</button></div>
   </div>
 </header>
@@ -144,7 +148,7 @@ footer .kap { display: flex; justify-content: space-between; gap: 16px; flex-wra
     <div>
       <span class="rozet"><i></i><span data-t="rozet">Kick yayıncıları için</span></span>
       <h1 data-t-html="baslik">Kick yayının için<br><span>hepsi bir arada</span></h1>
-      <p class="alt" data-t="alt">Chat oyunları, widget'lar, uyarılar, sohbet botu, sadakat mağazası ve entegrasyonlar. Ayrı ayrı sitelere üye olmana gerek yok; hepsi tek uygulamada.</p>
+      <p class="alt" data-t="alt">Yayıncı paneli, chat oyunları, widget'lar, temalar, uyarılar, sohbet botu ve OBS kontrolü. Ayrı ayrı sitelere üye olmana gerek yok; hepsi tek uygulamada.</p>
       <a class="indir" id="indir" href="https://github.com/tandeniza/chatpark-surumler/releases/latest">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>
         <span><span data-t="indir">Windows için indir</span><small id="surum">&nbsp;</small></span>
@@ -159,7 +163,7 @@ footer .kap { display: flex; justify-content: space-between; gap: 16px; flex-wra
 <section class="bolum" id="neler">
   <div class="kap">
     <h2 data-t="nelerBaslik">Yayında ihtiyacın olan her şey</h2>
-    <p class="ac" data-t="nelerAc">Bir kategori seç, içinde neler olduğuna bak. Hepsi tek bir panelden yönetilir.</p>
+    <p class="ac" data-t="nelerAc">Bir bölüm seç, içinde neler olduğuna bak. Hepsi tek bir uygulamadan yönetilir.</p>
     <div class="kat">
       <div class="kat-liste" id="katListe" role="tablist"></div>
       <div class="kat-detay" id="katDetay" role="tabpanel"></div>
@@ -172,6 +176,15 @@ footer .kap { display: flex; justify-content: space-between; gap: 16px; flex-wra
     <h2 data-t="oyunBaslik">11 oyun, hepsi chat'ten</h2>
     <p class="ac" data-t="oyunAc">Aynı anda bir ana oyun çalışır; Çark onunla birlikte açık kalabilir. Her oyunun görünümü, komutları, sesleri ve chat mesajları panelden ayarlanır.</p>
     <div class="oyunlar" id="oyunListe"></div>
+  </div>
+</section>
+
+<section class="bolum" id="temalar">
+  <div class="kap">
+    <h2 data-t="temaBaslik">31 hazır tema</h2>
+    <p class="ac" data-t="temaAc">Tek tıkla bütün yayının değişir: başlıyor ve ara ekranları, oyun katmanları, widget'lar ve uyarılar aynı görünüme bürünür. Beğendiğin görünümü kaydet, istediğin zaman geri dön.</p>
+    <div class="tema-kat" id="temaKat"></div>
+    <div class="tema-gorsel"><img src="img/p-temalar.webp" alt="Temalar" loading="lazy"></div>
   </div>
 </section>
 
@@ -189,88 +202,102 @@ footer .kap { display: flex; justify-content: space-between; gap: 16px; flex-wra
 <footer><div class="kap"><span>© 2026 Chatpark</span><span data-t="altBilgi">Chatpark, Kick'in resmî bir ürünü değildir.</span></div></footer>
 
 <script>
-const SAYILAR = [['11', 'chat oyunu', 'chat games'], ['19', 'widget', 'widgets'], ['6', 'uyarı türü', 'alert types'], ['9', 'entegrasyon', 'integrations']];
+const SAYILAR = [['11', 'chat oyunu', 'chat games'], ['26', 'widget', 'widgets'], ['31', 'hazır tema', 'ready-made themes'], ['6', 'uyarı türü', 'alert types']];
 
-// kategori: [id, simge, TR ad, EN ad, TR kısa, EN kısa, TR açıklama, EN açıklama, [TR madde], [EN madde], görsel, [etiket], telefon?]
+// kategori: [id, simge, TR ad, EN ad, TR kısa, EN kısa, TR açıklama, EN açıklama, [TR madde], [EN madde], görsel, [etiket], [EN etiket], telefon?]
 const KATEGORI = [
+  ['panel', '🖥️', 'Yayıncı paneli', 'Streamer dashboard', 'Yayının tek ekranda', 'Your stream on one screen',
+   'Yayındayken bakman gereken her şey tek ekranda: sohbet, canlı yayın, OBS sahneleri ve yayın bilgileri.',
+   'Everything you need while live, on one screen: chat, your live stream, OBS scenes and stream info.',
+   ['<b>Canlı yayın</b>: izleyicilerin Kick\'te gördüğü görüntü', '<b>Yayın durumu</b>: izleyici, süre, takipçi, abone', '<b>Sahneler</b>: OBS sahnesini tek tıkla değiştir', '<b>Hazır ekranlar</b>: başlıyor, kısa ara, yayın bitti, teknik sorun', '<b>Video istekleri</b> ve <b>etkinlik akışı</b>', 'Kutuları düzenle ya da paneli <b>ayrı pencerede</b> aç'],
+   ['<b>Live stream</b>: what your viewers see on Kick', '<b>Stream status</b>: viewers, uptime, followers, subs', '<b>Scenes</b>: switch your OBS scene in one click', '<b>Ready screens</b>: starting, short break, ended, technical issue', '<b>Video requests</b> and <b>activity feed</b>', 'Arrange the boxes or open the dashboard <b>in its own window</b>'],
+   'p-panel.webp'],
   ['oyunlar', '🎮', 'Chat oyunları', 'Chat games', '11 oyun, komutla oynanır', '11 games, played by command',
    'İzleyiciler chat\'e komut yazarak oynar; sonuçları bot chat\'e yazar, skor tablosu ekranda.',
    'Viewers play by typing commands in chat; the bot posts results and the scoreboard shows on screen.',
-   ['<b>Atla, Arena, Bilye, Boss</b> gibi aksiyon oyunları', '<b>Bilgi, Kelime, Tabu, Çizim</b> gibi tahmin oyunları', '<b>Çark</b>: Kick kanal puanıyla ödül çarkı, ana oyunla birlikte', 'Abonelere özel tepkiler: altın paraşüt, altın zırh, süper vuruş', 'Otomatik program: oyunlar sırayla kendiliğinden gelir', 'Her oyunun görünümü, sesi ve mesajları ayarlanır'],
-   ['Action games like <b>Drop, Arena, Marble Race, Boss</b>', 'Guessing games like <b>Trivia, Word Guess, Taboo, Draw</b>', '<b>Wheel</b>: a prize wheel spun with Kick channel points, alongside the main game', 'Special reactions for subs: golden parachute, golden armor, super hits', 'Auto schedule: games rotate on their own', 'Every game\'s look, sounds and messages are customizable'],
-   'k-kutuphane.webp'],
-  ['widgetlar', '🧩', 'Widget\'lar', 'Widgets', '19 widget, tek tıkla aç', '19 widgets, one click on',
+   ['<b>Atla, Arena, Bilye, Boss</b> gibi aksiyon oyunları', '<b>Bilgi, Kelime, Tabu, Çizim</b> gibi tahmin oyunları', '<b>Çark</b>: Kick kanal puanıyla ödül çarkı, ana oyunla birlikte', 'Abonelere özel tepkiler: altın paraşüt, altın zırh, süper vuruş', '<b>Otomatik program</b>: oyunlar sırayla kendiliğinden gelir', 'Her oyunun görünümü, sesi ve mesajları ayarlanır'],
+   ['Action games like <b>Drop, Arena, Marble Race, Boss</b>', 'Guessing games like <b>Trivia, Word Guess, Taboo, Draw</b>', '<b>Wheel</b>: a prize wheel spun with Kick channel points, alongside the main game', 'Special reactions for subs: golden parachute, golden armor, super hits', '<b>Auto schedule</b>: games rotate on their own', 'Every game\'s look, sounds and messages are customizable'],
+   'p-oyunlar.webp'],
+  ['widgetlar', '🧩', 'Widget\'lar', 'Widgets', '26 widget, tek tıkla aç', '26 widgets, one click on',
    'Yayın ekranını süsleyen ve izleyiciyi işin içine katan araçlar. Aç, ayarla, ekranda.',
    'Tools that dress up your stream and pull viewers in. Turn it on, style it, it\'s on screen.',
-   ['<b>Takipçi, abone ve bağış hedefleri</b>', '<b>Chat overlay</b>, ekranda emojiler ve emoji kombosu', '<b>Anket, çekiliş, hype treni, subathon</b>', '<b>Şu an çalan</b>: Spotify şarkısı kapağıyla', '<b>TTS</b>: mesajları sesli okut', 'Her widget için renk, konum, boyut ve tema'],
-   ['<b>Follower, sub and donation goals</b>', '<b>Chat overlay</b>, on-screen emotes and emote combos', '<b>Polls, giveaways, hype train, subathon</b>', '<b>Now playing</b>: your Spotify song with its cover', '<b>TTS</b>: read messages aloud', 'Color, position, size and theme for every widget'],
-   'k-widgetlar.webp',
-   ['Takipçi Hedefi', 'Abone Hedefi', 'Bağış Hedefi', 'Chat Overlay', 'Aktivite Akışı', 'Anketler', 'Çekilişler', 'Ekranda Emojiler', 'Emoji Kombosu', 'Etkinlik Etiketleri', 'Hype Treni', 'İzleyici Sayacı', 'Kapanış Jeneriği', 'Sabitlenmiş Mesajlar', 'Shoutout', 'Şu An Çalan', 'Subathon', 'Kupa', 'TTS'],
-   ['Follower Goal', 'Sub Goal', 'Donation Goal', 'Chat Overlay', 'Activity Feed', 'Polls', 'Giveaways', 'On-screen Emotes', 'Emote Combo', 'Event Labels', 'Hype Train', 'Viewer Count', 'End Credits', 'Pinned Messages', 'Shoutout', 'Now Playing', 'Subathon', 'Trophy', 'TTS']],
+   ['<b>Takipçi, abone ve bağış hedefleri</b>', '<b>Chat overlay</b>, ekranda emojiler ve emoji kombosu', '<b>Anket, çekiliş, hype treni, subathon</b>', '<b>Rank kartı</b>: rankın ekranda, <code>!rank</code> ile sohbette', '<b>Yayın takvimi</b>: ekranda, <code>!plan</code> ile sohbette', '<b>Medya isteği</b>: izleyicinin YouTube videosu, onaylarsan ekranda'],
+   ['<b>Follower, sub and donation goals</b>', '<b>Chat overlay</b>, on-screen emotes and emote combos', '<b>Polls, giveaways, hype train, subathon</b>', '<b>Rank card</b>: your rank on screen, in chat with <code>!rank</code>', '<b>Stream schedule</b>: on screen, in chat with <code>!plan</code>', '<b>Media requests</b>: viewers\' YouTube videos, on screen once you approve'],
+   'p-widgetlar.webp',
+   ['Yayın Ekranları', 'Chat Overlay', 'Aktivite Akışı', 'Etkinlik Etiketleri', 'Rank Kartı', 'Takipçi Hedefi', 'Abone Hedefi', 'Bağış Hedefi', 'Yayın Takvimi', 'İzleyici Sayacı', 'Klip', 'Ekranda Emojiler', 'Emoji Kombosu', 'Medya İsteği', 'Anketler', 'Çekilişler', 'Sabitlenmiş Mesajlar', 'Şu An Çalan', 'Shoutout', 'TTS', 'Hype Treni', 'Kamera Çerçevesi', 'Bilgi Bandı', 'Kapanış Jeneriği', 'Subathon', 'Kupa'],
+   ['Stream Screens', 'Chat Overlay', 'Activity Feed', 'Event Labels', 'Rank Card', 'Follower Goal', 'Sub Goal', 'Donation Goal', 'Stream Schedule', 'Viewer Count', 'Clip', 'On-screen Emotes', 'Emote Combo', 'Media Requests', 'Polls', 'Giveaways', 'Pinned Messages', 'Now Playing', 'Shoutout', 'TTS', 'Hype Train', 'Camera Frame', 'Info Bar', 'End Credits', 'Subathon', 'Trophy']],
   ['uyarilar', '🔔', 'Uyarılar', 'Alerts', 'Takip, abone, bağış, raid', 'Follows, subs, donations, raids',
    'Biri takip ettiğinde, abone olduğunda, hediye attığında, raid ya da bağış geldiğinde ekranda kutlama.',
    'An on-screen celebration when someone follows, subscribes, gifts, raids or donates.',
-   ['<b>6 tür</b>: abone, hediye abonelik, takip, raid, bağış, KICKs', 'Her tür için ayrı stil, animasyon, görsel ve ses', 'Kendi GIF\'ini ve sesini yükle ya da hazır seslerden seç', 'Mesajı sesli okutma (TTS)', 'Miktara göre farklı uyarı (varyantlar)', 'Test düğmeleriyle yayından önce dene'],
-   ['<b>6 types</b>: sub, gifted sub, follow, raid, donation, KICKs', 'Separate style, animation, image and sound for each', 'Upload your own GIF and sound or pick a built-in one', 'Read the message aloud (TTS)', 'Different alerts by amount (variations)', 'Try them before going live with test buttons'],
-   'k-uyarilar.webp'],
+   ['<b>6 tür</b>: abone, hediye abonelik, takip, raid, bağış, KICKs', 'Her tür için ayrı stil, animasyon, görsel ve ses', 'Kendi GIF\'ini ve sesini yükle ya da hazır seslerden seç', 'Mesajı sesli okutma (TTS)', 'Uyarılar üst üste binmez, sırayla gelir', 'Ekranda kart istemezsen yalnızca sesi çalsın'],
+   ['<b>6 types</b>: sub, gifted sub, follow, raid, donation, KICKs', 'Separate style, animation, image and sound for each', 'Upload your own GIF and sound or pick a built-in one', 'Read the message aloud (TTS)', 'Alerts never overlap, they queue up', 'Don\'t want a card on screen? Just play the sound'],
+   'p-uyarilar.webp'],
+  ['studyo', '🎬', 'Stüdyo', 'Studio', 'OBS\'i Chatpark\'tan yönet', 'Run OBS from Chatpark',
+   'OBS\'e bağlan, yayını Chatpark\'tan yönet: sahneler, kaynaklar, ses ve ekrandaki yerleşim.',
+   'Connect to OBS and run your stream from Chatpark: scenes, sources, audio and on-screen layout.',
+   ['<b>Canlı önizleme</b>: widget\'ları sürükleyip yerleştir', '<b>Sahneler ve kaynaklar</b>: ekle, göster, gizle', '<b>Ses mikseri</b>: mikrofon, müzik, masaüstü sesi', '<b>Yayını ve kaydı başlat</b>, geçiş efekti seç', '<b>Klip</b>: sohbette <code>!klip</code> yazılınca o an kaydedilir', 'FPS, işlemci ve kare kaybı tek bakışta'],
+   ['<b>Live preview</b>: drag your widgets into place', '<b>Scenes and sources</b>: add, show, hide', '<b>Audio mixer</b>: mic, music, desktop audio', '<b>Start streaming and recording</b>, pick a transition', '<b>Clip</b>: typing <code>!klip</code> in chat saves the moment', 'FPS, CPU and dropped frames at a glance'],
+   'p-studyo.webp'],
   ['bot', '🤖', 'Sohbet botu', 'Chat bot', 'Moderasyon, komutlar, zamanlayıcı', 'Moderation, commands, timers',
-   'Sohbeti temiz tutan ve kendi kendine işleyen bot. Komutlar, zamanlayıcılar ve moderasyon tek yerde.',
-   'A bot that keeps chat clean and runs by itself. Commands, timers and moderation in one place.',
-   ['<b>Otomatik moderasyon</b>: büyük harf, link, emoji, sembol, küfür', 'Uyar, sil, sustur ya da banla; muaf tutulacakları seç', '<b>Özel komutlar</b> ve hazır komutlar', '<b>Zamanlayıcılar</b>: belli aralıkla otomatik mesaj', 'Seviye ve izleme süresi takibi', 'Takip, abone ve raid\'de sohbete teşekkür'],
-   ['<b>Auto moderation</b>: caps, links, emotes, symbols, swearing', 'Warn, delete, timeout or ban; choose who is exempt', '<b>Custom commands</b> and built-in ones', '<b>Timers</b>: automatic messages on an interval', 'Level and watch time tracking', 'Thank-you messages for follows, subs and raids'],
-   'k-sohbetbotu.webp'],
-  ['sadakat', '👑', 'Sadakat ve mağaza', 'Loyalty and store', 'Kick kanal puanıyla mağaza', 'A store for Kick channel points',
-   'İzleyicilerin Kick kanal puanlarını yayında harcayabileceği ödüller: ses, görsel, şarkı isteği ve daha fazlası.',
-   'Rewards your viewers spend their Kick channel points on: sounds, images, song requests and more.',
-   ['<b>Mağaza</b>: ödüller Kick\'te kanal puanı ödülü olur', '<b>Sıralama</b>: seviye ve izleme süresiyle', 'Ödül olarak ses, yayında görsel, sohbet mesajı, sesli mesaj', '<b>Spotify şarkı isteği</b> ve <b>OBS sahne değişimi</b> ödülleri', 'Onaylı ödüller', 'Stok ve bekleme süresi'],
-   ['<b>Store</b>: rewards become Kick channel point rewards', '<b>Leaderboard</b> by level and watch time', 'Rewards: a sound, an image on stream, a chat message, a voice message', '<b>Spotify song request</b> and <b>OBS scene</b> rewards', 'Approval rewards', 'Stock and cooldowns'],
-   'k-magaza.webp'],
-  ['moderasyon', '💬', 'Sohbet ve moderasyon', 'Chat and moderation', 'Canlı sohbet, kullanıcı kartı', 'Live chat, user cards',
+   'Sohbeti temiz tutan ve kendi kendine işleyen bot. Senin seçtiğin adla yazar, senin hesabınla asla.',
+   'A bot that keeps chat clean and runs by itself. It writes under the name you pick, never as you.',
+   ['<b>Otomatik moderasyon</b>: büyük harf, link, emoji, sembol', '<b>Küfür filtresi</b>: hazır Türkçe liste, kaçamak yazımları da yakalar', '<b>Spam koruması</b> ve <b>kademeli ceza</b>: uyar, sustur, banla', '<b>Özel komutlar</b>: seviye, izleme süresi, rank, çalan şarkı', '<b>Zamanlayıcılar</b>: belli aralıkla otomatik mesaj', 'Takip, abone ve raid\'de sohbete teşekkür'],
+   ['<b>Auto moderation</b>: caps, links, emotes, symbols', '<b>Swear filter</b>: a ready-made list that also catches disguised spellings', '<b>Spam protection</b> and <b>escalating penalties</b>: warn, timeout, ban', '<b>Custom commands</b>: level, watch time, rank, current song', '<b>Timers</b>: automatic messages on an interval', 'Thank-you messages for follows, subs and raids'],
+   'p-sohbetbotu.webp'],
+  ['sohbet', '💬', 'Sohbet ve moderasyon', 'Chat and moderation', 'Canlı sohbet, kullanıcı kartı', 'Live chat, user cards',
    'Sohbeti Chatpark\'ta izle, tek tıkla müdahale et.',
    'Follow chat in Chatpark and act with one click.',
-   ['Canlı sohbet akışı, arama, silinenleri görme', 'Tek tıkla <b>sil, 1 / 10 dk sustur, banla</b>', '<b>Kullanıcı kartı</b>: seviye ve izleme süresi', 'Moderasyon geçmişi ve mağaza alımları', 'Karttan sohbete uyarı gönder', 'Sohbete bot olarak yaz'],
-   ['Live chat feed, search, see deleted messages', 'One click to <b>delete, timeout 1 / 10 min, ban</b>', '<b>User card</b>: level and watch time', 'Moderation history and store purchases', 'Send a warning to chat from the card', 'Write to chat as the bot'],
-   'k-sohbet.webp'],
-  ['entegrasyon', '🔌', 'Entegrasyonlar', 'Integrations', 'Discord, bağış, Spotify, OBS', 'Discord, donations, Spotify, OBS',
+   ['Canlı sohbet akışı, arama, silinenleri görme', 'Tek tıkla <b>uyar, sustur, banla</b>', '<b>Kullanıcı kartı</b>: seviye ve izleme süresi', 'Son mesajlar ve moderasyon geçmişi', 'Mağaza alımları karttan görünür', 'Sohbete bot olarak yaz'],
+   ['Live chat feed, search, see deleted messages', 'One click to <b>warn, timeout, ban</b>', '<b>User card</b>: level and watch time', 'Recent messages and moderation history', 'Store purchases right on the card', 'Write to chat as the bot'],
+   'p-sohbet.webp'],
+  ['sadakat', '👑', 'Kanal puanları', 'Channel points', 'Ödüller, ses panosu, sıralama', 'Rewards, sound board, leaderboard',
+   'İzleyicilerin Kick kanal puanlarını yayında harcayabileceği ödüller. Ödüller Kick\'te kendiliğinden oluşur.',
+   'Rewards your viewers spend their Kick channel points on. The rewards are created on Kick for you.',
+   ['<b>Oyun ödülleri</b>: altın paraşüt, çark, boss\'a süper vuruş', '<b>Ses panosu</b>: her ses Kick\'te ayrı bir ödül olur', '<b>Mağaza</b>: yayında görsel, sohbet mesajı, sesli mesaj', '<b>Şarkı ve video isteği</b> ödülleri', '<b>Sıralama</b>: seviye ve izleme süresiyle', 'Fiyat, stok ve bekleme süresi'],
+   ['<b>Game rewards</b>: golden parachute, wheel spin, super hit on the boss', '<b>Sound board</b>: every sound becomes its own Kick reward', '<b>Store</b>: an image on stream, a chat message, a voice message', '<b>Song and video request</b> rewards', '<b>Leaderboard</b> by level and watch time', 'Price, stock and cooldowns'],
+   'p-sesler.webp'],
+  ['entegrasyon', '🔌', 'Entegrasyonlar', 'Integrations', 'Discord, bağış, Spotify', 'Discord, donations, Spotify',
    'Yayın dışında kullandığın araçları Chatpark\'a bağla.',
    'Connect the tools you use outside the stream.',
-   ['<b>Discord bildirimleri</b>: Kick, Twitch, YouTube canlı ve video, TikTok', 'Tek tıkla Discord bağlantısı', '<b>StreamElements ve Streamlabs</b> bağışları uyarı olarak', '<b>Spotify</b>: çalan şarkı widget\'ı, <code>!sr</code> ile şarkı isteği', '<b>OBS</b>: sahne değiştir, kaynak göster/gizle', 'Bağış hedefi widget\'ı'],
-   ['<b>Discord notifications</b>: Kick, Twitch, YouTube live and videos, TikTok', 'One-click Discord connection', '<b>StreamElements and Streamlabs</b> donations as alerts', '<b>Spotify</b>: now playing widget, <code>!sr</code> song requests', '<b>OBS</b>: switch scenes, show/hide sources', 'Donation goal widget'],
-   'k-entegrasyonlar.webp'],
-  ['kontrol', '📱', 'Yayın kontrolü', 'Stream control', 'Telefon, kısayol, yedek', 'Phone, hotkeys, backup',
-   'Yayındayken panele dönmeden her şeyi yönet.',
-   'Run everything without going back to the panel while you\'re live.',
-   ['<b>Telefonla kontrol</b>: telefonun kumanda olsun', '<b>Başlık ve kategori</b>yi Chatpark\'tan değiştir', '<b>Kısayollar ve Stream Deck</b>', '<b>Kanal puanıyla ses panosu</b>', '<b>Yedekleme</b>: ayarlarını başka bilgisayara taşı', 'Türkçe ve English'],
-   ['<b>Phone control</b>: your phone becomes a remote', 'Change your <b>title and category</b> from Chatpark', '<b>Hotkeys and Stream Deck</b>', '<b>Sound board with channel points</b>', '<b>Backup</b>: move your settings to another computer', 'Turkish and English'],
+   ['<b>Discord bildirimleri</b>: Kick, Twitch, YouTube canlı ve video, TikTok', '<b>Yayın özeti</b>: yayın bitince Discord\'a kısa bir özet', 'Yayın takvimin Discord\'da da görünür', '<b>StreamElements ve Streamlabs</b> bağışları uyarı olarak', '<b>Spotify</b>: çalan şarkı widget\'ı, <code>!sr</code> ile şarkı isteği', 'Bağışlar bağış hedefini doldurur'],
+   ['<b>Discord notifications</b>: Kick, Twitch, YouTube live and videos, TikTok', '<b>Stream recap</b>: a short summary on Discord when you end', 'Your stream schedule on Discord too', '<b>StreamElements and Streamlabs</b> donations as alerts', '<b>Spotify</b>: now playing widget, <code>!sr</code> song requests', 'Donations fill your donation goal'],
+   'p-entegrasyonlar.webp'],
+  ['kontrol', '📱', 'Kolaylıklar', 'Handy extras', 'Telefon, kısayol, bulut', 'Phone, hotkeys, cloud',
+   'Yayındayken panele dönmeden her şeyi yönet, ayarlarını hiç kaybetme.',
+   'Run everything without going back to the panel, and never lose your settings.',
+   ['<b>Telefonla kontrol</b>: telefonun kumanda olsun', '<b>Kısayollar ve Stream Deck</b>', '<b>Kurulum sihirbazı</b>: yayın tarzına göre ilk ayarlar hazır', '<b>Bulut yedek</b>: yeni bilgisayarda Kick ile gir, her şey gelsin', 'Bağlantı koparsa kendiliğinden geri bağlanır', 'Yanlış bir değişikliği <b>Ctrl+Z</b> ile geri al'],
+   ['<b>Phone control</b>: your phone becomes a remote', '<b>Hotkeys and Stream Deck</b>', '<b>Setup wizard</b>: starting settings that match how you stream', '<b>Cloud backup</b>: log in with Kick on a new PC and everything comes back', 'Reconnects on its own if the connection drops', 'Undo a wrong change with <b>Ctrl+Z</b>'],
    'k-telefon.webp', null, null, true]
 ];
+const TEMA_KAT = [['Oyun / E-spor', 'Gaming / Esports', 6], ['Sade', 'Minimal', 4], ['Rahat / Sohbet', 'Cozy / Just Chatting', 4], ['Retro / Piksel', 'Retro / Pixel', 4], ['Anime', 'Anime', 4], ['Spor', 'Sports', 3], ['Yarış', 'Racing', 3], ['Uzay', 'Space', 1], ['Fantastik', 'Fantasy', 1], ['Korku', 'Horror', 1]];
 
 const OYUNLAR = [
   ['atla', 'Atla', 'Drop', '!atla', '!drop', 'İzleyiciler paraşütle atlar; havuzun merkezine en yakın inen kazanır.', 'Viewers parachute down; whoever lands closest to the center of the pool wins.'],
-  ['arena', 'Arena', 'Arena', '!katil', '!join', 'Battle royale: karakterler birbirine çarpar, daralan alanda son kalan kazanır.', 'Battle royale: characters crash into each other; the last one standing wins.'],
+  ['arena', 'Arena', 'Arena', '!katil', '!katil', 'Battle royale: karakterler birbirine çarpar, daralan alanda son kalan kazanır.', 'Battle royale: characters crash into each other; the last one standing wins.'],
   ['bilgi', 'Bilgi Yarışması', 'Trivia', 'A / B / C / D', 'A / B / C / D', 'Ekranda soru çıkar, chat şıkkı yazar. Hızlı ve doğru cevap en çok puanı alır.', 'A question appears, chat types the answer. Fast, correct answers earn the most points.'],
   ['kelime', 'Kelime Tahmini', 'Word Guess', '', '', 'Harfleri gizli kelimeyi ipucundan bul; harfler zamanla açılır.', 'Find the hidden word from the hint; letters are revealed over time.'],
-  ['balik', 'Balık Tutma', 'Fishing', '!balik', '!fish', 'Olta at, sıradan balıktan mitik canavarlara 30 tür yakala, kovanı doldur.', 'Cast your line and catch 30 kinds, from common fish to mythic monsters.'],
+  ['balik', 'Balık Tutma', 'Fishing', '!balik', '!balik', 'Olta at, sıradan balıktan mitik canavarlara 30 tür yakala, kovanı doldur.', 'Cast your line and catch 30 kinds, from common fish to mythic monsters.'],
   ['tabu', 'Tabu', 'Taboo', '', '', 'Sen yasaklı kelimeleri kullanmadan anlatırsın, chat tahmin eder.', 'You describe the word without the forbidden words, chat guesses.'],
-  ['bilye', 'Bilye Yarışı', 'Marble Race', '!bilye', '!marble', 'Bilyeler rampalardan, çivilerden yuvarlanır; bitişe ilk varan kazanır.', 'Marbles roll past ramps and pins; first to the finish line wins.'],
-  ['bomba', 'Bomba', 'Bomb', '!at', '!pass', 'Bomba elden ele geçer. Fitil ne zaman biter belli değil; elinde patlayan elenir.', 'The bomb passes from hand to hand. Nobody knows when the fuse ends.'],
-  ['boss', 'Boss Savaşı', 'Boss Battle', '!vur', '!hit', 'Chat hep birlikte vurarak dev canavarı yener; abonelikler süper vuruş sayılır.', 'Chat hits the giant monster together; subs count as super hits.'],
+  ['bilye', 'Bilye Yarışı', 'Marble Race', '!bilye', '!bilye', 'Bilyeler rampalardan, çivilerden yuvarlanır; bitişe ilk varan kazanır.', 'Marbles roll past ramps and pins; first to the finish line wins.'],
+  ['bomba', 'Bomba', 'Bomb', '!at', '!at', 'Bomba elden ele geçer. Fitil ne zaman biter belli değil; elinde patlayan elenir.', 'The bomb passes from hand to hand. Nobody knows when the fuse ends.'],
+  ['boss', 'Boss Savaşı', 'Boss Battle', '!vur', '!vur', 'Chat hep birlikte vurarak dev canavarı yener; abonelikler süper vuruş sayılır.', 'Chat hits the giant monster together; subs count as super hits.'],
   ['cizim', 'Çizim Tahmini', 'Draw & Guess', '', '', 'Çizim yavaş yavaş belirir ya da sen çizersin; chat ne olduğunu tahmin eder.', 'A drawing appears bit by bit, or you draw; chat guesses what it is.'],
-  ['cark', 'Çark', 'Wheel', '!cark', '!wheel', 'Kick kanal puanıyla ödül çarkı çevrilir; çıkan ödül ekranda duyurulur.', 'Spin the prize wheel with Kick channel points.', 1],
+  ['cark', 'Çark', 'Wheel', '!cark', '!cark', 'Kick kanal puanıyla ödül çarkı çevrilir; çıkan ödül ekranda duyurulur.', 'Spin the prize wheel with Kick channel points.', 1],
 ];
 const METIN = {
   tr: {},
   en: {
-    nNeler: 'Features', nOyunlar: 'Games', rozet: 'For Kick streamers',
-    baslik: 'Everything your<br><span>Kick stream</span> needs', alt: 'Chat games, widgets, alerts, a chat bot, a loyalty store and integrations. No signing up for a dozen sites; it\'s all in one app.',
+    nNeler: 'Features', nOyunlar: 'Games', nTemalar: 'Themes', rozet: 'For Kick streamers',
+    baslik: 'Everything your<br><span>Kick stream</span> needs', alt: 'A streamer dashboard, chat games, widgets, themes, alerts, a chat bot and OBS control. No signing up for a dozen sites; it\'s all in one app.',
     indir: 'Download for Windows', indirNot: 'Windows 10 / 11',
-    nelerBaslik: 'Everything you need on stream', nelerAc: 'Pick a category to see what\'s inside. It\'s all managed from one panel.',
+    nelerBaslik: 'Everything you need on stream', nelerAc: 'Pick a section to see what\'s inside. It\'s all run from one app.',
     oyunBaslik: '11 games, all from chat', oyunAc: 'One main game runs at a time; the Wheel can stay open alongside it. Every game\'s look, commands, sounds and chat messages are set in the panel.',
+    temaBaslik: '31 ready-made themes', temaAc: 'One click changes your whole stream: starting and break screens, game layers, widgets and alerts all take on the same look. Save the looks you like and switch back anytime.',
     sonBaslik: 'Try it on tonight\'s stream', sonAc: 'Download, log in with Kick, go live.', altBilgi: 'Chatpark is not an official Kick product.'
   }
 };
 let dil = (localStorage.getItem('dil') || (navigator.language || 'tr')).startsWith('tr') ? 'tr' : 'en';
-let seciliKat = 'oyunlar';
+let seciliKat = 'panel';
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function katCiz(gir) {
   const en = dil === 'en', k = KATEGORI.find(x => x[0] === seciliKat);
@@ -295,6 +322,7 @@ function ciz() {
   document.querySelectorAll('.dil button').forEach(b => b.classList.toggle('secili', b.dataset.dil === dil));
   document.getElementById('sayilar').innerHTML = SAYILAR.map(s => `<div><b>${s[0]}</b><span>${esc(en ? s[2] : s[1])}</span></div>`).join('');
   katCiz(false);
+  document.getElementById('temaKat').innerHTML = TEMA_KAT.map(t => `<span>${esc(en ? t[1] : t[0])}<b>${t[2]}</b></span>`).join('');
   document.getElementById('oyunListe').innerHTML = OYUNLAR.map(o => `<article class="oyun"><img src="img/${o[0]}.webp" alt="${esc(en ? o[2] : o[1])}" loading="lazy"><div>
     <h3>${esc(en ? o[2] : o[1])}${o[7] ? `<em>${en ? 'side game' : 'yan oyun'}</em>` : ''}</h3><p>${esc(en ? o[6] : o[5])}${(en ? o[4] : o[3]) ? ` <code>${esc(en ? o[4] : o[3])}</code>` : ''}</p></div></article>`).join('');
   document.title = en ? 'Chatpark · Everything your Kick stream needs' : 'Chatpark · Kick yayının için hepsi bir arada';
