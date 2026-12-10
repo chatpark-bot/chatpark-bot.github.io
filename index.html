@@ -193,9 +193,14 @@ section.bolum.koyu { background: var(--bg2); border-top: 1px solid var(--cizgi);
 .son { text-align: center; padding: 88px 0; background: linear-gradient(180deg, transparent, rgba(255,204,61,.05)); border-top: 1px solid var(--cizgi); }
 .son h2 { font: 700 clamp(28px, 4vw, 42px)/1.1 var(--marka); margin: 0 0 10px; }
 .son p { color: var(--yazi2); margin: 0 0 28px; font-size: 17px; }
-footer { border-top: 1px solid var(--cizgi); padding: 26px 0 40px; color: var(--soluk); font-size: 13.5px; }
-footer a { color: var(--soluk); }
-footer .kap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+footer { border-top: 1px solid var(--cizgi); padding: 48px 0 36px; color: var(--soluk); font-size: 14.5px; background: var(--bg2); }
+.alt-ust { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 28px; padding-bottom: 32px; border-bottom: 1px solid var(--cizgi); }
+.alt-marka p { margin: 10px 0 0; color: var(--soluk); }
+.alt-kol { display: flex; flex-direction: column; gap: 9px; }
+.alt-kol b { color: var(--yazi); font-size: 14px; margin-bottom: 4px; }
+.alt-kol a { color: var(--yazi2); text-decoration: none; } .alt-kol a:hover { color: var(--vurgu); }
+.alt-son { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-top: 22px; font-size: 13.5px; }
+@media (max-width: 760px) { .alt-ust { grid-template-columns: 1fr 1fr; } .alt-marka { grid-column: 1 / -1; } }
 
 
 /* uygulamayı gez */
@@ -301,6 +306,7 @@ footer .kap { display: flex; justify-content: space-between; gap: 16px; flex-wra
       <a href="#widgetlar" data-en="Widgets">Widget'lar</a>
       <a href="#ses-sayfasi" data-en="Sound page">Ses sayfası</a>
             <a href="#sss" data-en="FAQ">SSS</a>
+      <a href="https://discord.gg/NFCaXrzxCy" target="_blank" rel="noopener">Discord</a>
     </nav>
     <div class="dil"><button data-dil="tr" class="secili">TR</button><button data-dil="en">EN</button></div>
     <a class="indir kucuk indir-bag" href="https://github.com/tandeniza/chatpark-surumler/releases/latest"><svg class="ik"><use href="#i-indir"/></svg><span data-en="Download">İndir</span></a>
@@ -635,7 +641,15 @@ footer .kap { display: flex; justify-content: space-between; gap: 16px; flex-wra
   </div>
 </section>
 
-<footer><div class="kap"><span>© 2026 Chatpark · <a href="privacy.html" data-en="Privacy">Gizlilik</a> · <a href="terms.html" data-en="Terms">Şartlar</a> · <a href="https://discord.gg/NFCaXrzxCy" target="_blank" rel="noopener">Discord</a></span><span data-en="Chatpark is not an official Kick product.">Chatpark, Kick'in resmî bir ürünü değildir.</span></div></footer>
+<footer>
+  <div class="kap alt-ust">
+    <div class="alt-marka"><a class="logo" href="#"><img src="img/favicon.png" alt="">Chatpark</a><p data-en="Everything your Kick stream needs, in one app.">Kick yayının için hepsi bir arada.</p></div>
+    <div class="alt-kol"><b data-en="Product">Ürün</b><a href="#ozellikler" data-en="Features">Özellikler</a><a href="/demo/admin/" data-en="Live demo">Canlı demo</a><a class="indir-bag" href="https://github.com/tandeniza/chatpark-surumler/releases/latest" data-en="Download">İndir</a></div>
+    <div class="alt-kol"><b data-en="Community">Topluluk</b><a href="https://discord.gg/NFCaXrzxCy" target="_blank" rel="noopener" data-en="Discord server">Discord sunucusu</a><a href="#sss" data-en="FAQ">SSS</a></div>
+    <div class="alt-kol"><b data-en="Legal">Yasal</b><a href="privacy.html" data-en="Privacy Policy">Gizlilik Politikası</a><a href="terms.html" data-en="Terms of Service">Kullanım Şartları</a></div>
+  </div>
+  <div class="kap alt-son"><span>© 2026 Chatpark</span><span data-en="Chatpark is not an official Kick product.">Chatpark, Kick'in resmî bir ürünü değildir.</span></div>
+</footer>
 
 <script>
 const TEMA_KAT = [['Oyun / E-spor', 'Gaming / Esports', 6], ['Sade', 'Minimal', 4], ['Rahat / Sohbet', 'Cozy / Just Chatting', 4], ['Retro / Piksel', 'Retro / Pixel', 4], ['Anime', 'Anime', 4], ['Spor', 'Sports', 3], ['Yarış', 'Racing', 3], ['Uzay', 'Space', 1], ['Fantastik', 'Fantasy', 1], ['Korku', 'Horror', 1]];
