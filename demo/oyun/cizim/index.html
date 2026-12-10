@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<script src="/demo/demo.js"></script>
+<meta charset="utf-8">
+<title>Çizim Tahmini · Çizim ekranı</title>
+<link rel="stylesheet" href="/demo/admin/admin.css">
+<link rel="icon" href="/demo/admin/favicon.png">
+<style>
+  body { overflow: hidden; }
+  .ust .baslik { font-family: var(--marka); font-weight: 700; font-size: 21px; display: flex; align-items: center; gap: 10px; }
+  .ust .baslik img { width: 28px; height: 28px; image-rendering: pixelated; }
+  .ust .baslik span { color: #4ea8ff; }
+  .ust .not { color: var(--soluk2); font-size: 12.5px; display: flex; align-items: center; gap: 6px; }
+  .duzen { flex: 1; min-height: 0; display: grid; grid-template-columns: 76px minmax(0, 1fr) 320px; gap: 16px; padding: 16px 20px; }
+  .araclar { display: flex; flex-direction: column; gap: 8px; align-items: center; background: var(--panel); border: 1px solid var(--cizgi); border-radius: 16px; padding: 12px 8px; overflow-y: auto; }
+  .renk { width: 36px; height: 36px; border-radius: 50%; border: 3px solid transparent; cursor: pointer; padding: 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.15); }
+  .renk.secili { border-color: #fff; transform: scale(1.08); }
+  .kalinlik { width: 44px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; background: var(--panel2); border: 1px solid var(--cizgi); padding: 0; }
+  .kalinlik i { display: block; background: var(--yazi); border-radius: 50%; }
+  .kalinlik.secili { border-color: var(--vurgu); background: rgba(255,204,61,.12); }
+  .araclar hr { width: 100%; border: 0; border-top: 1px solid var(--cizgi); margin: 4px 0; }
+  .arac { width: 44px; height: 40px; padding: 0; justify-content: center; }
+  .orta { min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+  .bilgi { display: flex; gap: 12px; align-items: stretch; }
+  .kelime-kutu { flex: 1; background: linear-gradient(135deg, #2d6cdf, #8b5cf6); border-radius: 16px; padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .kelime-kutu small { color: rgba(255,255,255,.75); font-weight: 800; font-size: 12px; letter-spacing: 1px; }
+  .kelime-kutu b { font-family: var(--marka); font-size: clamp(26px, 3.4vw, 44px); color: #fff; letter-spacing: 1px; }
+  .sure { min-width: 120px; background: var(--panel); border: 1px solid var(--cizgi); border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sure b { font-size: 30px; font-variant-numeric: tabular-nums; }
+  .sure small { color: var(--soluk); font-size: 11.5px; font-weight: 700; }
+  .tuval-alan { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+  #tuval { background: #fbfaf6; border-radius: 16px; box-shadow: 0 20px 60px rgba(0,0,0,.45); touch-action: none; cursor: crosshair; max-width: 100%; max-height: 100%; aspect-ratio: 16 / 10; }
+  .kontrol { display: flex; gap: 10px; justify-content: center; }
+  .kontrol button { padding: 12px 18px; font-size: 15px; border-radius: 12px; }
+  .sag { min-height: 0; display: flex; flex-direction: column; gap: 12px; }
+  .tahmin-kart { flex: 1; min-height: 0; display: flex; flex-direction: column; margin: 0; }
+  .tahminler { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+  .tahmin { display: flex; gap: 8px; align-items: baseline; padding: 6px 10px; border-radius: 9px; font-size: 14px; word-break: break-word; }
+  .tahmin b { flex-shrink: 0; }
+  .tahmin.yakin { background: rgba(255,204,61,.1); }
+  .bos { color: var(--soluk2); font-size: 13.5px; padding: 8px 2px; }
+  .kapali-uyari { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: rgba(255,181,71,.1); border: 1px solid rgba(255,181,71,.35); color: #ffd08a; padding: 10px 14px; border-radius: 12px; font-weight: 600; }
+  .ortu { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; color: #1f2430; font-weight: 800; font-size: 22px; pointer-events: none; }
+  .tuval-kap { position: relative; max-width: 100%; max-height: 100%; aspect-ratio: 16 / 10; width: 100%; }
+  .tuval-kap #tuval { width: 100%; height: 100%; }
+</style>
+</head>
+<body>
+<header class="ust">
+  <div class="baslik"><img src="/demo/admin/favicon.png" alt="">Chatpark <span>Çizim</span></div>
+  <div style="flex:1"></div>
+  <div class="not"><i data-ik="monitor"></i>Bu sayfa sadece senin için, yayında gösterme</div>
+  <span id="baglanti" class="durum-hap baglaniyor">Bağlanıyor…</span>
+</header>
+
+<div class="duzen">
+  <aside class="araclar" id="araclar">
+    <div id="renkler" style="display:flex;flex-direction:column;gap:8px;align-items:center"></div>
+    <hr>
+    <div id="kalinliklar" style="display:flex;flex-direction:column;gap:6px;align-items:center"></div>
+    <hr>
+    <button class="arac" id="silgi" title="Silgi"><i data-ik="eraser"></i></button>
+    <button class="arac" id="geri" title="Geri al (Ctrl+Z)"><i data-ik="rotate-ccw"></i></button>
+    <button class="arac" id="temizle" title="Temizle"><i data-ik="trash-2"></i></button>
+  </aside>
+
+  <section class="orta">
+    <div id="kapaliUyari" class="kapali-uyari gizli"><span>Çizim Tahmini şu an kapalı.</span><button id="ac" class="kucuk-buton birincil">Oyunu aç</button></div>
+    <div id="modUyari" class="kapali-uyari gizli"><span>Oyun ayarlarında "Kim çizer?" seçeneği <b>Chatpark</b>. Kendin çizmek için <b>Ben çizerim</b> yap.</span></div>
+    <div class="bilgi">
+      <div class="kelime-kutu"><div><small id="kelimeEtiket">ÇİZ</small><br><b id="kelime">—</b></div><small id="no"></small></div>
+      <div class="sure"><b id="sure">--</b><small>SN</small></div>
+    </div>
+    <div class="tuval-alan"><div class="tuval-kap"><canvas id="tuval" width="1600" height="1000"></canvas><div class="ortu" id="ortu">Turu başlatınca kelime burada çıkar.<br>Fareyle ya da kalemle çiz; çizdiğin anında yayında görünür.</div></div></div>
+    <div class="kontrol">
+      <button class="birincil" id="baslat"><i data-ik="flag"></i>Turu başlat</button>
+      <button id="ipucu"><i data-ik="type"></i>Harf ipucu</button>
+      <button id="gec"><i data-ik="chevron-right"></i>Geç</button>
+      <button class="sade" id="bitir"><i data-ik="square"></i>Turu bitir</button>
+    </div>
+  </section>
+
+  <section class="sag">
+    <div class="kart tahmin-kart">
+      <h2><i data-ik="message-square"></i> Chat tahminleri</h2>
+      <div class="tahminler" id="tahminler"><div class="bos">Çizerken chat'in tahminleri burada akar.</div></div>
+    </div>
+  </section>
+</div>
+
+<script src="/demo/dil.js"></script>
+<script src="/demo/overlay-files/dil.js"></script>
+<script src="/demo/overlay-files/dil-ui.js"></script>
+<script src="/demo/admin/ikonlar.js"></script>
+<script>
+ikonlariYerlestir();
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const RENKLER = ['#1f2430', '#e5484d', '#f2994a', '#f5c518', '#3fb950', '#3b82f6', '#8b5cf6', '#ec6fae', '#8b5a2b', '#ffffff'];
+const KALIN = [4, 8, 14, 24];
+let ws = null, acik = false, durum = null, bitis = 0, renk = RENKLER[0], kalin = 8, silgi = false;
+let cizgiler = [], aktif = null, gonderilecek = [], sayac = 0;
+
+function gonder(m) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); }
+const aksiyon = a => gonder({ t: 'gameAction', id: 'cizim', action: a });
+const veri = v => gonder({ t: 'sayfaVeri', id: 'cizim', veri: v });
+
+function baglan() {
+  ws = new WebSocket('ws://' + location.host + '/ws?role=admin');
+  ws.onopen = () => { $('baglanti').className = 'durum-hap bagli'; $('baglanti').textContent = 'Chatpark bağlı'; aksiyon('durumIste'); };
+  ws.onclose = () => { $('baglanti').className = 'durum-hap hata'; $('baglanti').textContent = 'Bağlantı yok'; setTimeout(baglan, 1500); };
+  ws.onmessage = e => {
+    const m = JSON.parse(e.data);
+    if (m.t === 'state') { const g = m.games.find(x => x.id === 'cizim'); if (g) { acik = !!g.enabled; modKontrol(g.settings); } kapaliCiz(); }
+    else if (m.t === 'game' && m.game.id === 'cizim') { acik = !!m.game.enabled; modKontrol(m.game.settings); kapaliCiz(); }
+    else if (m.t === 'dilDegisti') location.reload();
+    else if (m.t === 'ozel' && m.game === 'cizim') {
+      if (m.type === 'kelime') durumAl(m.data);
+      else if (m.type === 'tahmin') tahminEkle(m.data);
+    }
+  };
+}
+function modKontrol(s) { $('modUyari').classList.toggle('gizli', !s || s.mod === 'yayinci'); }
+function kapaliCiz() { $('kapaliUyari').classList.toggle('gizli', acik); }
+$('ac').onclick = () => gonder({ t: 'gameEnabled', id: 'cizim', enabled: true });
+
+function durumAl(d) {
+  const yeniKelime = !durum || !d || durum.no !== d.no || durum.asama === 'sonuc';
+  durum = d;
+  const cizimde = d && d.asama === 'cizim';
+  bitis = cizimde ? performance.now() + d.kalanMs : 0;
+  $('kelime').textContent = d && d.asama !== 'sonuc' ? d.kelime : '—';
+  $('kelimeEtiket').textContent = !d ? 'ÇİZ' : d.asama === 'bildi' ? 'BİLİNDİ' : d.asama === 'bilinemedi' ? 'BİLİNEMEDİ' : d.asama === 'sonuc' ? 'TUR BİTTİ' : 'ÇİZ';
+  $('no').textContent = d && d.asama !== 'sonuc' ? `${d.no} / ${d.toplam}` : '';
+  $('ortu').style.display = cizimde || (d && d.asama !== 'sonuc') ? 'none' : 'flex';
+  $('baslat').disabled = !!d && d.asama !== 'sonuc';
+  if (yeniKelime && d) { cizgiler = (d.cizgiler || []).map(c => ({ ...c, noktalar: [...c.noktalar] })); yenidenCiz(); if (d.asama === 'cizim') $('tahminler').innerHTML = '<div class="bos">Çizerken chat\'in tahminleri burada akar.</div>'; }
+}
+function tahminEkle(t) {
+  const l = $('tahminler'); const bos = l.querySelector('.bos'); if (bos) bos.remove();
+  const el = document.createElement('div'); el.className = 'tahmin';
+  el.innerHTML = `<b style="color:${esc(t.renk || '#c5cbd8')}">${esc(t.ad)}</b><span>${esc(t.metin)}</span>`;
+  l.prepend(el); while (l.children.length > 80) l.lastChild.remove();
+}
+
+// ---------- araçlar ----------
+$('renkler').innerHTML = RENKLER.map(r => `<button class="renk${r === renk ? ' secili' : ''}" data-r="${r}" style="background:${r}"></button>`).join('');
+$('kalinliklar').innerHTML = KALIN.map(k => `<button class="kalinlik${k === kalin ? ' secili' : ''}" data-k="${k}"><i style="width:${Math.max(4, k * .9)}px;height:${Math.max(4, k * .9)}px"></i></button>`).join('');
+$('renkler').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; renk = b.dataset.r; silgi = false; document.querySelectorAll('.renk').forEach(x => x.classList.toggle('secili', x === b)); $('silgi').classList.remove('birincil'); };
+$('kalinliklar').onclick = e => { const b = e.target.closest('[data-k]'); if (!b) return; kalin = Number(b.dataset.k); document.querySelectorAll('.kalinlik').forEach(x => x.classList.toggle('secili', x === b)); };
+$('silgi').onclick = () => { silgi = !silgi; $('silgi').classList.toggle('birincil', silgi); };
+$('geri').onclick = geriAl;
+$('temizle').onclick = () => { cizgiler = []; yenidenCiz(); veri({ tip: 'temizle' }); };
+function geriAl() { cizgiler.pop(); yenidenCiz(); veri({ tip: 'geri' }); }
+document.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); geriAl(); } });
+$('baslat').onclick = () => aksiyon('baslat');
+$('ipucu').onclick = () => aksiyon('ipucu');
+$('gec').onclick = () => aksiyon('gec');
+$('bitir').onclick = () => aksiyon('bitir');
+
+// ---------- tuval (koordinatlar 0..1000 × 0..625, yayındaki ekranla aynı) ----------
+const tuval = $('tuval'), c = tuval.getContext('2d');
+const OLCEK = tuval.width / 1000;
+function cizgiCiz(z) {
+  const p = z.noktalar; if (p.length < 2) return;
+  c.strokeStyle = z.renk; c.lineWidth = z.kalin * OLCEK; c.lineCap = 'round'; c.lineJoin = 'round';
+  c.beginPath(); c.moveTo(p[0] * OLCEK, p[1] * OLCEK);
+  if (p.length === 2) c.lineTo(p[0] * OLCEK + .1, p[1] * OLCEK);
+  for (let i = 2; i < p.length; i += 2) c.lineTo(p[i] * OLCEK, p[i + 1] * OLCEK);
+  c.stroke();
+}
+function yenidenCiz() { c.clearRect(0, 0, tuval.width, tuval.height); cizgiler.forEach(cizgiCiz); }
+function nokta(e) { const r = tuval.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / r.width * 1000), Math.round((e.clientY - r.top) / r.height * 625)]; }
+tuval.addEventListener('pointerdown', e => {
+  if (!durum || durum.asama !== 'cizim') return;
+  tuval.setPointerCapture(e.pointerId);
+  const [x, y] = nokta(e);
+  aktif = { id: 'c' + Date.now().toString(36) + (sayac++), renk: silgi ? '#fbfaf6' : renk, kalin: silgi ? Math.max(24, kalin * 2) : kalin, noktalar: [x, y] };
+  cizgiler.push(aktif); gonderilecek = [x, y];
+  yenidenCiz();
+});
+tuval.addEventListener('pointermove', e => {
+  if (!aktif) return;
+  const [x, y] = nokta(e), p = aktif.noktalar;
+  if (Math.hypot(x - p[p.length - 2], y - p[p.length - 1]) < 2) return;
+  p.push(x, y); gonderilecek.push(x, y);
+  cizgiCiz({ ...aktif, noktalar: p.slice(-4) });
+});
+const birak = () => { if (!aktif) return; gonderParca(); aktif = null; };
+tuval.addEventListener('pointerup', birak); tuval.addEventListener('pointercancel', birak);
+function gonderParca() {
+  if (!aktif || !gonderilecek.length) return;
+  veri({ tip: 'cizgi', id: aktif.id, renk: aktif.renk, kalin: aktif.kalin, noktalar: gonderilecek });
+  // sonraki parça bu noktadan devam etsin (aradaki boşluk olmasın)
+  gonderilecek = [];
+}
+setInterval(gonderParca, 50);
+
+setInterval(() => { $('sure').textContent = bitis ? Math.max(0, Math.ceil((bitis - performance.now()) / 1000)) : '--'; }, 200);
+baglan();
+</script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+[
+ {
+  "id": "hava-korna",
+  "ad": "Hava korna",
+  "ikon": "📯",
+  "sure": 1.6
+ },
+ {
+  "id": "ba-dum-tss",
+  "ad": "Ba dum tss",
+  "ikon": "🥁",
+  "sure": 1.7
+ },
+ {
+  "id": "basarisizlik",
+  "ad": "Başarısızlık",
+  "ikon": "🎺",
+  "sure": 2.8
+ },
+ {
+  "id": "alkis",
+  "ad": "Alkış",
+  "ikon": "👏",
+  "sure": 2.8
+ },
+ {
+  "id": "zil",
+  "ad": "Zil",
+  "ikon": "🔔",
+  "sure": 2.2
+ },
+ {
+  "id": "zafer",
+  "ad": "Zafer",
+  "ikon": "🏆",
+  "sure": 1.9
+ },
+ {
+  "id": "yanlis",
+  "ad": "Yanlış",
+  "ikon": "❌",
+  "sure": 0.9
+ },
+ {
+  "id": "davul-gerilim",
+  "ad": "Davul gerilimi",
+  "ikon": "🪘",
+  "sure": 3.6
+ },
+ {
+  "id": "sansur-bip",
+  "ad": "Sansür bip",
+  "ikon": "🤐",
+  "sure": 0.8
+ },
+ {
+  "id": "lazer",
+  "ad": "Lazer",
+  "ikon": "⚡",
+  "sure": 0.7
+ }
+]

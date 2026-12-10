@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<script src="/demo/demo.js"></script>
+<meta charset="utf-8">
+<title>Chatpark</title>
+<link rel="stylesheet" href="admin.css">
+<link rel="icon" href="favicon.png">
+<script src="/demo/dil.js"></script>
+<script src="/demo/overlay-files/dil.js"></script>
+<script src="/demo/overlay-files/dil-ui.js"></script>
+<script src="ikonlar.js"></script>
+<script>/* giriş penceresi açıkken sayfa yeniden yüklenirse (ör. dil değişimi) arka plan bir an bile bulanıksız görünmesin */
+try { if (sessionStorage.getItem('cp.girisKilit') === '1') document.documentElement.classList.add('giris-on'); } catch (e) {}</script>
+</head>
+<body>
+<!-- Kick girişi yoksa: uygulama arkada bulanık, önde giriş penceresi -->
+<div id="girisPerde" class="giris-perde" role="dialog" aria-modal="true" aria-labelledby="gpBaslik">
+  <div class="gp-pencere">
+    <div class="gp-marka"><img src="favicon.png" alt=""><span>Chatpark</span></div>
+    <h2 id="gpBaslik">Kick hesabınla giriş yap</h2>
+    <p class="gp-alt">Kanalın otomatik bağlanır, sohbet botu çalışmaya başlar. Ayarların Kick hesabına kaydedilir; hangi bilgisayardan girersen gir aynısı gelir.</p>
+    <ul class="gp-maddeler">
+      <li><i data-ik="gamepad-2"></i>Chat oyunları, widget'lar ve uyarılar</li>
+      <li><i data-ik="bot"></i>Sohbet botu ve moderasyon</li>
+      <li><i data-ik="cloud"></i>Ayarların buluta yedeklenir</li>
+    </ul>
+    <button class="kick-buton gp-giris" id="gpGiris"><i data-ik="log-in"></i>Kick ile giriş yap</button>
+    <div id="gpDurum" class="gp-durum" aria-live="polite"></div>
+    <div class="secim gp-dil" id="gpDil" data-cevirme><button data-dil="tr">Türkçe</button><button data-dil="en">English</button></div>
+  </div>
+</div>
+<script>ikonlariYerlestir(document.getElementById('girisPerde'));
+(function () { const d = window.CHATPARK_DIL === 'en' ? 'en' : 'tr', k = document.getElementById('gpDil'); k.classList.toggle('en', d === 'en'); k.querySelectorAll('button').forEach(b => b.classList.toggle('secili', b.dataset.dil === d)); })();</script>
+<header class="ust">
+  <button class="kenar-dugme" id="kenarDugme" aria-label="Menüyü daralt"><i data-ik="menu"></i></button>
+  <div class="logo"><img src="favicon.png" alt=""> Chatpark</div>
+  <div class="arama" role="search">
+    <i data-ik="search"></i>
+    <input id="genelAra" type="search" placeholder="Oyun, ses veya ayar ara" autocomplete="off" spellcheck="false" aria-label="Ara" aria-controls="araSonuc">
+    <kbd>Ctrl K</kbd>
+    <div class="arama-sonuc gizli" id="araSonuc" role="listbox"></div>
+  </div>
+  <div class="ust-sag">
+    <button id="guncelHap" class="guncel-hap gizli" title="Yeni sürüm hazır"><i data-ik="download"></i>Güncelleme hazır</button>
+    <button id="baglantiOzet" class="durum-hap kapali gizli" title="Chat bağlantısı">Bağlı değil</button>
+    <button id="ustGiris" class="kick-buton kucuk gizli">Kick ile giriş yap</button>
+    <div class="hesap gizli" id="hesap">
+      <button class="hesap-dugme" id="hesapDugme" aria-haspopup="true">
+        <span class="hesap-resim"><img id="hesapResim" alt=""><b id="hesapHarf"></b><i id="hesapNokta" class="kapali"></i></span>
+        <span class="hesap-ad" id="hesapAd"></span>
+        <i data-ik="chevron-right" class="hesap-ok"></i>
+      </button>
+      <div class="hesap-menu gizli" id="hesapMenu" role="menu">
+        <div class="hm-bas">
+          <span class="hesap-resim buyuk"><img id="hmResim" alt=""><b id="hmHarf"></b></span>
+          <div><div class="hm-ad" id="hmAd"></div><div class="hm-kanal" id="hmKanal"></div><div class="hm-durum" id="hmDurum"></div></div>
+        </div>
+        <a class="hm-satir" id="hmKanalAc" target="_blank"><i data-ik="radio"></i>Kanalımı aç</a>
+        <a class="hm-satir" data-git="panel"><i data-ik="monitor"></i>Yayıncı paneli</a>
+        <button class="hm-satir" id="hmYayin"><i data-ik="pencil"></i>Başlık ve kategori</button>
+        <hr>
+        <button class="hm-satir" data-git-ayar="hesap"><i data-ik="user-round"></i>Hesap ve bot</button>
+        <a class="hm-satir" data-git="obs"><i data-ik="clapperboard"></i>OBS</a>
+        <button class="hm-satir" data-git-ayar="genel"><i data-ik="settings"></i>Ayarlar</button>
+        <button class="hm-satir" data-git="kayitlar"><i data-ik="scroll-text"></i>Kayıtlar</button>
+        <hr>
+        <label class="hm-satir hm-anahtar"><i data-ik="message-square"></i>Bot chat'e yazsın<span class="anahtar"><input type="checkbox" id="hmBot"><span></span></span></label>
+        <div class="hm-satir hm-dil" data-cevirme><i data-ik="type"></i>Dil<div class="secim kucuk-secim" id="hmDil"><button data-dil="tr">TR</button><button data-dil="en">EN</button></div></div>
+        <hr>
+        <button class="hm-satir tehlike-yazi" id="hmCikis"><i data-ik="log-out"></i>Çıkış yap</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="ana-govde">
+<aside class="kenar" id="kenar">
+    <nav id="sekmeler" aria-label="Ana menü">
+      <div class="menu-baslik">Yayın</div>
+      <a data-sayfa="panel" class="aktif"><i data-ik="monitor"></i><span>Yayıncı paneli</span><span class="kilit"><i data-ik="lock"></i></span></a>
+      <a data-sayfa="sohbet"><i data-ik="message-square-text"></i><span>Sohbet</span><span class="kilit"><i data-ik="lock"></i></span></a>
+      <a data-sayfa="obs"><i data-ik="clapperboard"></i><span>Stüdyo</span><span class="kilit"><i data-ik="lock"></i></span></a>
+      <div class="menu-baslik">Ekran</div>
+      <a data-sayfa="oyunlar"><i data-ik="grid-2x2"></i><span>Oyunlar</span></a>
+      <a data-sayfa="widgetlar"><i data-ik="layout-grid"></i><span>Widget'lar</span></a>
+      <a data-sayfa="uyarilar"><i data-ik="bell"></i><span>Uyarılar</span><span class="kilit"><i data-ik="lock"></i></span></a>
+      <a data-sayfa="ekranlar"><i data-ik="palette"></i><span>Temalar</span><span class="kilit"><i data-ik="lock"></i></span></a>
+      <div class="menu-baslik">Topluluk</div>
+      <a data-sayfa="sohbetbotu"><i data-ik="bot"></i><span>Sohbet botu</span><span class="kilit"><i data-ik="lock"></i></span></a>
+      <a data-sayfa="sadakat"><i data-ik="crown"></i><span>Sadakat sistemi</span><span class="kilit"><i data-ik="lock"></i></span></a>
+      <a data-sayfa="puanlar"><i data-ik="gem"></i><span>Kanal puanları</span><span class="kilit"><i data-ik="lock"></i></span></a>
+      <a data-sayfa="sesler"><i data-ik="volume-2"></i><span>Ses panosu</span><span class="kilit"><i data-ik="lock"></i></span></a>
+      <div class="menu-baslik">Bağlantılar</div>
+      <a data-sayfa="entegrasyonlar"><i data-ik="plug"></i><span>Entegrasyonlar</span><span class="kilit"><i data-ik="lock"></i></span></a>
+    </nav>
+</aside>
+<main>
+  <!-- ANA EKRAN: OYUN KÜTÜPHANESİ -->
+  <section id="sayfa-oyunlar" class="sayfa gizli">
+    <div id="baglantiUyari" class="uyari gizli">
+      <span id="uyariYazi">Kick hesabınla giriş yap: kanalın otomatik bağlansın, bot çalışsın.</span>
+      <button class="kick-buton kucuk" id="uyariGiris">Kick ile giriş yap</button>
+    </div>
+    <div id="portUyari" class="uyari port-uyari gizli"><span id="portYazi"></span></div>
+    <div class="sayfa-bas"><div>
+      <h1>Oyunlar</h1>
+      <p class="aciklama">Bir oyun seç, ayarla ve yayına al.</p>
+    </div></div>
+    <div class="program-bar" id="programBar">
+      <label class="anahtar"><input type="checkbox" id="programAcik"><span></span><b>Otomatik program</b></label>
+      <span class="program-aralik">her <input type="number" id="programAralik" min="2" max="180"> dakikada sırayla</span>
+      <div class="program-oyunlar" id="programOyunlar"></div>
+      <span class="program-sonraki" id="programSonraki"></span>
+      <button class="kucuk-buton" id="programHemen" title="Sıradaki oyuna şimdi geç"><i data-ik="chevron-right"></i>Şimdi geç</button>
+    </div>
+    <div id="oyunIzgara" class="izgara"></div>
+  </section>
+
+  <!-- UYARILAR -->
+  <section id="sayfa-uyarilar" class="sayfa gizli">
+    <div class="bot-bas"><h1>Uyarılar</h1><label class="anahtar" title="Uyarıları aç/kapat"><input type="checkbox" id="uyAcik"><span></span></label><span class="uy-durum" id="uyDurum"></span></div>
+    <div class="uy-ust">
+      <div class="uy-test"><span>Uyarıları dene:</span><div id="uyTest"></div></div>
+      <div class="uy-bilgi"><span>Uyarılar OBS'teki Chatpark overlay'inde çıkar; ayrıca bir şey eklemen gerekmez. Ekrandaki yerini <a data-git="obs">OBS</a> sayfasındaki önizlemede sürükleyerek ayarlarsın.</span><button id="uyGelismis" class="kucuk-buton">Gelişmiş ayarlar</button></div>
+      <details class="uy-ayri"><summary>Uyarıları OBS'e ayrı kaynak olarak eklemek istersen</summary>
+        <div class="uy-url"><input id="uyUrl" readonly aria-label="Uyarılar adresi"><button class="kick-buton" id="uyKopyala">Kopyala</button></div>
+        <small>Bu adresi OBS'te 1920×1080 tarayıcı kaynağı olarak ekle. Ana overlay zaten ekliyse gerek yok; uyarılar iki kez görünür.</small></details>
+    </div>
+    <div class="bot-sekmeler" id="uySekmeler"></div>
+    <div class="uy-govde">
+      <div class="bot-icerik uy-form" id="uyForm"></div>
+      <aside class="uy-onizleme"><div class="kart"><h2>Canlı önizleme</h2><div class="onizleme" id="uyOnizleme" data-arka="dama"><iframe id="uyCerceve" title="Uyarı önizlemesi"></iframe></div><small>Test butonlarına basınca uyarı burada da görünür (sessiz).</small></div></aside>
+    </div>
+    <div class="uy-alt" id="uyAlt"><span class="uy-bekleyen gizli" id="uyBekleyen">Kaydedilmeyi bekleyen değişikliklerin var.</span><button class="kick-buton" id="uyKaydet">Değişiklikleri kaydet</button><button id="uyIce">Uyarıları içe aktar</button><input type="file" id="uyIceDosya" accept=".json,application/json" hidden><input type="file" id="uyDosya" hidden></div>
+  </section>
+
+  <!-- SADAKAT SİSTEMİ -->
+  <section id="sayfa-sadakat" class="sayfa gizli">
+    <div class="bot-bas"><h1>Sadakat sistemi</h1></div>
+    <div class="bot-sekmeler" id="sdSekmeler">
+      <button data-sd-sekme="siralama" class="secili">Sıralama</button><button data-sd-sekme="magaza">Mağaza</button><button data-sd-sekme="satis">Satış kayıtları</button>
+    </div>
+    <div class="bot-icerik" id="sdIcerik"></div>
+  </section>
+
+  <!-- SOHBET VE MODERASYON -->
+  <section id="sayfa-sohbet" class="sayfa gizli">
+    <div class="bot-bas"><h1>Sohbet</h1></div>
+    <div class="sh-duzen">
+      <div class="sh-akis-kutu">
+        <div class="sh-arac"><input id="shAra" type="search" placeholder="Sohbette ara…" autocomplete="off"><label class="bp-onay sh-sil-goster"><input type="checkbox" id="shSilinen" checked> Silinenleri göster</label></div>
+        <div class="sh-akis" id="shAkis" aria-live="polite"></div>
+        <button class="sh-asagi gizli" id="shAsagi"><i data-ik="chevron-down"></i>Yeni mesajlar</button>
+        <form class="sh-yaz" id="shYaz"><input id="shMetin" maxlength="500" placeholder="Bot olarak sohbete yaz…" autocomplete="off"><button class="kick-buton" aria-label="Gönder"><i data-ik="send"></i></button></form>
+      </div>
+      <aside class="sh-kart" id="shKart"></aside>
+    </div>
+  </section>
+
+  <!-- OBS: sahne ve kaynaklar + overlay düzeni (aynı sayfada iki sekme) -->
+  <section id="sayfa-obs" class="sayfa gizli">
+    <div class="bot-bas od-bas"><h1>Stüdyo</h1><span class="stu-alt">OBS Studio ile bağlı çalışır</span><span class="stu-ipucu" title="Sağ tık: menü · Del: kaldır · F2: yeniden adlandır · Ctrl+F sığdır · Ctrl+S doldur · Ctrl+D ortala · Ctrl+↑/↓ sıra · Oklar: taşı (Shift ile 10 px)"><i data-ik="keyboard"></i>Kısayollar</span></div>
+
+    <div data-obs-ic="obs">
+      <!-- OBS Studio düzeni: önizleme, altında paneller (Sahneler, Kaynaklar, Ses mikseri, Sahne geçişleri, Denetimler), en altta durum çubuğu -->
+      <div class="obs-studyo" id="obsStudyo">
+        <div class="obs-st-bagla" id="obsStBagla"></div>
+        <div class="obs-st-ana">
+          <div class="obs-st-onizleme"><div class="obs-onizleme obs-st-ekran"><img class="obs-oniz-resim" alt="OBS'teki sahnenin görüntüsü"><span class="obs-oniz-bos">Önizleme yükleniyor…</span><div class="obs-kutular" aria-label="Kaynakları sürükleyerek taşı"></div>
+            <div class="obs-cp-alan gizli" id="odTuval"><img id="odArkaResim" class="od-arka gizli" alt=""><iframe id="odCerceve" title="Chatpark widget'ları (ölçü için)" tabindex="-1"></iframe><div class="od-katman" id="odKatman"></div></div>
+            <div class="obs-cp-yok gizli" id="obsCpYok"></div><b class="obs-oniz-ad"></b></div></div>
+          <div class="obs-st-docklar">
+            <section class="obs-dock" aria-labelledby="obsDS"><h3 id="obsDS"><i data-ik="clapperboard"></i>Sahneler</h3><div class="obs-dock-ic" id="obsDSahne"></div>
+              <div class="obs-dock-arac"><button type="button" data-obs="sahneEkle" title="Sahne ekle" aria-label="Sahne ekle"><i data-ik="plus"></i></button><button type="button" data-obs-st="sahneSil" title="Seçili sahneyi sil" aria-label="Seçili sahneyi sil"><i data-ik="minus"></i></button></div></section>
+            <section class="obs-dock" aria-labelledby="obsDK"><h3 id="obsDK"><i data-ik="layers"></i>Kaynaklar <small class="obs-dock-not">widget'lar dahil</small></h3><div class="obs-dock-ic" id="obsDKaynak"></div>
+              <div class="obs-dock-arac"><button type="button" data-obs="kaynakEkle" title="Kaynak ekle" aria-label="Kaynak ekle"><i data-ik="plus"></i></button><button type="button" data-obs-st="kaynakSil" title="Seçili kaynağı kaldır" aria-label="Seçili kaynağı kaldır"><i data-ik="minus"></i></button><button type="button" data-obs-st="ozellik" title="Özellikler" aria-label="Seçili kaynağın özellikleri"><i data-ik="settings"></i></button><span class="obs-dock-ayrac"></span><button type="button" data-obs-st="yukari" title="Yukarı taşı" aria-label="Seçili kaynağı yukarı taşı"><i data-ik="arrow-up"></i></button><button type="button" data-obs-st="asagi" title="Aşağı taşı" aria-label="Seçili kaynağı aşağı taşı"><i data-ik="arrow-down"></i></button><span class="obs-dock-ayrac"></span>
+                <button type="button" data-obs-st="widgetEkle" title="Widget ekle / kaldır" aria-label="Widget ekle ya da kaldır"><i data-ik="layout-dashboard"></i></button>
+                <label class="obs-dock-onay" title="Widget'ları sürüklerken ızgaraya ve kenarlara yapış"><input type="checkbox" id="odIzgara" checked><i data-ik="magnet"></i></label>
+                <button type="button" id="odSifirla" title="Widget'ları varsayılan yerlerine döndür" aria-label="Widget'ları varsayılan yerlerine döndür"><i data-ik="rotate-ccw"></i></button>
+                <button type="button" id="odKopyala" title="Chatpark overlay adresini kopyala" aria-label="Chatpark overlay adresini kopyala"><i data-ik="copy"></i></button>
+                <code id="odAdres" hidden>http://localhost:3939/overlay</code><input type="checkbox" id="odArkaSec" hidden></div>
+              <div id="odListe" class="od-gomulu" hidden></div></section>
+            <section class="obs-dock obs-dock-ses" aria-labelledby="obsDM"><h3 id="obsDM"><i data-ik="volume-2"></i>Ses</h3><div class="obs-dock-ic" data-obs-kok="ses"></div></section>
+            <section class="obs-dock obs-dock-dar" aria-labelledby="obsDG"><h3 id="obsDG"><i data-ik="arrow-right-left"></i>Geçiş efekti</h3><div class="obs-dock-ic" id="obsDGecis"></div></section>
+            <section class="obs-dock obs-dock-dar" aria-labelledby="obsDD"><h3 id="obsDD"><i data-ik="radio"></i>Yayın</h3><div class="obs-dock-ic obs-denetim"><div class="pn-obs-bar" data-obs-kok="bar"></div><button type="button" class="obs-denetim-b" data-obs="ayar"><i data-ik="settings"></i>Bağlantı ayarları</button></div></section>
+          </div>
+          <div class="obs-st-durum" id="obsStDurum"></div>
+        </div>
+        <aside class="obs-ozellik gizli" id="obsOzellik" aria-label="Kaynak özellikleri"><div class="obs-ayar-yer"></div></aside>
+        <aside class="obs-ozellik od-ozellik gizli" id="odOzellik" aria-label="Widget özellikleri">
+          <div class="odo-bas"><span class="odo-ik" id="odoIk"></span><h3 id="odoAd">Widget</h3><button type="button" class="obs-st-ik" id="odoKapat" title="Kapat (Esc)" aria-label="Kapat"><i data-ik="x"></i></button></div>
+          <div class="odo-govde">
+            <section class="odo-bolum"><h4>Yerleşim</h4><div id="odSeciliBilgi"></div></section>
+            <section class="odo-bolum odo-ayarlar"><h4>Ayarlar</h4><div class="odo-sekme-yer"></div><div class="odo-ayar-yer"></div></section>
+          </div>
+          <div class="odo-alt"><button type="button" class="kucuk-buton" id="odoSayfa"><i data-ik="external-link"></i>Tam sayfada aç</button></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- TEMALAR: tema galerisi + ekranlar, oyun içi katmanlar, widget'lar, uyarılar -->
+  <section id="sayfa-ekranlar" class="sayfa gizli">
+    <div class="bot-bas ye-bas tm-bas"><h1>Temalar</h1><div class="tm-aktif" id="tmAktif"></div><div class="ye-bas-arac" id="yeUstArac"></div>
+      <button class="kucuk-buton" id="tmObsKur" title="Başlıyor, Ara, Bitti ve Oyun sahnelerini kaynaklarıyla OBS'te kurar"><i data-ik="clapperboard"></i>OBS sahnelerini kur</button></div>
+    <div class="tm-sekmeler" id="tmSekmeler" role="tablist" aria-label="Tema bölümleri">
+      <button type="button" role="tab" data-tm-sekme="galeri"><i data-ik="palette"></i><span>Tema galerisi</span></button>
+      <button type="button" role="tab" data-tm-sekme="ekranlar"><i data-ik="monitor-play"></i><span>Ekranlar</span></button>
+      <button type="button" role="tab" data-tm-sekme="katmanlar"><i data-ik="layers"></i><span>Oyun içi katmanlar</span></button>
+      <button type="button" role="tab" data-tm-sekme="widgetlar"><i data-ik="layout-dashboard"></i><span>Widget'lar</span></button>
+      <button type="button" role="tab" data-tm-sekme="uyarilar"><i data-ik="bell"></i><span>Uyarılar</span></button>
+    </div>
+    <div data-tm-ic="galeri" id="tmGaleri"></div>
+    <div data-tm-ic="ekranlar">
+      <div class="ye-sekmeler" id="yeSekmeler" role="tablist"></div>
+      <div class="ye-temalar gizli" id="yeTemalar"></div>
+      <div class="ye-duzen">
+        <div class="ye-ayarlar" id="yeAyarlar"></div>
+        <aside class="ye-onizleme-kutu">
+          <div class="onizleme ye-onizleme" id="yeOnizleme"><iframe id="yeCerceve" title="Ekran önizlemesi"></iframe></div>
+          <div class="ye-onizleme-arac" id="yeOnizlemeArac"></div>
+        </aside>
+      </div>
+    </div>
+    <div data-tm-ic="katmanlar" id="tmKatmanlar"></div>
+    <div data-tm-ic="widgetlar" id="tmWidgetlar"></div>
+    <div data-tm-ic="uyarilar" id="tmUyarilar"></div>
+  </section>
+
+  <!-- YAYINCI PANELİ -->
+  <section id="sayfa-panel" class="sayfa">
+    <div class="bot-bas pn-bas"><h1>Yayıncı paneli</h1>
+      <div class="pn-arac"><button class="kucuk-buton gizli" id="pnOzet" title="Son yayının özeti"><i data-ik="chart-column"></i>Son yayın</button><button class="kucuk-buton" id="pnAyir" title="Yayıncı panelini ayrı pencerede aç (ör. ikinci ekran)"><i data-ik="external-link"></i>Ayrı pencere</button><button class="kucuk-buton" id="pnDuzenle"><i data-ik="pencil"></i>Düzenle</button><button class="kick-buton gizli" id="pnBitti"><i data-ik="check"></i>Kaydet</button></div>
+    </div>
+    <div class="pn-obs-bar gizli" id="pnObsBar" data-obs-kok="bar" aria-label="OBS yayın ve kayıt kontrolü"></div>
+    <div class="pn-govde">
+      <div class="pn-izgara" id="pnIzgara"><div class="pn-sutun" data-sutun="0"></div><div class="pn-sutun" data-sutun="1"></div><div class="pn-sutun" data-sutun="2"></div></div>
+      <aside class="pn-ray gizli" id="pnRay"></aside>
+      <aside class="sh-kart pn-kart gizli" id="pnKart" aria-label="İzleyici kartı"></aside>
+    </div>
+  </section>
+
+  <!-- ENTEGRASYONLAR -->
+  <section id="sayfa-entegrasyonlar" class="sayfa gizli">
+    <div class="bot-bas"><h1>Entegrasyonlar</h1></div>
+    <div id="entIcerik"></div>
+  </section>
+
+  <!-- SOHBET BOTU -->
+  <section id="sayfa-sohbetbotu" class="sayfa gizli">
+    <div class="bot-bas">
+      <h1>Sohbet botu</h1>
+      <label class="anahtar"><input type="checkbox" id="botAcik"><span></span></label>
+    </div>
+    <div class="bot-uyari gizli" id="botIzin"></div>
+    <div class="bot-sekmeler" id="botSekmeler" role="tablist">
+      <button data-bot-sekme="moderasyon" class="secili">Moderasyon</button>
+      <button data-bot-sekme="isim">İsim</button>
+      <button data-bot-sekme="komutlar">Komutlar</button>
+      <button data-bot-sekme="zamanlayicilar">Zamanlayıcılar</button>
+      <button data-bot-sekme="olaylar">Olay mesajları</button>
+      <button data-bot-sekme="ekstralar">Ekstralar</button>
+    </div>
+    <div class="bot-icerik" id="botIcerik"></div>
+    <div class="kart bot-olaylar gizli" id="botOlaylar">
+      <h2>Olay mesajları</h2>
+      <p class="aciklama">Abone, hediye abonelik, takip ve raid geldiğinde bot chat'e ne yazsın? Açık olan oyun da kendi tepkisini verir: Atla'da altın paraşüt, Arena'da altın zırh, Balık'ta şanslı olta.</p>
+      <div class="ayar ayar-anahtar"><span class="ad">Yayın başlayınca mesaj yaz</span><label class="anahtar"><input type="checkbox" data-olay="yayinMesajiAcik"><span></span></label></div>
+      <div class="ayar"><span class="ad">Yayın başlangıç mesajı</span><input data-olay="yayinMesaji" maxlength="500"><span class="yardim">Yayın açıldıktan 4 saniye sonra bot bir kez yazar; bağlantı kopup gelse de aynı yayında tekrar yazmaz. {kanal} ve {baslik} kullanılabilir.</span></div>
+      <div class="ayar ayar-anahtar"><span class="ad">Ekranda kutlama göster</span><label class="anahtar"><input type="checkbox" data-olay="kutlama"><span></span></label></div>
+      <div class="ayar"><span class="ad">Abone mesajı</span><input data-olay="aboneMesaji"><span class="yardim">{isim} kullanılabilir. Boş bırakırsan yazılmaz.</span></div>
+      <div class="ayar"><span class="ad">Hediye mesajı</span><input data-olay="hediyeMesaji"><span class="yardim">{isim} ve {adet} kullanılabilir.</span></div>
+      <div class="ayar"><span class="ad">Takip mesajı</span><input data-olay="takipMesaji" placeholder="Boş: yazılmaz"><span class="yardim">Kalabalık yayında chat'i doldurmasın diye varsayılan olarak boş.</span></div>
+      <div class="ayar"><span class="ad">Raid mesajı</span><input data-olay="raidMesaji"><span class="yardim">{isim} ve {izleyici} kullanılabilir.</span></div>
+      <div class="satir" style="margin-top:12px"><span class="aciklama" style="margin:0 6px 0 0">Dene:</span>
+        <button class="kucuk-buton" data-olaytest="abone">Abone</button><button class="kucuk-buton" data-olaytest="hediye">Hediye</button>
+        <button class="kucuk-buton" data-olaytest="takip">Takip</button><button class="kucuk-buton" data-olaytest="raid">Raid</button></div>
+    </div>
+  </section>
+  <div id="botPerde" class="rehber-perde gizli"></div>
+  <div id="kurulumPerde" class="kr-perde gizli" role="dialog" aria-modal="true" aria-labelledby="krBaslik"><div class="kr-pencere" id="krPencere"></div></div>
+
+  <!-- WIDGET GALERİSİ -->
+  <section id="sayfa-widgetlar" class="sayfa gizli">
+    <div class="sayfa-bas"><div>
+      <h1>Widget galerisi</h1>
+      <p class="aciklama">Yayınını güçlendirmek ve kendi tarzını katmak için ihtiyacın olan araçlar. Açtığın widget'lar OBS'teki Chatpark kaynağında görünür.</p>
+    </div>
+    <div class="widget-ust">
+      <label class="widget-ara"><i data-ik="search"></i><input id="widgetAra" type="search" placeholder="Widget ara…" autocomplete="off" aria-label="Widget ara"></label>
+      <div class="secim kucuk" id="widgetFiltre"><button data-f="hepsi" class="secili">Tümü</button><button data-f="acik">Açık olanlar</button></div>
+    </div></div>
+    <div class="widget-test" id="widgetTest">
+      <span>Açık widget'ları denemek için sahte olay gönder:</span>
+      <button class="kucuk-buton" data-olay="takip"><i data-ik="user-plus"></i>Takip</button>
+      <button class="kucuk-buton" data-olay="abone"><i data-ik="star"></i>Abonelik</button>
+      <button class="kucuk-buton" data-olay="hediye"><i data-ik="gift"></i>Hediye abonelik</button>
+      <button class="kucuk-buton" data-olay="raid"><i data-ik="users"></i>Raid</button>
+      <button class="kucuk-buton" data-olay="chat"><i data-ik="message-square"></i>Sohbet mesajı</button>
+    </div>
+    <div id="widgetIzgara" class="widget-izgara"></div>
+  </section>
+
+  <!-- OYUN SAYFASI -->
+  <section id="sayfa-oyun" class="sayfa gizli">
+    <div class="oyun-ust-bar">
+      <a class="geri" data-git="oyunlar"><i data-ik="arrow-left"></i>Oyunlar</a>
+    </div>
+    <div class="oyun-bas">
+      <img id="oyunKapak" class="oyun-kapak" alt="">
+      <div id="widgetSimge" class="widget-buyuk-simge" aria-hidden="true"></div>
+      <div class="oyun-bilgi">
+        <div class="etiket" id="oyunEtiket"></div>
+        <h1 id="oyunAd"></h1>
+        <p class="aciklama" id="oyunAciklama"></p>
+        <div class="satir">
+          <button id="baslatBtn" class="buyuk-buton"></button>
+          <span id="oyunDurum" class="oyun-durum"></span>
+          <button id="ayarGeriAl" class="kucuk-buton gizli" title="Son ayar değişikliğini geri al (Ctrl+Z)"><i data-ik="undo-2"></i><span>Geri al</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="oyun-duzen">
+      <nav id="sekmeListe" class="sekme-liste"></nav>
+      <div class="sekme-icerik">
+        <div id="oyunAyarlar"></div>
+      </div>
+      <aside class="onizleme-sutun">
+        <div class="kart onizleme-kart">
+          <div class="onizleme-bas">
+            <h2>Canlı önizleme</h2>
+            <div class="secim kucuk" id="onizlemeArka">
+              <button data-arka="koyu" class="secili">Koyu</button><button data-arka="acik">Açık</button><button data-arka="dama">Şeffaf</button>
+            </div>
+          </div>
+          <div class="onizleme" id="onizleme" data-arka="koyu"><iframe id="onizlemeCerceve" title="Önizleme"></iframe></div>
+          <div class="satir" id="oyunAksiyonlar" style="margin-top:12px"></div>
+        </div>
+        <div class="kart">
+          <h2>OBS adresi</h2>
+          <p class="aciklama kucuk-ust">Sadece bu oyunu ayrı bir tarayıcı kaynağı olarak eklemek istersen.</p>
+          <div class="satir"><input id="oyunUrl" readonly><button class="kopyala" data-hedef="oyunUrl"><i data-ik="copy"></i>Kopyala</button></div>
+        </div>
+        <div class="kart" id="skorKart">
+          <h2 id="skorBaslik">Skor tablosu</h2>
+          <table class="skor-tablo" id="oyunSkor"></table>
+        </div>
+        <div class="kart">
+          <h2>Ayar yedeği</h2>
+          <p class="aciklama kucuk-ust">Ayarlarını dosyaya kaydet, başka bilgisayara taşı ya da baştan başla.</p>
+          <div class="satir">
+            <button id="ayarDisa"><i data-ik="download"></i>Dışa aktar</button>
+            <button id="ayarIce"><i data-ik="upload"></i>İçe aktar</button>
+            <button id="ayarSifirla" class="tehlike"><i data-ik="rotate-ccw"></i>Varsayılana dön</button>
+            <input type="file" id="ayarDosya" accept=".json,application/json" class="gizli">
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- AYARLAR -->
+  <section id="sayfa-ayarlar" class="sayfa gizli">
+    <div class="ayar-duzen">
+    <aside class="ayar-menu" id="ayarMenu">
+      <h1>Ayarlar</h1>
+      <a data-bolum-ac="hesap"><i data-ik="user-round"></i>Hesap ve bot</a>
+      <a data-bolum-ac="kisayol"><i data-ik="keyboard"></i>Kısayollar ve Stream Deck</a>
+      <a data-bolum-ac="telefon"><i data-ik="smartphone"></i>Telefonla kontrol</a>
+      <a data-bolum-ac="yedek"><i data-ik="history"></i>Yedekleme ve taşıma</a>
+      <a data-bolum-ac="test"><i data-ik="play"></i>Test</a>
+      <a data-bolum-ac="genel"><i data-ik="settings"></i>Genel</a>
+    </aside>
+    <div class="ayar-icerik" id="ayarIcerik">
+
+    <div data-bolum="genel" class="kart kr-ayar-kart">
+      <div><h2>Kurulum sihirbazı</h2><p class="aciklama">Yayın tarzına göre hazır komutları, Türkçe moderasyonu ve overlay yerleşimini yeniden seç. Kendi yazdığın komutlara dokunulmaz.</p></div>
+      <button class="kick-buton" id="krTekrar">Kurulum Sihirbazını Tekrar Çalıştır</button>
+    </div>
+    <div data-bolum="genel" class="kart acilis-kart">
+      <div><h2>Açılışta gösterilecek sayfa</h2><p class="aciklama">Chatpark açıldığında hangi sayfayla başlasın.</p></div>
+      <div class="secim" id="acilisSecim"><button data-acilis="panel">Yayıncı paneli</button><button data-acilis="son">Son açık sayfa</button><button data-acilis="oyunlar">Oyunlar</button></div>
+    </div>
+    <div data-bolum="genel" class="kart dil-kart" data-cevirme>
+      <div><h2>Dil · Language</h2><p class="aciklama">Panel, ekran yazıları, chat mesajları ve soru/kelime havuzları. · Panel, on-screen text, chat messages and question/word banks.</p></div>
+      <div class="secim" id="dilSecim"><button data-dil="tr">Türkçe</button><button data-dil="en">English</button></div>
+    </div>
+
+    <div data-bolum="hesap" class="kart kick-kart">
+      <!-- giriş yapılmamış -->
+      <div id="kaGirisYok">
+        <div class="kick-giris">
+          <div class="kick-logo">K</div>
+          <div>
+            <h2>Kick hesabınla giriş yap</h2>
+            <p class="aciklama">Giriş yapınca kanalın otomatik bağlanır ve Chatpark botu chat'te çalışmaya başlar: sonuçları, tur kazananını, <code>!skor</code> / <code>!top</code> / <code>!avatar</code> cevaplarını yazar.</p>
+          </div>
+        </div>
+        <button id="kaGiris" class="kick-buton">Kick ile giriş yap</button>
+        <div id="kaGirisHata" class="durum-satir"></div>
+      </div>
+      <!-- giriş yapılmış -->
+      <div id="kaGirisVar" class="gizli">
+        <div class="kick-profil">
+          <img id="kaResim" alt="">
+          <div class="kick-profil-bilgi">
+            <div class="kick-ad" id="kaAd"></div>
+            <div class="aciklama" id="kaKanal"></div>
+          </div>
+          <span id="kaChatDurum" class="durum-hap kapali"></span>
+        </div>
+        <div id="kaChatHata" class="durum-satir gizli" style="margin:0 0 6px"><span class="hata" id="kaChatHataYazi"></span><button id="kaYeniden" class="kucuk-buton" style="margin-top:8px"><i data-ik="refresh-cw"></i>Yeniden bağlan</button></div>
+        <div class="ayar ayar-anahtar"><label class="ad">Bot chat'e yazsın</label><label class="anahtar"><input type="checkbox" id="kaBot"><span></span></label>
+          <div class="yardim">Kapalıysa oyunlar çalışmaya devam eder ama chat'e hiçbir şey yazılmaz.</div></div>
+
+        <div class="satir" style="margin-top:8px">
+          <button id="kaTest"><i data-ik="send"></i>Test mesajı gönder</button>
+          <button id="kaCikis" class="tehlike"><i data-ik="log-out"></i>Çıkış yap</button>
+        </div>
+        <div id="kaDurum" class="durum-satir"></div>
+        <div id="kaBulut" class="durum-satir"></div>
+      </div>
+
+    </div>
+
+    <div data-bolum="test" class="kart">
+      <h2>Test</h2>
+      <p class="aciklama">Yayına çıkmadan dene: test modu, chat'e sahte izleyiciler yazıyormuş gibi davranır. Sadece başlatılmış oyunlar çalışır.</p>
+      <label class="anahtar"><input type="checkbox" id="testModu"><span></span> Test modu (sahte izleyiciler)</label>
+      <div class="satir" style="margin-top:14px">
+        <input id="testMesaj" placeholder="Chat'e yazıyormuş gibi dene, ör: !atla">
+        <label class="kucuk-kutu"><input type="checkbox" id="testMod"> yayıncı olarak</label>
+        <button id="testGonder">Gönder</button>
+      </div>
+    </div>
+    <div data-bolum="telefon" class="kart" id="telefonKart"></div>
+    <div data-bolum="yedek" class="kart" id="yedekKart"></div>
+
+    <div data-bolum="kisayol" class="kart">
+      <h2>Kısayollar</h2>
+      <p class="aciklama">Chatpark arka plandayken, oyun oynarken bile çalışır. Kutuya tıklayıp istediğin tuş birleşimine bas.</p>
+      <div id="kisayolListe" class="kisayol-liste"></div>
+      <div class="satir" style="margin-top:10px"><button id="kisayolEkle" class="kucuk-buton"><i data-ik="keyboard"></i>Kısayol ekle</button></div>
+    </div>
+    <div data-bolum="kisayol" class="kart">
+      <h2>Sohbet kısayolları</h2>
+      <p class="aciklama">Chatpark'taki sohbet kutusuna <b>/</b> ile başlayan bir şey yazınca sohbete gitmez, burada çalışır. Hazır komutlar: <code>/ban</code>, <code>/timeout kullanıcı 10m</code>, <code>/unban</code>, <code>/komutlar</code>. Aşağıya kendi kısayollarını ekle (ör. <code>/oc</code>). Mesajda <code>$1</code>, <code>$2</code> komuttan sonraki kelimeler, <code>$(args)</code> hepsi olur.</p>
+      <div id="slashListe" class="slash-liste"></div>
+      <div class="satir" style="margin-top:10px;gap:8px"><button id="slashEkle" class="kucuk-buton"><i data-ik="plus"></i>Kısayol ekle</button><button id="slashKaydet" class="kick-buton"><i data-ik="check"></i>Kaydet</button></div>
+    </div>
+    <div data-bolum="kisayol" class="kart">
+      <h2>Stream Deck</h2>
+      <p class="aciklama">Stream Deck'te <b>Sistem → Web Sitesi</b> eylemini ekle, aşağıdaki adreslerden birini yapıştır ve <b>"Arka planda GET isteği"</b> kutusunu işaretle. Tuşa basınca işlem tarayıcı açılmadan yapılır. Adreslerdeki anahtar, başka sitelerin bu işlemleri tetiklemesini engeller.</p>
+      <div id="deckListe" class="deck-liste"></div>
+      <button id="kisayolAnahtar" class="sade kucuk-buton" style="margin-top:8px"><i data-ik="refresh-cw"></i>Anahtarı yenile</button>
+      <span class="aciklama kucuk" style="display:inline;margin-left:6px">Yenilersen eski adresler çalışmaz.</span>
+    </div>
+    <div data-bolum="genel" class="kart">
+      <h2>Hata raporları</h2>
+      <p class="aciklama">Chatpark'ta bir hata olursa sürüm, işletim sistemi ve hatanın teknik kaydı geliştiriciye gönderilir; böylece sorunlar sen bildirmeden düzeltilebilir. Chat mesajları, giriş bilgileri ya da dosyaların gönderilmez.</p>
+      <label class="anahtar"><input type="checkbox" id="hataRaporu"><span></span>Hata raporlarını gönder</label>
+      <p class="aciklama" style="margin-top:14px">İsimsiz kullanım istatistikleri: sürüm, dil ve hangi oyunun ne kadar açık kaldığı. Kanal adın ya da chat gönderilmez; Chatpark'ı geliştirmek için kullanılır.</p>
+      <label class="anahtar"><input type="checkbox" id="istatistikAyar"><span></span>İsimsiz istatistik gönder</label>
+    </div>
+    <div data-bolum="genel" class="kart">
+      <h2>Başlangıç rehberi</h2>
+      <p class="aciklama">Kurulum adımlarını baştan görmek istersen rehberi yeniden aç.</p>
+      <button id="rehberAc"><i data-ik="circle-help"></i>Rehberi aç</button>
+    </div>
+    <div data-bolum="genel" class="kart">
+      <h2>Güncellemeler</h2>
+      <p class="aciklama" id="guncelYazi">Chatpark her açılışta yeni sürümü denetler; varsa panel açılmadan önce kurulur.</p>
+      <div class="guncel-cubuk gizli" id="guncelCubuk"><i id="guncelDolu"></i></div>
+      <div class="satir">
+        <button id="guncelDenetle"><i data-ik="refresh-cw"></i>Şimdi denetle</button>
+        <button id="guncelKur" class="birincil gizli"><i data-ik="rotate-ccw"></i>Yeniden başlat ve kur</button>
+        <span class="surum" id="surum"></span>
+      </div>
+    </div>
+    </div>
+    </div>
+  </section>
+
+  <!-- KAYITLAR -->
+  <!-- SES PANOSU -->
+  <section id="sayfa-sesler" class="sayfa gizli">
+    <div class="sayfa-bas ses-bas"><div>
+      <h1>Ses panosu</h1>
+      <p class="aciklama" id="sesAciklama">Eklediğin her ses Kick'teki kanal puanı marketine kendiliğinden düşer. İzleyici aldığında ses yayında çalar, ekranda simgesi ya da görseli, adı ve kimin aldığı görünür.</p>
+    </div>
+    <div class="ses-durum"><span id="sesKickDurum" class="durum-hap kapali">—</span><button id="sesEsle" class="kucuk-buton"><i data-ik="refresh-cw"></i>Kick'e eşitle</button><button id="sesSustur" class="kucuk-buton" title="Çalan sesi durdurur, sıradakileri atar"><i data-ik="volume-x"></i>Şimdi sustur</button></div></div>
+
+    <div id="sesDetay" class="gizli"></div>
+    <div id="sesListeGorunum">
+    <div class="kart ss-kart" id="sesSayfaKart"></div>
+    <div class="sb-serit" id="sesBildirim"></div>
+    <label class="birak-alan" id="birakAlan">
+      <input type="file" id="sesDosyalar" accept="audio/*,.mp3,.wav,.ogg,.m4a,.webm" multiple>
+      <span class="birak-ikon"><i data-ik="upload"></i></span>
+      <b>Ses dosyalarını buraya sürükle ya da tıklayıp seç</b>
+      <span>MP3, WAV, OGG, M4A · ses başına en fazla 4 MB · birden fazla dosya seçebilirsin</span>
+      <span class="birak-fiyat" id="birakFiyatSatir">Yeni seslerin fiyatı <input type="number" id="varsayilanFiyat" min="1" step="50" value="300"> puan</span>
+    </label>
+
+    <div class="hazir-sesler">
+      <div class="kutu-baslik"><h2>Hazır sesler</h2><span class="aciklama" style="margin:0">Tek tıkla ekle</span></div>
+      <div class="hazir-liste" id="hazirListe"></div>
+    </div>
+
+    <div class="ses-arac">
+      <div class="arama"><i data-ik="search"></i><input id="sesAra" placeholder="Seslerde ara"></div>
+      <span class="aciklama" id="sesSayi" style="margin:0"></span>
+      <button class="kucuk-buton ses-sec-dugme" id="sesSecDugme"><i data-ik="circle-check"></i>Seç</button>
+    </div>
+    <div class="izgara" id="sesIzgara"></div>
+    <div class="ses-toplu gizli" id="sesToplu" role="toolbar" aria-label="Seçili sesler">
+      <span class="st-sayi" id="sesTopluSayi">0 seçili</span>
+      <button class="kucuk-buton" data-st="hepsi">Tümünü seç</button>
+      <span class="st-ayrac"></span>
+      <button class="kucuk-buton" data-st="fiyat"><i data-ik="gem"></i>Fiyat</button>
+      <button class="kucuk-buton" data-st="bekleme"><i data-ik="timer"></i>Bekleme</button>
+      <button class="kucuk-buton ss-yalniz" data-st="kategori"><i data-ik="tag"></i>Kategori</button>
+      <button class="kucuk-buton ss-yalniz" data-st="abone"><i data-ik="star"></i>Abonelere özel</button>
+      <button class="kucuk-buton" data-st="ac"><i data-ik="eye"></i><span class="st-ac-ad">Markete ekle</span></button>
+      <button class="kucuk-buton" data-st="kapat"><i data-ik="eye-off"></i><span class="st-kapat-ad">Marketten kaldır</span></button>
+      <button class="kucuk-buton tehlike" data-st="sil"><i data-ik="trash-2"></i>Sil</button>
+      <span class="st-ayrac"></span>
+      <button class="kucuk-buton" data-st="bitti">Bitti</button>
+    </div>
+    </div>
+
+    <input type="file" id="gorselDosya" accept="image/png,image/jpeg,image/gif,image/webp" class="gizli">
+  </section>
+
+  <section id="sayfa-puanlar" class="sayfa gizli">
+    <h1>Kanal puanları</h1>
+    <p class="aciklama">İzleyiciler Kick kanal puanlarıyla oyunlarda özel hamleler yapar. Ödülleri Chatpark Kick'te kendisi oluşturur. Sesler için <a data-git="sesler" class="metin-link">Ses panosu</a> sekmesine bak.</p>
+
+    <div class="kart" id="puanDurumKart">
+      <div class="puan-ust">
+        <div><h2>Kick bağlantısı</h2><p class="aciklama" id="puanDurum">—</p></div>
+        <div class="satir"><label class="anahtar"><input type="checkbox" id="puanAktif"><span></span>Ödüller açık</label><button id="puanEsle" class="kucuk-buton"><i data-ik="refresh-cw"></i>Kick'e eşitle</button></div>
+      </div>
+      <div class="uyari-kutu gizli" id="puanIzin">Kick hesabına kanal puanı izni verilmemiş. Önce Kick geliştirici sayfasında uygulamanın izinlerinden <b>Kanal sadakat puan ödüllerini okuyun, ekleyin, düzenleyin ve silin</b> kutusunu işaretle, sonra Ayarlar'dan <b>Çıkış yap</b> ve tekrar <b>Kick ile giriş yap</b>.</div>
+    </div>
+
+
+    <div class="kart">
+      <h2>Oyun ödülleri</h2>
+      <p class="aciklama">Açtığın ödüller Kick'te görünür. Oyun o an kapalıysa ya da hamle yapılamıyorsa izleyicinin puanı otomatik iade edilir.</p>
+      <div id="oyunOdulListe" class="odul-liste"></div>
+    </div>
+  </section>
+
+  <section id="sayfa-kayitlar" class="sayfa gizli">
+    <h1>Kayıtlar</h1>
+    <div class="iki-sutun">
+      <div class="kart">
+        <h2>Son chat mesajları</h2>
+        <div id="chatListe" class="liste" data-cevirme></div>
+      </div>
+      <div class="kart">
+        <h2>Olaylar</h2>
+        <div id="logListe" class="liste"></div>
+      </div>
+    </div>
+  </section>
+</main>
+</div>
+
+<div id="rehber" class="rehber-perde gizli"></div>
+
+<div id="bildirimler" class="bildirimler" aria-live="polite"></div>
+<div id="uyariPerde" class="rehber-perde gizli"></div>
+<script src="vendor/hls.light.min.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

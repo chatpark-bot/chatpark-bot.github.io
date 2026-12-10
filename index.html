@@ -226,6 +226,11 @@ footer .kap { display: flex; justify-content: space-between; gap: 16px; flex-wra
 .gorsel.git:hover::after, .tema-gorsel.git:hover::after { opacity: 1; transform: none; }
 @media (max-width: 920px) { .gez-cips { display: flex; } .gez-ipucu { display: none; } .gez-nokta { display: none; } .gez-alt { flex-direction: column; } .gez-ok { margin-left: 0; } }
 
+.demo-cagri { display: flex; align-items: center; gap: 20px; background: linear-gradient(90deg, rgba(255,204,61,.1), rgba(83,252,24,.06)); border: 1px solid rgba(255,204,61,.3); border-radius: 16px; padding: 16px 18px 16px 22px; margin: -14px 0 26px; }
+.demo-cagri b { display: block; font-size: 16px; margin-bottom: 2px; }
+.demo-cagri > div span { color: var(--yazi2); font-size: 14.5px; }
+.demo-cagri .indir { margin-left: auto; flex-shrink: 0; padding: 11px 16px; }
+@media (max-width: 700px) { .demo-cagri { flex-direction: column; align-items: flex-start; } .demo-cagri .indir { margin-left: 0; } }
 /* kaydırınca beliren */
 .belir { opacity: 0; transform: translateY(16px); transition: opacity .55s ease, transform .55s ease; }
 .belir.gorundu { opacity: 1; transform: none; }
@@ -313,7 +318,7 @@ footer .kap { display: flex; justify-content: space-between; gap: 16px; flex-wra
             <svg class="ik"><use href="#i-indir"/></svg>
             <span><span data-en="Download for Windows">Windows için indir</span><small class="surum">&nbsp;</small></span>
           </a>
-          <a class="ikinci" href="#ozellikler" data-en="See what's inside">Neler var, bak</a>
+          <a class="ikinci" href="/demo/admin/" data-en="Try it in your browser">Tarayıcıda dene</a>
         </div>
         <p class="indir-not" data-en="Windows 10 / 11 · Turkish and English">Windows 10 / 11 · Türkçe ve İngilizce</p>
       </div>
@@ -349,6 +354,10 @@ footer .kap { display: flex; justify-content: space-between; gap: 16px; flex-wra
       <span class="ust-yazi" data-en="Take a tour">Uygulamayı gez</span>
       <h2 data-en="Look around inside Chatpark">Chatpark'ın içinde dolaş</h2>
       <p class="ac" data-en="Click the menu on the left of the screen, just like in the app, and see every page for yourself. On a phone, use the buttons above the screen.">Ekranın solundaki menüye tıkla, tıpkı uygulamadaki gibi; her sayfayı kendin gör. Telefonda ekranın üstündeki düğmeleri kullan.</p>
+    </div>
+    <div class="demo-cagri belir">
+      <div><b data-en="Want the real thing?">Gerçeğini denemek ister misin?</b><span data-en="Open Chatpark's own panel in your browser: start games, try alerts, change themes. Nothing is saved and nothing connects to your account.">Chatpark'ın kendi panelini tarayıcında aç: oyun başlat, uyarıları dene, temayı değiştir. Hiçbir şey kaydedilmez, hesabına bağlanmaz.</span></div>
+      <a class="indir kucuk" href="/demo/admin/"><svg class="ik"><use href="#i-monitor"/></svg><span data-en="Open the live demo">Canlı demoyu aç</span></a>
     </div>
     <div class="belir">
       <div class="gez-cips" id="gezCips" role="tablist"></div>
