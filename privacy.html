@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gizlilik Politikası · Chatpark</title>
+<meta name="description" content="Chatpark Gizlilik Politikası: hangi verilerin tutulduğu, nerede saklandığı ve nasıl silineceği.">
+<link rel="canonical" href="https://chatpark-bot.github.io/privacy.html">
+<link rel="icon" href="img/favicon.png">
+<style>
+@font-face{font-family:"Pixelify Sans";font-weight:700;font-display:swap;src:url(fonts/pixelify-sans-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02AF}
+@font-face{font-family:"Pixelify Sans";font-weight:700;font-display:swap;src:url(fonts/pixelify-sans-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+2000-206F}
+@font-face{font-family:"Inter";font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02AF}
+@font-face{font-family:"Inter";font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+2000-206F}
+:root{--bg:#0b0d14;--panel:#131722;--cizgi:#252b3b;--yazi:#eceff6;--yazi2:#c3c9d8;--soluk:#8790a6;--vurgu:#ffcc3d;--kick:#53fc18}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--yazi);font:16px/1.7 "Inter","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--vurgu)}
+.nav{position:sticky;top:0;z-index:10;background:rgba(11,13,20,.86);backdrop-filter:blur(12px);border-bottom:1px solid var(--cizgi)}
+.nav .kap{display:flex;align-items:center;gap:18px;height:64px}
+.kap{width:min(820px,100% - 40px);margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;font:700 22px "Pixelify Sans","Inter",sans-serif;text-decoration:none;color:var(--yazi)}
+.logo img{width:28px;height:28px;image-rendering:pixelated}
+.dil{margin-left:auto;display:flex;background:var(--panel);border:1px solid var(--cizgi);border-radius:10px;padding:3px}
+.dil button{background:none;border:0;color:var(--soluk);font:700 12.5px "Inter",sans-serif;padding:5px 10px;border-radius:7px;cursor:pointer}
+.dil button.secili{background:#1a1f2d;color:var(--yazi)}
+main{padding:56px 0 72px}
+h1{font:700 clamp(32px,5vw,44px)/1.1 "Pixelify Sans","Inter",sans-serif;margin:0 0 8px}
+.tarih{color:var(--soluk);font-size:14px;margin:0 0 32px}
+.ozet{background:var(--panel);border:1px solid var(--cizgi);border-left:3px solid var(--kick);border-radius:14px;padding:18px 22px;color:var(--yazi2);margin:0 0 36px}
+.ozet ul{margin:8px 0 0;padding-left:20px}
+h2{font-size:21px;margin:38px 0 10px}
+h3{font-size:16.5px;margin:22px 0 6px;color:var(--yazi)}
+p,li{color:var(--yazi2)}
+ul{padding-left:22px}
+li{margin:4px 0}
+b{color:var(--yazi)}
+.tablo{width:100%;border-collapse:collapse;margin:10px 0;font-size:14.5px}
+.tablo th,.tablo td{border:1px solid var(--cizgi);padding:9px 11px;text-align:left;vertical-align:top;color:var(--yazi2)}
+.tablo th{background:var(--panel);color:var(--yazi)}
+footer{border-top:1px solid var(--cizgi);padding:24px 0 40px;color:var(--soluk);font-size:13.5px}
+footer .kap{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between}
+footer a{color:var(--soluk)}
+[lang-icerik]{display:none}[lang-icerik].gor{display:block}
+@media(max-width:600px){.tablo{font-size:13px}.tablo th,.tablo td{padding:7px}}
+</style>
+</head>
+<body>
+<header class="nav"><div class="kap">
+<a class="logo" href="/"><img src="img/favicon.png" alt="">Chatpark</a>
+<div class="dil"><button data-dil="tr">TR</button><button data-dil="en">EN</button></div>
+</div></header>
+<main class="kap">
+<article lang-icerik="tr" lang="tr"><h1>Gizlilik Politikası</h1><p class="tarih">Son güncelleme: 10 Aralık 2026</p>
+<div class="ozet"><b>Kısaca</b><ul>
+<li>Chatpark ayarlarını ve verilerini önce <b>kendi bilgisayarında</b> tutar.</li>
+<li>Kick giriş bilgilerin (token'lar) bilgisayarında <b>şifreli</b> saklanır ve hiçbir zaman buluta gönderilmez.</li>
+<li>Reklam yoktur, verilerin satılmaz, sitede izleme/analiz aracı kullanılmaz.</li>
+<li>Hata raporları ve isimsiz kullanım istatistikleri isteğe bağlıdır, uygulamanın ayarlarından kapatılabilir.</li>
+</ul></div>
+
+<h2>1. Bu politika neyi kapsar?</h2>
+<p>Bu politika; Chatpark Windows uygulamasını, uygulamanın yayın katmanlarını (overlay), izleyicilere açık <b>ses sayfasını</b> (chatpark-bot.github.io/s/) ve bu web sitesini kapsar. Chatpark bağımsız bir projedir; <b>Kick'in resmî bir ürünü değildir</b>. Kick'in kendi verileri için Kick'in gizlilik politikası geçerlidir.</p>
+
+<h2>2. Yayıncılardan (uygulamayı kullananlardan) işlenen veriler</h2>
+<h3>2.1 Bilgisayarında kalan veriler</h3>
+<ul>
+<li><b>Ayarlar:</b> oyun, widget, tema, uyarı, sohbet botu ve diğer tüm ayarların.</li>
+<li><b>Kick hesabı bilgileri:</b> Kick ile giriş yaptığında Kick'ten alınan erişim token'ları, kullanıcı adın ve kanal bilgilerin. Token'lar Windows'un şifreleme altyapısıyla <b>şifreli</b> saklanır.</li>
+<li><b>Sohbet ve izleyici kayıtları:</b> yayın sırasında gelen sohbet mesajları, sadakat sistemi için izleyici adları, seviyeleri, izleme süreleri ve puanları, moderasyon kayıtları.</li>
+<li><b>Yüklediğin dosyalar:</b> ses panosu sesleri, uyarı görselleri ve sesleri.</li>
+<li><b>Bağladığın diğer hizmetlerin bilgileri:</b> Discord webhook adresleri, Spotify, StreamElements, Streamlabs ve OBS bağlantı bilgileri. Bunlar yalnızca senin bilgisayarında, şifreli olarak tutulur.</li>
+</ul>
+<h3>2.2 Bulut yedeği</h3>
+<p>Kick ile giriş yaptığında ayarların, yüklediğin dosyalar ve izleyici puanları Kick hesabına bağlı olarak bulutta yedeklenir; böylece başka bir bilgisayarda giriş yaptığında her şey geri gelir. <b>Token'lar, şifreler ve anahtarlar buluta gönderilmez.</b> Bu yedek, altyapı sağlayıcımız Supabase üzerinde tutulur.</p>
+<h3>2.3 Hata raporları (isteğe bağlı)</h3>
+<p>Uygulamada bir hata olursa Chatpark sunucusuna kısa bir kayıt gönderilebilir: uygulama sürümü, işletim sistemi, hata mesajı ve teknik ayrıntısı, rastgele üretilmiş bir kurulum numarası ve kanal adın. Bilgisayarındaki kullanıcı klasörü adı kayıttan temizlenir. Sohbet mesajları, token'lar ve kişisel dosyalar gönderilmez. Hata kayıtları <b>30 gün</b> sonra kendiliğinden silinir. Bu özellik uygulamanın ayarlarından kapatılabilir.</p>
+<h3>2.4 İsimsiz kullanım istatistiği (isteğe bağlı)</h3>
+<p>Uygulamanın nasıl kullanıldığını anlamak için saatte bir şu bilgiler gönderilebilir: rastgele kurulum numarası, sürüm, dil, işletim sistemi, hangi oyunların açık olduğu ve Kick ile giriş yapılıp yapılmadığı. Kanal adı, sohbet ya da kişisel bilgi gönderilmez. Bu kayıtlar <b>90 gün</b> sonra silinir. Ayarlardan kapatılabilir.</p>
+
+<h2>3. Ses sayfasını kullanan izleyicilerden işlenen veriler</h2>
+<p>İzleyici, bir yayıncının ses sayfasında Kick ile giriş yaptığında şu bilgiler işlenir:</p>
+<ul>
+<li>Kick kullanıcı kimliği ve kullanıcı adı,</li>
+<li>o kanaldaki <b>Ses puanı bakiyesi</b>, kazanılan ve harcanan puan toplamları,</li>
+<li>çalınan ses istekleri (hangi ses, ne zaman, durumu).</li>
+</ul>
+<p>İzleyicinin oturumu tarayıcısında (localStorage) saklanan imzalı bir oturum anahtarıyla sürdürülür; çerez kullanılmaz. Kick şifresi Chatpark'a hiçbir zaman gelmez, giriş doğrudan Kick üzerinden yapılır. Bu veriler, ilgili yayıncının ses sayfası durdukça saklanır; yayıncı sayfasını sildiğinde birlikte silinir.</p>
+
+<h2>4. Kick'ten istenen izinler</h2>
+<p>Chatpark, özelliklerin çalışması için Kick'ten yalnızca gereken izinleri ister: kullanıcı bilgisini okuma, kanal bilgisini okuma ve güncelleme (yayın başlığı ve kategori), sohbete yazma, kanal puanı ödüllerini yönetme ve moderasyon (mesaj silme, susturma, banlama). Sohbet botu, senin seçtiğin bot hesabıyla yazar; <b>senin hesabınla asla mesaj göndermez</b>.</p>
+
+<h2>5. Verileri kimlerle paylaşıyoruz?</h2>
+<p>Verilerini satmayız ve reklam için kullanmayız. Yalnızca hizmeti çalıştırmak için şu altyapı sağlayıcılarından yararlanırız:</p>
+<table class="tablo"><tr><th>Sağlayıcı</th><th>Ne için</th></tr>
+<tr><td>Kick</td><td>Giriş, sohbet, kanal ve ödül işlemleri</td></tr>
+<tr><td>Supabase</td><td>Bulut yedeği, ses sayfası verileri ve dosyalar</td></tr>
+<tr><td>Cloudflare</td><td>Chatpark sunucusu (giriş doğrulama, hata raporları, istatistik)</td></tr>
+<tr><td>GitHub</td><td>Bu web sitesinin ve indirme dosyalarının barındırılması</td></tr>
+<tr><td>Discord, Spotify, StreamElements, Streamlabs</td><td>Yalnızca sen bağlarsan, bağladığın özellik için</td></tr></table>
+<p>Bu sağlayıcıların sunucuları Türkiye dışında olabilir.</p>
+
+<h2>6. Web sitesi</h2>
+<p>Bu site çerez ve izleme/analiz aracı kullanmaz. Yazı tipleri sitenin kendi sunucusundan yüklenir. Dil tercihin yalnızca tarayıcında saklanır. Siteyi barındıran GitHub, teknik erişim kayıtları tutabilir. İndirme düğmesi son sürüm bilgisini GitHub'dan alır.</p>
+
+<h2>7. Hakların ve verilerin silinmesi</h2>
+<ul>
+<li>Bilgisayarındaki tüm veriler uygulamanın ayarlarındaki <b>sıfırlama</b> ile ya da uygulama kaldırılarak silinebilir.</li>
+<li>Hata raporu ve istatistik gönderimini istediğin an kapatabilirsin.</li>
+<li>Bulut yedeğinin, ses sayfası verilerinin ya da izleyici olarak bakiyenin silinmesini istersen bize ulaş; Kick kullanıcı adını doğruladıktan sonra sileriz.</li>
+</ul>
+<p>Kişisel verilerinle ilgili bilgi alma, düzeltme ve silme isteme gibi yasal hakların (KVKK ve ilgili mevzuat) saklıdır.</p>
+
+<h2>8. Çocuklar</h2>
+<p>Chatpark bir Kick hesabı gerektirir ve Kick'in yaş şartları geçerlidir. Bilerek çocuklara ait veri toplamayız.</p>
+
+<h2>9. Değişiklikler ve iletişim</h2>
+<p>Bu politika değişirse güncel hali bu sayfada yayımlanır ve en üstteki tarih güncellenir. Soruların ve silme isteklerin için resmî <a href="https://discord.gg/NFCaXrzxCy" target="_blank" rel="noopener">Discord sunucumuz</a> üzerinden bize ulaşabilirsin.</p>
+</article>
+<article lang-icerik="en" lang="en"><h1>Privacy Policy</h1><p class="tarih">Last updated: December 10, 2026</p>
+<div class="ozet"><b>In short</b><ul>
+<li>Chatpark keeps your settings and data on <b>your own computer</b> first.</li>
+<li>Your Kick sign-in tokens are stored <b>encrypted</b> on your computer and are never sent to the cloud.</li>
+<li>No ads, your data is never sold, and this site uses no tracking or analytics.</li>
+<li>Error reports and anonymous usage statistics are optional and can be turned off in the app's settings.</li>
+</ul></div>
+
+<h2>1. What this policy covers</h2>
+<p>This policy covers the Chatpark Windows app, its stream overlays, the public <b>sound page</b> for viewers (chatpark-bot.github.io/s/) and this website. Chatpark is an independent project and <b>not an official Kick product</b>. Kick's own privacy policy applies to Kick's data.</p>
+
+<h2>2. Data processed for streamers (app users)</h2>
+<h3>2.1 Data that stays on your computer</h3>
+<ul>
+<li><b>Settings:</b> your game, widget, theme, alert, chat bot and all other settings.</li>
+<li><b>Kick account details:</b> access tokens, your username and channel details received from Kick when you sign in. Tokens are stored <b>encrypted</b> using Windows' encryption.</li>
+<li><b>Chat and viewer records:</b> chat messages during your stream, and for the loyalty system viewer names, levels, watch time and points, plus moderation logs.</li>
+<li><b>Files you upload:</b> sound board sounds, alert images and sounds.</li>
+<li><b>Details of services you connect:</b> Discord webhook URLs, Spotify, StreamElements, Streamlabs and OBS connection details. These are kept only on your computer, encrypted.</li>
+</ul>
+<h3>2.2 Cloud backup</h3>
+<p>When you sign in with Kick, your settings, uploaded files and viewer points are backed up to the cloud, linked to your Kick account, so everything comes back when you sign in on another computer. <b>Tokens, passwords and keys are never sent to the cloud.</b> This backup is stored with our infrastructure provider Supabase.</p>
+<h3>2.3 Error reports (optional)</h3>
+<p>If something goes wrong, a short report may be sent to the Chatpark server: app version, operating system, the error message and technical details, a random installation ID and your channel name. Your computer's user folder name is removed from the report. Chat messages, tokens and personal files are never sent. Error reports are deleted automatically after <b>30 days</b>. You can turn this off in the app's settings.</p>
+<h3>2.4 Anonymous usage statistics (optional)</h3>
+<p>To understand how the app is used, the following may be sent once an hour: a random installation ID, version, language, operating system, which games are on and whether you are signed in with Kick. No channel name, chat or personal information is sent. These records are deleted after <b>90 days</b>. You can turn this off in settings.</p>
+
+<h2>3. Data processed for viewers using a sound page</h2>
+<p>When a viewer signs in with Kick on a streamer's sound page, we process:</p>
+<ul>
+<li>their Kick user ID and username,</li>
+<li>their <b>Sound point balance</b> on that channel, with totals earned and spent,</li>
+<li>the sounds they request (which sound, when, and its status).</li>
+</ul>
+<p>The viewer's session is kept with a signed session key stored in their browser (localStorage); no cookies are used. Chatpark never receives the viewer's Kick password; sign-in happens directly on Kick. This data is kept as long as the streamer's sound page exists and is deleted when the streamer deletes it.</p>
+
+<h2>4. Permissions requested from Kick</h2>
+<p>Chatpark asks Kick only for the permissions its features need: reading user details, reading and updating channel details (stream title and category), writing to chat, managing channel point rewards, and moderation (deleting messages, timeouts, bans). The chat bot writes as the bot account you choose; <b>it never sends messages as you</b>.</p>
+
+<h2>5. Who we share data with</h2>
+<p>We do not sell your data or use it for advertising. We only use these infrastructure providers to run the service:</p>
+<table class="tablo"><tr><th>Provider</th><th>Purpose</th></tr>
+<tr><td>Kick</td><td>Sign-in, chat, channel and reward actions</td></tr>
+<tr><td>Supabase</td><td>Cloud backup, sound page data and files</td></tr>
+<tr><td>Cloudflare</td><td>Chatpark server (sign-in verification, error reports, statistics)</td></tr>
+<tr><td>GitHub</td><td>Hosting this website and the download files</td></tr>
+<tr><td>Discord, Spotify, StreamElements, Streamlabs</td><td>Only if you connect them, for that feature</td></tr></table>
+<p>These providers' servers may be located outside your country.</p>
+
+<h2>6. This website</h2>
+<p>This site uses no cookies and no tracking or analytics tools. Fonts are served from the site itself. Your language choice is stored only in your browser. GitHub, which hosts the site, may keep technical access logs. The download button fetches the latest version details from GitHub.</p>
+
+<h2>7. Your rights and deleting data</h2>
+<ul>
+<li>All data on your computer can be deleted with the <b>reset</b> option in the app's settings or by uninstalling the app.</li>
+<li>You can turn off error reports and statistics at any time.</li>
+<li>To have your cloud backup, sound page data or your viewer balance deleted, contact us; we delete it after verifying your Kick username.</li>
+</ul>
+<p>Your legal rights to access, correct and delete your personal data under applicable law are reserved.</p>
+
+<h2>8. Children</h2>
+<p>Chatpark requires a Kick account, and Kick's age requirements apply. We do not knowingly collect data from children.</p>
+
+<h2>9. Changes and contact</h2>
+<p>If this policy changes, the current version is published on this page and the date at the top is updated. For questions and deletion requests, reach us through our official <a href="https://discord.gg/NFCaXrzxCy" target="_blank" rel="noopener">Discord server</a>.</p>
+</article>
+</main>
+<footer><div class="kap"><span>© 2026 Chatpark</span><span><a href="/">Ana sayfa · Home</a> · <a href="privacy.html">Gizlilik · Privacy</a> · <a href="terms.html">Şartlar · Terms</a> · <a href="https://discord.gg/NFCaXrzxCy" target="_blank" rel="noopener">Discord</a></span></div></footer>
+<script>
+let dil=(localStorage.getItem('dil')||(navigator.language||'tr')).startsWith('tr')?'tr':'en';
+try{const q=new URLSearchParams(location.search).get('lang');if(q==='tr'||q==='en')dil=q;}catch(e){}
+function ciz(){document.documentElement.lang=dil;document.querySelectorAll('[lang-icerik]').forEach(a=>a.classList.toggle('gor',a.getAttribute('lang-icerik')===dil));document.querySelectorAll('.dil button').forEach(b=>b.classList.toggle('secili',b.dataset.dil===dil));document.title=document.querySelector('[lang-icerik="'+dil+'"] h1').textContent+' · Chatpark';}
+document.querySelector('.dil').onclick=e=>{const b=e.target.closest('[data-dil]');if(b){dil=b.dataset.dil;try{localStorage.setItem('dil',dil)}catch(_){}ciz();}};
+ciz();
+</script>
+</body>
+</html>
