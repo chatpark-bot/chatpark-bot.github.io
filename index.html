@@ -262,6 +262,14 @@ footer { border-top: 1px solid var(--cizgi); padding: 48px 0 36px; color: var(--
   .indir { padding: 14px 20px; font-size: 16px; }
   .hero { padding-top: 44px; }
 }
+[hidden] { display: none !important; }
+.kanal-izgara { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; margin-top: 34px; }
+.kanal-kart { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 20px 14px; border-radius: 16px; background: var(--panel); border: 1px solid var(--cizgi); color: var(--yazi); text-decoration: none; transition: transform .16s, border-color .16s; }
+.kanal-kart:hover { transform: translateY(-3px); border-color: var(--kick); }
+.kanal-kart img, .kanal-kart .harf { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; background: linear-gradient(135deg, #53fc18, #1f9d0b); }
+.kanal-kart .harf { display: flex; align-items: center; justify-content: center; font: 700 26px var(--marka); color: #0b0d14; }
+.kanal-kart b { font-size: 15px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kanal-kart span { font-size: 12.5px; color: var(--soluk); }
 </style>
 </head>
 <body>
@@ -630,6 +638,17 @@ footer { border-top: 1px solid var(--cizgi); padding: 48px 0 36px; color: var(--
   </div>
 </section>
 
+<section class="bolum koyu" id="kanallar" hidden>
+  <div class="kap">
+    <div class="orta belir">
+      <span class="ust-yazi" data-en="Community">Topluluk</span>
+      <h2 data-en="Channels using Chatpark">Chatpark kullanan kanallar</h2>
+      <p class="ac" data-en="These streamers use Chatpark on their streams. Drop by and say hi.">Bu yayıncılar yayınlarında Chatpark kullanıyor. Uğra, bir merhaba de.</p>
+    </div>
+    <div class="kanal-izgara belir" id="kanalIzgara"></div>
+  </div>
+</section>
+
 <section class="son">
   <div class="kap belir">
     <h2 data-en="Try it on tonight's stream">Bu akşamki yayında dene</h2>
@@ -807,6 +826,24 @@ fetch('https://api.github.com/repos/tandeniza/chatpark-surumler/releases/latest'
   surumYaz();
 }).catch(() => {});
 ciz();
+
+// Chatpark kullanan kanallar: yalnızca yayıncının uygulamada izin verdiği kanallar listelenir
+(async () => {
+  try {
+    const r = await fetch('https://chatpark.anaktandeniz07.workers.dev/vitrin');
+    const { kanallar } = await r.json();
+    if (!Array.isArray(kanallar) || !kanallar.length) return;
+    const iz = document.getElementById('kanalIzgara');
+    for (const k of kanallar) {
+      const a = document.createElement('a'); a.className = 'kanal-kart'; a.href = 'https://kick.com/' + encodeURIComponent(k.slug); a.target = '_blank'; a.rel = 'noopener';
+      if (k.resim) { const im = document.createElement('img'); im.src = k.resim; im.alt = ''; im.loading = 'lazy'; im.onerror = () => { const h = document.createElement('div'); h.className = 'harf'; h.textContent = (k.ad || k.slug).slice(0, 1).toUpperCase(); im.replaceWith(h); }; a.append(im); }
+      else { const h = document.createElement('div'); h.className = 'harf'; h.textContent = (k.ad || k.slug).slice(0, 1).toUpperCase(); a.append(h); }
+      const b = document.createElement('b'); b.textContent = k.ad || k.slug; const sp = document.createElement('span'); sp.textContent = 'kick.com/' + k.slug;
+      a.append(b, sp); iz.append(a);
+    }
+    document.getElementById('kanallar').hidden = false;
+  } catch (e) { /* liste yoksa bölüm gizli kalır */ }
+})();
 </script>
 </body>
 </html>
