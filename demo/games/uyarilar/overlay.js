@@ -89,6 +89,55 @@ Chatpark.register('uyarilar', function (api) {
     @keyframes uy-tada { 0%, 100% { transform: none; } 10%, 20% { transform: scale(.9) rotate(-3deg); } 30%, 50%, 70%, 90% { transform: scale(1.1) rotate(3deg); } 40%, 60%, 80% { transform: scale(1.1) rotate(-3deg); } }
     @keyframes uy-jello { 0%, 100% { transform: none; } 22% { transform: skewX(-12deg) skewY(-12deg); } 33% { transform: skewX(6deg) skewY(6deg); } 44% { transform: skewX(-3deg) skewY(-3deg); } }
     @keyframes uy-swing { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(15deg); } 40% { transform: rotate(-10deg); } 60% { transform: rotate(5deg); } 80% { transform: rotate(-5deg); } }
+
+    /* ---------- Animasyonlu sahneler: zarf, hazine sandığı, slot makinesi, balonlar ---------- */
+    .uy.sahneli { display: flex; flex-direction: column; align-items: center; gap: 18px; }
+    .uy.sahneli .uy-m { animation: uyYaziGel .6s cubic-bezier(.3,1.5,.5,1) both; animation-delay: var(--yazi-gecik, 1.2s); }
+    @keyframes uyYaziGel { from { opacity: 0; transform: translateY(18px) scale(.9); } to { opacity: 1; transform: none; } }
+    /* Zarf */
+    .uy-zarf { position: relative; width: 420px; height: 270px; margin-top: 150px; perspective: 900px; }
+    .uy-zarf .govde { position: absolute; inset: 0; border-radius: 14px; background: linear-gradient(160deg, color-mix(in srgb, var(--vurgu) 30%, #fff3e6), color-mix(in srgb, var(--vurgu) 45%, #f2d9c4)); box-shadow: 0 24px 50px rgba(0,0,0,.45); }
+    .uy-zarf .on { position: absolute; inset: 0; z-index: 3; border-radius: 14px; background: linear-gradient(160deg, color-mix(in srgb, var(--vurgu) 22%, #fff7ef), color-mix(in srgb, var(--vurgu) 38%, #f5e0cc)); clip-path: polygon(0 0, 50% 52%, 100% 0, 100% 100%, 0 100%); }
+    .uy-zarf .kapak { position: absolute; left: 0; right: 0; top: 0; height: 58%; z-index: 4; transform-origin: top; background: linear-gradient(180deg, color-mix(in srgb, var(--vurgu) 50%, #f3d6bf), color-mix(in srgb, var(--vurgu) 35%, #fbe6d4)); clip-path: polygon(0 0, 100% 0, 50% 100%); animation: uyKapak .7s .45s ease-in-out forwards; }
+    @keyframes uyKapak { to { transform: rotateX(180deg); z-index: 1; filter: brightness(.85); } }
+    .uy-zarf .muhur { position: absolute; left: 50%; top: 46%; z-index: 5; width: 62px; height: 62px; margin: -31px 0 0 -31px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--vurgu) 60%, #fff), var(--vurgu) 55%, color-mix(in srgb, var(--vurgu) 60%, #000)); box-shadow: 0 4px 10px rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 30px; animation: uyMuhur .4s .3s ease-in forwards; }
+    @keyframes uyMuhur { to { transform: scale(0) rotate(90deg); opacity: 0; } }
+    .uy-zarf .mektup { position: absolute; left: 6%; right: 6%; bottom: 10%; height: 86%; z-index: 2; border-radius: 10px; background: #fffdf8; box-shadow: 0 6px 20px rgba(0,0,0,.25); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 18px; box-sizing: border-box; animation: uyMektup .9s 1s cubic-bezier(.3,1.3,.5,1) forwards; background-image: repeating-linear-gradient(transparent 0 30px, rgba(120,90,60,.12) 30px 31px); }
+    @keyframes uyMektup { to { transform: translateY(-62%); z-index: 6; } }
+    .uy-zarf .mektup .uy-m { color: #2b2230 !important; text-shadow: none !important; font-size: min(var(--boy), 40px) !important; --yazi-gecik: 1.5s; }
+    .uy-zarf .mektup .uy-k { color: #5a4a40 !important; }
+    /* Hazine sandığı */
+    .uy-sandik { position: relative; width: 340px; height: 260px; margin-top: 40px; }
+    .uy-sandik .isik { position: absolute; left: 50%; top: 40%; width: 640px; height: 640px; margin: -320px 0 0 -320px; border-radius: 50%; background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--vurgu) 55%, #fff6c8) 0 8deg, transparent 8deg 22deg); -webkit-mask: radial-gradient(closest-side, #000 20%, transparent); mask: radial-gradient(closest-side, #000 20%, transparent); opacity: 0; animation: uyIsikAc .5s 1s ease-out forwards, uyDon 9s linear infinite; }
+    @keyframes uyIsikAc { to { opacity: .85; } }
+    @keyframes uyDon { to { transform: rotate(360deg); } }
+    .uy-sandik .alt { position: absolute; left: 0; right: 0; bottom: 0; height: 58%; border-radius: 10px 10px 18px 18px; background: linear-gradient(180deg, #a0602e, #6e3b17); box-shadow: inset 0 -8px 0 rgba(0,0,0,.25), 0 20px 40px rgba(0,0,0,.45); }
+    .uy-sandik .alt::before, .uy-sandik .kapak::before { content: ""; position: absolute; top: 0; bottom: 0; left: 14%; width: 9%; background: linear-gradient(90deg, #f5c74a, #c58f1c); box-shadow: 170px 0 0 #e0aa30; }
+    .uy-sandik .kilit { position: absolute; left: 50%; bottom: 40%; z-index: 3; width: 46px; height: 54px; margin-left: -23px; border-radius: 8px; background: linear-gradient(#ffd86a, #c58f1c); box-shadow: 0 3px 6px rgba(0,0,0,.35); animation: uyKilit .5s .2s ease-in-out 2 alternate; }
+    @keyframes uyKilit { 50% { transform: rotate(-12deg); } 100% { transform: rotate(10deg); } }
+    .uy-sandik .kapak { position: absolute; left: -2%; right: -2%; top: 8%; height: 40%; z-index: 2; border-radius: 120px 120px 8px 8px / 70px 70px 8px 8px; background: linear-gradient(180deg, #b8723a, #7e451c); transform-origin: 50% 100%; box-shadow: inset 0 6px 0 rgba(255,255,255,.12); animation: uySandikAc .6s .9s cubic-bezier(.3,1.5,.5,1) forwards; }
+    @keyframes uySandikAc { to { transform: translateY(-40%) rotateX(70deg) rotate(-8deg); } }
+    .uy-sandik .ic { position: absolute; left: 6%; right: 6%; top: 40%; height: 16%; z-index: 1; border-radius: 6px; background: radial-gradient(ellipse at 50% 100%, #fff6c8, #ffc83d 60%, #c58f1c); box-shadow: 0 0 40px #ffd86a; opacity: 0; animation: uyIsikAc .3s 1s forwards; }
+    /* Slot makinesi */
+    .uy-slot { position: relative; width: 470px; padding: 26px 26px 30px; border-radius: 30px; background: linear-gradient(180deg, color-mix(in srgb, var(--vurgu) 70%, #fff), var(--vurgu) 40%, color-mix(in srgb, var(--vurgu) 55%, #000)); box-shadow: 0 24px 60px rgba(0,0,0,.5), inset 0 3px 0 rgba(255,255,255,.4); }
+    .uy-slot .tepe { margin: -8px auto 16px; width: 70%; padding: 6px 0; border-radius: 12px; background: #1a0f24; color: #ffe066; font: 900 26px Inter, sans-serif; letter-spacing: .2em; text-align: center; text-shadow: 0 0 10px #ffb300; box-shadow: inset 0 2px 6px rgba(0,0,0,.6); }
+    .uy-slot .tepe span { animation: uyYanip .35s steps(2) 1.8s 8; }
+    @keyframes uyYanip { 50% { opacity: .2; } }
+    .uy-slot .makaralar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 12px; border-radius: 18px; background: #1a0f24; box-shadow: inset 0 4px 12px rgba(0,0,0,.7); }
+    .uy-slot .makara { height: 120px; border-radius: 12px; overflow: hidden; background: linear-gradient(#fff, #f1f1f6 50%, #d9d9e3); box-shadow: inset 0 10px 14px -8px rgba(0,0,0,.45), inset 0 -10px 14px -8px rgba(0,0,0,.45); }
+    .uy-slot .serit { display: flex; flex-direction: column; align-items: center; font-size: 70px; line-height: 120px; animation: uyMakara var(--sure) cubic-bezier(.15,.6,.3,1.08) forwards; }
+    @keyframes uyMakara { from { transform: translateY(0); } to { transform: translateY(calc(-120px * 11)); } }
+    .uy-slot .isiklar { position: absolute; inset: 8px; border-radius: 24px; pointer-events: none; background: radial-gradient(circle, #fff6a0 0 3px, transparent 4px) 0 0 / 24px 24px; -webkit-mask: linear-gradient(#000, #000) content-box exclude, linear-gradient(#000, #000); mask: linear-gradient(#000, #000) content-box exclude, linear-gradient(#000, #000); padding: 6px; opacity: .9; animation: uyYanip .5s steps(2) infinite; }
+    /* Balonlar */
+    .uy-balonlar { position: relative; width: 560px; height: 300px; animation: uyYuksel 1.4s cubic-bezier(.2,.8,.3,1) both; }
+    @keyframes uyYuksel { from { transform: translateY(700px); } }
+    .uy-balon { position: absolute; width: 92px; height: 112px; border-radius: 50% 50% 48% 48% / 55% 55% 45% 45%; background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.75) 0 8%, transparent 18%), radial-gradient(circle at 40% 35%, var(--r) 30%, color-mix(in srgb, var(--r) 60%, #000)); box-shadow: inset -8px -10px 18px rgba(0,0,0,.18); animation: uySallan 2.6s ease-in-out infinite; transform-origin: 50% 180%; }
+    .uy-balon::after { content: ""; position: absolute; left: 50%; bottom: -9px; margin-left: -7px; border: 7px solid transparent; border-bottom-color: color-mix(in srgb, var(--r) 70%, #000); border-top: 0; }
+    @keyframes uySallan { 50% { transform: rotate(6deg) translateY(-6px); } }
+    .uy-ipler { position: absolute; left: 0; top: 0; width: 560px; height: 300px; overflow: visible; }
+    .uy-balonlar .afis { position: absolute; left: 50%; top: 268px; transform: translateX(-50%); padding: 14px 30px; border-radius: 16px; background: #fffdf8; box-shadow: 0 16px 40px rgba(0,0,0,.4); white-space: nowrap; animation: uySallan 3.2s ease-in-out infinite; transform-origin: 50% -200%; }
+    .uy-balonlar .afis .uy-m { color: #2b2230 !important; text-shadow: none !important; --yazi-gecik: .9s; }
+    .uy-balonlar .afis .uy-k { color: #5a4a40 !important; }
   `);
   const sahne = document.createElement('div'); sahne.className = 'uy-sahne'; api.kok.appendChild(sahne);
   C.konum(sahne, {}, null);   // Overlay düzeninde taşınmadıysa ekranın ortasında
@@ -126,6 +175,41 @@ Chatpark.register('uyarilar', function (api) {
     if (!g) { const [renk, yol] = IKON[u.tur] || IKON.abone; return `<div class="uy-ik" style="color:${renk};background:${renk}22"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${yol}</svg></div>`; }
     return /\.(webm|mp4)(\?|$)/i.test(g) ? `<video src="${C.esc(g)}" autoplay muted loop playsinline></video>` : `<img src="${C.esc(g)}" alt="">`;
   }
+
+
+  // animasyonlu sahneler: metin sahnenin içinde, açılış animasyonundan sonra belirir
+  const SAHNELI = ['zarf', 'sandik', 'slot', 'balon'];
+  const SLOT_SIMGE = { abone: '⭐', hediye: '🎁', takip: '💖', raid: '🚀', bagis: '💰', kicks: '💎', ses: '🔊' };
+  function sahneHtml(stil, T, u, yazi) {
+    if (stil === 'zarf') return `<div class="uy-zarf"><div class="govde"></div><div class="mektup">${yazi}</div><div class="on"></div><div class="kapak"></div><div class="muhur">♥</div></div>`;
+    if (stil === 'sandik') return `<div class="uy-sandik"><div class="isik"></div><div class="ic"></div><div class="alt"></div><div class="kapak"></div><div class="kilit"></div></div>${yazi}`;
+    if (stil === 'slot') {
+      const hedef = SLOT_SIMGE[u.tur] || '⭐', karisik = ['🍒', '🔔', '7️⃣', '🍋', '💎', '⭐', '🍀', '🎁', '💖', '🍇'];
+      const serit = i => `<div class="serit" style="--sure:${1.1 + i * 0.45}s">${Array.from({ length: 11 }, (_, k) => `<span>${karisik[(k * 3 + i * 4) % karisik.length]}</span>`).join('')}<span>${hedef}</span></div>`;
+      return `<div class="uy-slot"><div class="tepe"><span>JACKPOT</span></div><div class="makaralar">${[0, 1, 2].map(i => `<div class="makara">${serit(i)}</div>`).join('')}</div><div class="isiklar"></div></div>${yazi}`;
+    }
+    const renkler = [T.altRenk || '#ff4f8b', '#ffd23f', '#4cc2ff', '#ff6fa5', '#53fc18', '#b36bff', '#ff8a3d'];
+    const yer = [[40, 40], [130, 0], [225, 30], [320, -6], [410, 34], [90, 90], [370, 92]];
+    const ipler = yer.map(([x, y]) => `<path d="M${x + 46} ${y + 118} Q${(x + 46 + 280) / 2 + (x < 280 ? -20 : 20)} ${(y + 118 + 268) / 2} 280 268" stroke="rgba(255,255,255,.75)" stroke-width="2" fill="none"/>`).join('');
+    return `<div class="uy-balonlar"><svg class="uy-ipler" viewBox="0 0 560 300" aria-hidden="true">${ipler}</svg>${yer.map(([x, y], i) => `<span class="uy-balon" style="left:${x}px;top:${y}px;--r:${renkler[i % renkler.length]};animation-delay:${(-i * 0.37).toFixed(2)}s"></span>`).join('')}<div class="afis">${yazi}</div></div>`;
+  }
+
+  // sahnelere parçacık: sandıktan altın, slotta jeton, balonda konfeti
+  function parcaFirlat(el, isaretler, n, gecik, kaynak) {
+    for (let i = 0; i < n; i++) {
+      const p = document.createElement('span'); p.textContent = isaretler[i % isaretler.length];
+      p.style.cssText = `position:absolute;left:50%;top:${kaynak};font-size:${22 + Math.random() * 18}px;pointer-events:none;z-index:9`;
+      el.style.position = 'relative'; el.appendChild(p);
+      const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4, v = 180 + Math.random() * 260;
+      p.animate([{ transform: 'translate(-50%,0) scale(.3)', opacity: 0 }, { transform: `translate(calc(-50% + ${Math.cos(a) * v * 0.6}px), ${Math.sin(a) * v * 0.6}px) scale(1)`, opacity: 1, offset: 0.35 }, { transform: `translate(calc(-50% + ${Math.cos(a) * v}px), ${Math.sin(a) * v + 220}px) rotate(${(Math.random() - 0.5) * 540}deg) scale(.8)`, opacity: 0 }], { duration: 1700 + Math.random() * 700, delay: gecik + i * 25, easing: 'cubic-bezier(.2,.7,.4,1)', fill: 'both' });
+    }
+  }
+  const parcaSahne = {
+    sandik: el => parcaFirlat(el, ['🪙', '✨', '💎', '🪙'], 26, 1000, '120px'),
+    slot: el => parcaFirlat(el, ['🪙', '🪙', '✨'], 30, 2000, '150px'),
+    balon: el => parcaFirlat(el, ['🎉', '✨', '🎊'], 14, 1100, '200px'),
+    zarf: el => parcaFirlat(el, ['💌', '✨', '💖'], 12, 1200, '160px')
+  };
 
   // modern stil: süre çubuğu ve girişte vurgu renginde parçacıklar
   function modernSus(el, sure) {
@@ -171,6 +255,12 @@ Chatpark.register('uyarilar', function (api) {
     const icerik = T.ozelKod && T.html
       ? `<style>${String(T.css || '').replace(/<\/style/gi, '')}</style>` + guvenliHtml(String(T.html).replace(/\{(\w+)\}/g, (_, k) => C.esc(degisken(k, u) ?? '')))
       : `<div class="uy-g">${gorselHtml(T, u)}</div><div class="uy-m" style="color:${T.ustRenk};font-size:${Number(T.boy) || 36}px;font-family:'${C.esc(T.font || 'Inter')}',Inter,sans-serif;text-shadow:0 3px 8px rgba(0,0,0,${golge}),0 0 2px rgba(0,0,0,${golge});transform:translate(${Number(T.yatay) || 0}px,${Number(T.dikey) || 0}px);opacity:0">${T.stil === 'modern' ? `<div class="uy-etiket">${C.esc(ETIKET[u.tur] || '')}</div>` : ''}${metinHtml(T, u)}${mesaj}</div>`;
+    const sahneli = !T.ozelKod && SAHNELI.includes(T.stil) && u.tur !== 'ses';
+    if (sahneli) {
+      el.className = `uy sahneli s-${T.stil}`;
+      const yazi = `<div class="uy-m" style="--boy:${Number(T.boy) || 36}px;color:${T.ustRenk};font-size:${Number(T.boy) || 36}px;font-family:'${C.esc(T.font || 'Inter')}',Inter,sans-serif;text-shadow:0 3px 8px rgba(0,0,0,${golge});${T.stil === 'slot' ? '--yazi-gecik:2.1s;' : ''}">${metinHtml(T, u)}${mesaj}</div>`;
+      el.innerHTML = sahneHtml(T.stil, T, u, yazi);
+    } else
     el.innerHTML = (T.ozelKod && !T.html && T.css ? `<style>${String(T.css).replace(/<\/style/gi, '')}</style>` : '') + icerik;
     let kap = el;
     if (u.tur === 'ses') {   // kendi köşesinde, ölçekli
@@ -185,7 +275,8 @@ Chatpark.register('uyarilar', function (api) {
     hedef.innerHTML = ''; hedef.appendChild(kap);
     const sure = Math.max(1, Number(T.sure) || 6) * 1000;
     if (T.stil === 'modern' && !T.ozelKod) modernSus(el, sure);
-    const kf = ANIM[T.animasyon] || ANIM.zoomIn;
+    const kf = sahneli ? ANIM.zoomIn : ANIM[T.animasyon] || ANIM.zoomIn;
+    if (sahneli && parcaSahne[T.stil]) parcaSahne[T.stil](el);
     el.animate(kf, { duration: 900, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'both' });
     // metin: ayarlanan aralıkta görünür
     const m = el.querySelector('.uy-m');

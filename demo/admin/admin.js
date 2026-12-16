@@ -2614,7 +2614,7 @@ function uyFormCiz(T) {
     (t === 'bagis' ? `<div class="bot-uyari">${ikon('triangle-alert', 16)}<span>Bağış uyarıları için Entegrasyonlar sayfasından StreamElements ya da Streamlabs hesabını bağla.</span><button class="kucuk-buton" onclick="sayfaAc('entegrasyonlar')">Entegrasyonlar</button></div>` : '') +
     (sesT ? `<div class="bot-uyari uy-bilgi-not">${ikon('info', 16)}<span>İzleyici Ses panosundan kanal puanıyla bir ses alınca çıkar. Diğer uyarıları beklemez, kendi köşesinde hemen görünür. Kapalıyken ses yine çalar, ekranda bir şey çıkmaz.</span></div>` : '') +
     kart('Görünüm',
-      satir('Stil', sec('stil', [['modern', 'Modern (kart, süre çubuğu)'], ['kompakt', 'Sade (sadece görsel ve metin)'], ['kart', 'Kart (koyu kutu)'], ['neon', 'Neon (parlayan çerçeve)']])) +
+      satir('Stil', sec('stil', [['modern', 'Modern (kart, süre çubuğu)'], ['kompakt', 'Sade (sadece görsel ve metin)'], ['kart', 'Kart (koyu kutu)'], ['neon', 'Neon (parlayan çerçeve)'], ['zarf', 'Zarf (açılan mektup)'], ['sandik', 'Hazine sandığı'], ['slot', 'Slot makinesi'], ['balon', 'Balonlar']])) +
       satir('Yerleşim', `<div class="uy-yerlesim">${[['ust', 'Görsel üstte'], ['yan', 'Görsel solda'], ['arka', 'Metin görselin üstünde']].map(([v, a]) => `<button type="button" data-uy-yerlesim="${v}" class="${T.yerlesim === v ? 'secili' : ''}" title="${esc(a)}" aria-label="${esc(a)}"><span class="yr yr-${v}"><i></i><b>TEXT</b></span></button>`).join('')}</div>`) +
       satir('Görsel', dosya('gorsel', 'gorsel')) +
       satir('Metin', `<input data-uy="metin" value="${esc(T.metin)}" class="uy-metin" data-cevirme><small>Kullanabileceklerin: ${degiskenler}</small>`) +
