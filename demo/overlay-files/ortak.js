@@ -237,7 +237,7 @@ function sesMotoru(ayar, oyunId) {
   // ayar(): { ses: bool, sesSeviyesi: 0..1 }
   function hazirla() {
     const S = ayar();
-    if (S.ses === false || window.CHATPARK_SESSIZ) return null;
+    if (S.ses === false || window.CHATPARK_SESSIZ || (window.ChatparkSesIzin && !window.ChatparkSesIzin())) return null;
     const sev = Math.max(0, Math.min(1, Number(S.sesSeviyesi ?? .5))); if (sev <= 0) return null;
     try { if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); } catch (e) { return null; }
     const cikis = actx.createGain(); cikis.gain.value = sev; cikis.connect(actx.destination);

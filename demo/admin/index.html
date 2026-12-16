@@ -547,7 +547,7 @@ try { const g = JSON.parse(localStorage.getItem('cp.gorunumVars') || 'null'); if
       <h1>Ses panosu</h1>
       <p class="aciklama" id="sesAciklama">Eklediğin her ses Kick'teki kanal puanı marketine kendiliğinden düşer. İzleyici aldığında ses yayında çalar, ekranda simgesi ya da görseli, adı ve kimin aldığı görünür.</p>
     </div>
-    <div class="ses-durum"><span id="sesKickDurum" class="durum-hap kapali">—</span><button id="sesEsle" class="kucuk-buton"><i data-ik="refresh-cw"></i>Kick'e eşitle</button><button id="sesSustur" class="kucuk-buton" title="Çalan sesi durdurur, sıradakileri atar"><i data-ik="volume-x"></i>Şimdi sustur</button></div></div>
+    <div class="ses-durum"><span id="sesKickDurum" class="durum-hap kapali">—</span><button id="sesEsle" class="kucuk-buton"><i data-ik="refresh-cw"></i>Kick'e eşitle</button><button id="sesSustur" class="kucuk-buton" title="Çalan sesi durdurur, sıradakileri atar"><i data-ik="volume-x"></i>Şimdi sustur</button><button id="sesYonlendir" class="kucuk-buton" title="Seslerin yayına nasıl gideceği"><i data-ik="headphones"></i>Yayın sesi</button><button id="sesHepsiniIndir" class="kucuk-buton" title="Bütün sesleri bilgisayarına indir"><i data-ik="download"></i>Hepsini indir</button></div></div>
 
     <div id="sesDetay" class="gizli"></div>
     <div id="sesListeGorunum">
@@ -582,6 +582,7 @@ try { const g = JSON.parse(localStorage.getItem('cp.gorunumVars') || 'null'); if
       <button class="kucuk-buton ss-yalniz" data-st="abone"><i data-ik="star"></i>Abonelere özel</button>
       <button class="kucuk-buton" data-st="ac"><i data-ik="eye"></i><span class="st-ac-ad">Markete ekle</span></button>
       <button class="kucuk-buton" data-st="kapat"><i data-ik="eye-off"></i><span class="st-kapat-ad">Marketten kaldır</span></button>
+      <button class="kucuk-buton" data-st="indir"><i data-ik="download"></i>MP3 indir</button>
       <button class="kucuk-buton tehlike" data-st="sil"><i data-ik="trash-2"></i>Sil</button>
       <span class="st-ayrac"></span>
       <button class="kucuk-buton" data-st="bitti">Bitti</button>

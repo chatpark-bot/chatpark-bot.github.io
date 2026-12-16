@@ -1472,6 +1472,7 @@ $('sesToplu').addEventListener('click', async e => {
   const O = durum.oduller, n = sesSecim.size, sec = O.sesler.filter(x => sesSecim.has(x.id));
   const st = b.dataset.st;
   if (st === 'bitti') return sesSecimKapat();
+  if (st === 'indir') return sesleriIndir(sec);
   if (st === 'hepsi') { sesSecim = n === O.sesler.length ? new Set() : new Set(O.sesler.map(x => x.id)); return sesPanosuCiz(); }
   if (st === 'fiyat' || st === 'bekleme') {
     const fiyat = st === 'fiyat', ilk = sec[0] ? (fiyat ? sec[0].fiyat : sec[0].bekleme || 0) : 0;
@@ -1527,6 +1528,7 @@ function sesDetayCiz() {
         <div class="satir">
           <button class="birincil" data-eylem="dinle">${ikon('play')}Bilgisayarda dinle</button>
           <button data-eylem="dene">${ikon('monitor')}Yayında dene</button>
+          <button data-eylem="indir" title="Sesi MP3 olarak bilgisayarına indirir">${ikon('download')}MP3 indir</button>
         </div>
       </div>
       <div class="kart sd-ayarlar">
@@ -1561,11 +1563,63 @@ $('sesDetay').addEventListener('click', async e => {
   const ey = b.dataset.eylem;
   if (ey === 'dinle') dinle(x.url);
   if (ey === 'dene') gonder({ t: 'odulSesDene', id: x.id });
+  if (ey === 'indir') sesleriIndir([x]);
   if (ey === 'gorsel') { gorselHedef = x.id; $('gorselDosya').click(); }
   if (ey === 'gorselSil') gonder({ t: 'odulSesGorselSil', id: x.id });
   if (ey === 'sil' && await onay(sayfaModu() ? `"${x.ad}" silinsin mi? Ses sayfasından da kalkar.` : `"${x.ad}" silinsin mi? Kick'teki ödülü de kaldırılır.`)) { gonder({ t: 'odulSesSil', id: x.id }); sesDetayKapat(); }
 });
 const sesKategorileri = () => [...new Set(((durum.oduller || {}).sesler || []).map(x => x.kategori).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'tr'));
+
+// ---------- Ses panosu › MP3 olarak indir (yedek): MP3 olan aynen, diğerleri (WAV, OGG, M4A, WEBM) MP3'e çevrilip iner ----------
+let lameSoz = null;
+const lameYukle = () => lameSoz || (lameSoz = new Promise((r, h) => { const sc = document.createElement('script'); sc.src = 'vendor/lame.min.js'; sc.onload = () => r(window.lamejs); sc.onerror = () => { lameSoz = null; h(new Error('MP3 kodlayıcı yüklenemedi')); }; document.head.appendChild(sc); }));
+const sesDosyaAdi = x => ((x.ad || 'ses').toLocaleLowerCase('tr').replace(/ı/g, 'i').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ş/g, 's').replace(/ö/g, 'o').replace(/ç/g, 'c').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'ses') + '.mp3';
+async function sesMp3(x) {
+  const r = await fetch(x.url); if (!r.ok) throw new Error(`"${x.ad}" bu bilgisayarda bulunamadı`);
+  const veri = await r.arrayBuffer();
+  if (/\.mp3$/i.test(x.dosya || '') || (r.headers.get('content-type') || '').includes('mpeg')) return new Uint8Array(veri);
+  const lame = await lameYukle();
+  const actx = new OfflineAudioContext(2, 44100, 44100);
+  const b = await actx.decodeAudioData(veri.slice(0));
+  const kanal = Math.min(2, b.numberOfChannels), hz = b.sampleRate;
+  const enk = new lame.Mp3Encoder(kanal, hz, 192), parca = [];
+  const pcm = c => { const f = b.getChannelData(c), o = new Int16Array(f.length); for (let i = 0; i < f.length; i++) { const v = Math.max(-1, Math.min(1, f[i])); o[i] = v < 0 ? v * 0x8000 : v * 0x7fff; } return o; };
+  const sol = pcm(0), sag = kanal > 1 ? pcm(1) : null;
+  for (let i = 0; i < sol.length; i += 1152) { const p = kanal > 1 ? enk.encodeBuffer(sol.subarray(i, i + 1152), sag.subarray(i, i + 1152)) : enk.encodeBuffer(sol.subarray(i, i + 1152)); if (p.length) parca.push(new Uint8Array(p)); }
+  const son = enk.flush(); if (son.length) parca.push(new Uint8Array(son));
+  const toplam = parca.reduce((t, p) => t + p.length, 0), cikti = new Uint8Array(toplam); let o = 0; for (const p of parca) { cikti.set(p, o); o += p.length; }
+  return cikti;
+}
+function dosyaIndir(blob, ad) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = ad; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+async function sesleriIndir(liste) {
+  liste = (liste || []).filter(Boolean); if (!liste.length) { hataGoster('İndirilecek ses yok.'); return; }
+  const hatalar = [], dosyalar = [], adlar = new Set();
+  if (liste.length > 1) kaydedildiGoster(`${liste.length} ses hazırlanıyor…`);
+  for (const x of liste) {
+    try {
+      let ad = sesDosyaAdi(x); for (let i = 2; adlar.has(ad); i++) ad = sesDosyaAdi(x).replace(/\.mp3$/, `-${i}.mp3`); adlar.add(ad);
+      dosyalar.push({ ad, veri: await sesMp3(x) });
+    } catch (e) { hatalar.push(x.ad); }
+  }
+  if (dosyalar.length === 1 && liste.length === 1) dosyaIndir(new Blob([dosyalar[0].veri], { type: 'audio/mpeg' }), dosyalar[0].ad);
+  else if (dosyalar.length) dosyaIndir(pnlZip(dosyalar), 'chatpark-sesler.zip');
+  if (hatalar.length) uyariGoster({ baslik: 'Bazı sesler indirilemedi', metin: `${hatalar.join(', ')}: dosyası bu bilgisayarda yok. Sesleri yüklediğin bilgisayarda Chatpark açılınca buluttan buraya gelir.` });
+  else kaydedildiGoster(dosyalar.length > 1 ? `${dosyalar.length} ses indirildi` : 'Ses indirildi');
+}
+$('sesHepsiniIndir').onclick = () => sesleriIndir((durum.oduller || {}).sesler || []);
+
+// ---------- Ses panosu › yayın sesi: sesler tek yoldan gitsin (OBS ya da hoparlör), iki yol birden yankı yapar ----------
+function sesYonlendirPenceresi() {
+  const mod = ((durum.oduller || {}).sesAyar || {}).dinleme === 'hoparlor' ? 'hoparlor' : 'obs';
+  const obsBagli = (durum.obsCanli || {}).kod === 'bagli';
+  pencere('Sesler nasıl duyulsun?', `<div class="sy-secenekler">
+      <button type="button" class="sy-secenek${mod === 'obs' ? ' secili' : ''}" data-sy="obs"><span class="sy-ik">${ikon('tv', 20)}</span><span class="sy-metin"><b>OBS üzerinden <small>önerilen</small></b><span>Ses OBS'teki Chatpark kaynağından yayına gider, sen de OBS üzerinden duyarsın. Chatpark bunu OBS'te kendisi ayarlar.</span></span>${mod === 'obs' ? ikon('circle-check', 18) : ''}</button>
+      <button type="button" class="sy-secenek${mod === 'hoparlor' ? ' secili' : ''}" data-sy="hoparlor"><span class="sy-ik">${ikon('volume-2', 20)}</span><span class="sy-metin"><b>Bilgisayarın hoparlöründen</b><span>Ses hoparlöründen ya da kulaklığından çalar, OBS'teki Masaüstü sesi yayına verir. Masaüstü sesi kapalıysa yayına gitmez.</span></span>${mod === 'hoparlor' ? ikon('circle-check', 18) : ''}</button>
+    </div>
+    <p class="sy-not">${ikon('info', 14)}<span><span>${obsBagli ? 'Seçtiğin yol OBS\'teki bütün Chatpark kaynaklarına hemen uygulanır.' : 'OBS bağlanınca seçtiğin yol Chatpark kaynaklarına kendiliğinden uygulanır.'}</span> <span>Sesi hâlâ iki kez duyuyorsan OBS › Ayarlar › Ses › Gelişmiş › İzleme cihazı olarak kulaklığını seç.</span></span></p>`, null, false, { tamam: 'Kapat' });
+  $('botPerde').querySelectorAll('[data-sy]').forEach(b => b.onclick = () => { gonder({ t: 'sesDinleme', mod: b.dataset.sy }); durum.oduller.sesAyar.dinleme = b.dataset.sy; kaydedildiGoster('Yayın sesi ayarlandı'); sesYonlendirPenceresi(); });
+}
+$('sesYonlendir').onclick = sesYonlendirPenceresi;
 
 // ---------- Ses panosu › ses sayfası (Blerp gibi: izleyici sayfada dinler, Ses puanıyla yayında çalar) ----------
 let ssSekme = 'takas';
@@ -2598,7 +2652,7 @@ function uyFormCiz(T) {
     const bos = tur === 'ses' ? 'Chatpark\'ın kendi sesi' : sesT ? 'Sesin görseli ya da simgesi' : 'Chatpark\'ın varsayılan görseli';
     return `<div class="uy-dosya-s${v ? '' : ' bos'}">
       <span class="uy-dosya-on">${resim ? `<img src="${esc(v)}" alt="">` : ikon(tur === 'ses' ? 'music' : v ? 'film' : 'image', 16)}</span>
-      <span class="uy-dosya-ad" title="${esc(v)}" data-cevirme>${v ? esc(uyDosyaAdi(v)) : esc(bos)}</span>
+      <span class="uy-dosya-ad"${v ? ` title="${esc(v)}" data-cevirme` : ''}>${v ? esc(uyDosyaAdi(v)) : esc(bos)}</span>
       ${tur === 'ses' && v ? `<button type="button" class="uy-d" data-uy-dinle="${k}" title="Dinle" aria-label="Dinle">${ikon('play', 14)}</button>` : ''}
       <button type="button" class="uy-d" data-uy-yukle="${k}" data-tur="${tur}" title="Bilgisayarından yükle" aria-label="Yükle">${ikon('upload', 14)}</button>
       ${tur === 'ses' ? `<button type="button" class="uy-d" data-uy-kutuphane="${k}" title="Hazır seslerden seç" aria-label="Hazır sesler">${ikon('library', 14)}</button>` : ''}
@@ -2614,7 +2668,7 @@ function uyFormCiz(T) {
     (t === 'bagis' ? `<div class="bot-uyari">${ikon('triangle-alert', 16)}<span>Bağış uyarıları için Entegrasyonlar sayfasından StreamElements ya da Streamlabs hesabını bağla.</span><button class="kucuk-buton" onclick="sayfaAc('entegrasyonlar')">Entegrasyonlar</button></div>` : '') +
     (sesT ? `<div class="bot-uyari uy-bilgi-not">${ikon('info', 16)}<span>İzleyici Ses panosundan kanal puanıyla bir ses alınca çıkar. Diğer uyarıları beklemez, kendi köşesinde hemen görünür. Kapalıyken ses yine çalar, ekranda bir şey çıkmaz.</span></div>` : '') +
     kart('Görünüm',
-      satir('Stil', sec('stil', [['modern', 'Modern (kart, süre çubuğu)'], ['kompakt', 'Sade (sadece görsel ve metin)'], ['kart', 'Kart (koyu kutu)'], ['neon', 'Neon (parlayan çerçeve)'], ['zarf', 'Zarf (açılan mektup)'], ['sandik', 'Hazine sandığı'], ['slot', 'Slot makinesi'], ['balon', 'Balonlar']])) +
+      satir('Stil', sec('stil', [['modern', 'Modern (kart, süre çubuğu)'], ['kompakt', 'Sade (sadece görsel ve metin)'], ['kart', 'Kart (koyu kutu)'], ['neon', 'Neon (parlayan çerçeve)'], ...(sesT ? [['ses-esitleyici', 'Ekolayzır (zıplayan çubuklar)'], ['ses-plak', 'Dönen plak'], ['ses-hoparlor', 'Titreyen hoparlör'], ['ses-balon', 'Konuşma balonu'], ['ses-dalga', 'Ses dalgası şeridi'], ['ses-radyo', 'Eski radyo']] : [['zarf', 'Zarf (açılan mektup)'], ['sandik', 'Hazine sandığı'], ['slot', 'Slot makinesi'], ['balon', 'Balonlar']])])) +
       satir('Yerleşim', `<div class="uy-yerlesim">${[['ust', 'Görsel üstte'], ['yan', 'Görsel solda'], ['arka', 'Metin görselin üstünde']].map(([v, a]) => `<button type="button" data-uy-yerlesim="${v}" class="${T.yerlesim === v ? 'secili' : ''}" title="${esc(a)}" aria-label="${esc(a)}"><span class="yr yr-${v}"><i></i><b>TEXT</b></span></button>`).join('')}</div>`) +
       satir('Görsel', dosya('gorsel', 'gorsel')) +
       satir('Metin', `<input data-uy="metin" value="${esc(T.metin)}" class="uy-metin" data-cevirme><small>Kullanabileceklerin: ${degiskenler}</small>`) +
@@ -3337,7 +3391,20 @@ function shEkle(m) {
   if (shAltta) el.scrollTop = el.scrollHeight; else $('shAsagi').classList.remove('gizli');
   if (shKart && m.kullanici.ad.toLowerCase() === shKart.ad.toLowerCase()) { shKart.mesajlar = [m, ...(shKart.mesajlar || [])].slice(0, 20); shKartCiz(); }
 }
-$('shAkis').addEventListener('scroll', () => { const el = $('shAkis'); shAltta = el.scrollHeight - el.scrollTop - el.clientHeight < 40; if (shAltta) $('shAsagi').classList.add('gizli'); });
+// Sohbet akışlarının alta yapışması: yeni mesaj gelince en alta kayar; yalnız kullanıcı kendisi yukarı kaydırınca durur.
+// (Emote/görsel geç yüklenip yüksekliği artırınca ya da kaydırma olayı gecikince akış takılı kalmasın.)
+function akisIzle(el, al, ver, alttaOl) {
+  let son = el.scrollTop;
+  el.addEventListener('scroll', () => {
+    const fark = el.scrollHeight - el.scrollTop - el.clientHeight;
+    if (fark < 40) { ver(true); if (alttaOl) alttaOl(); }
+    else if (el.scrollTop < son - 4) ver(false);
+    son = el.scrollTop;
+  }, { passive: true });
+  el.addEventListener('load', () => { if (al()) el.scrollTop = el.scrollHeight; }, true);
+  if (window.ResizeObserver) new ResizeObserver(() => { if (al()) el.scrollTop = el.scrollHeight; }).observe(el);
+}
+akisIzle($('shAkis'), () => shAltta, v => { shAltta = v; }, () => $('shAsagi').classList.add('gizli'));
 $('shAsagi').onclick = () => { shAltta = true; shCiz(true); $('shAsagi').classList.add('gizli'); };
 $('shAra').oninput = () => shCiz(true);
 $('shSilinen').onchange = () => shCiz(true);
@@ -3391,7 +3458,7 @@ function mdEkle(m) {
   // akış hızlıyken saniyede birkaç kez yeniden çizmek yerine kısa aralıklarla topla
   clearTimeout(mdCizZaman); mdCizZaman = setTimeout(() => mdCiz(), 120);
 }
-$('mdAkis').addEventListener('scroll', () => { const el = $('mdAkis'); mdAltta = el.scrollHeight - el.scrollTop - el.clientHeight < 40; });
+akisIzle($('mdAkis'), () => mdAltta, v => { mdAltta = v; });
 $('mdAkis').addEventListener('click', e => shTikla(e));
 $('mdKisiler').addEventListener('click', e => shTikla(e));
 $('mdAra').oninput = () => mdCiz(true);
@@ -3578,7 +3645,6 @@ function mgKickDurum() {
 const PN_MODUL = {
   ekran: { ad: 'Yayın ekranları', ik: 'monitor-play' },
   obs: { ad: 'Canlı yayın', ik: 'tv' },
-  ses: { ad: 'Ses mikseri', ik: 'volume-2' },
   durum: { ad: 'Yayın durumu', ik: 'radio' },
   sohbet: { ad: 'Sohbet', ik: 'message-square-text' },
   bilgi: { ad: 'Yayın bilgisi', ik: 'info' },
@@ -3587,8 +3653,9 @@ const PN_MODUL = {
   istek: { ad: 'Video istekleri', ik: 'square-play' }
 };
 // Kick'in yayıncı paneli gibi: solda durum + büyük önizleme + altta yan yana iki kutu, ortada boydan boya sohbet, sağda kontroller
-const PN_VARSAYILAN = { sutunlar: [['durum', 'obs', 'olaylar', 'denetim'], ['sohbet'], ['bilgi', 'ekran', 'ses']], gizli: ['istek'] };
-const PN_YARIM = new Set(['olaylar', 'denetim', 'istek', 'ses', 'bilgi', 'ekran']);   // geniş sütunda ikişer yan yana dizilebilenler
+// ses mikseri yalnız Stüdyo'da (panelde yer kaplamasın)
+const PN_VARSAYILAN = { sutunlar: [['durum', 'obs', 'olaylar', 'denetim'], ['sohbet'], ['bilgi', 'ekran']], gizli: ['istek'] };
+const PN_YARIM = new Set(['olaylar', 'denetim', 'istek', 'bilgi', 'ekran']);   // geniş sütunda ikişer yan yana dizilebilenler
 const PN_ANAHTAR = 'cp.panelDuzen2';   // yeni düzen: eski kayıtlı yerleşim bir kez bu varsayılana döner
 let pnOlaylar = [], pnDenetim = [], pnDuzenMod = false, pnOnizlemeSlug = null;
 function pnDuzenOku() {
@@ -3621,7 +3688,7 @@ function pnCiz() {
   iz.querySelectorAll('.pn-sutun').forEach((el, i) => {
     el.innerHTML = duzen.sutunlar[i].map(id => `<section class="pn-mod pn-m-${id}" data-mod="${id}" ${pnDuzenMod ? 'draggable="true"' : ''}>
       <header class="pn-mod-bas"${!pnDuzenMod && !tek ? ' draggable="true" title="Pencerenin dışına sürükle: ayrı pencerede açılır"' : ''}>${pnDuzenMod ? `<span class="pn-tutamak">${ikon('menu', 15)}</span>` : ''}${ikon(PN_MODUL[id].ik, 16)}<h2>${esc(PN_MODUL[id].ad)}</h2>${pnModulArac(id)}</header>
-      ${id === 'obs' ? `<div class="pn-mod-govde" id="pn-obs"><div class="kp" id="pnKick"></div><div class="pn-obs-kaynak" data-obs-kok="sahne"></div></div>` : `<div class="pn-mod-govde" id="pn-${id}"${id === 'ses' ? ' data-obs-kok="ses"' : ''}></div>`}</section>`).join('');
+      ${id === 'obs' ? `<div class="pn-mod-govde" id="pn-obs"><div class="kp" id="pnKick"></div><div class="pn-obs-kaynak" data-obs-kok="sahne"></div></div>` : `<div class="pn-mod-govde" id="pn-${id}"></div>`}</section>`).join('');
     el.classList.toggle('bos', !duzen.sutunlar[i].length);
     // geniş (ilk) sütun: art arda gelen iki "yarım" kutu yan yana durur, son satır kalan boşluğu doldurur
     el.style.gridTemplateRows = '';
@@ -3697,7 +3764,7 @@ function pnModulArac(id) {
 function pnSeritCiz(tek) {
   const r = $('pnSerit'); if (!r) return;
   r.classList.toggle('gizli', !!tek);
-  r.innerHTML = ['durum', 'obs', 'olaylar', 'denetim', 'sohbet', 'bilgi', 'ekran', 'ses', 'istek'].filter(id => PN_MODUL[id]).map(id => { const acik = !pnDuzen.gizli.includes(id); return `<button type="button" class="pn-serit-d${acik ? ' acik' : ''}" data-pn-ac="${id}" title="${esc(PN_MODUL[id].ad)}${acik ? ' · gizle' : ' · göster'}" aria-label="${esc(PN_MODUL[id].ad)}" aria-pressed="${acik}">${ikon(PN_MODUL[id].ik, 17)}</button>`; }).join('')
+  r.innerHTML = ['durum', 'obs', 'olaylar', 'denetim', 'sohbet', 'bilgi', 'ekran', 'istek'].filter(id => PN_MODUL[id]).map(id => { const acik = !pnDuzen.gizli.includes(id); return `<button type="button" class="pn-serit-d${acik ? ' acik' : ''}" data-pn-ac="${id}" title="${esc(PN_MODUL[id].ad)}${acik ? ' · gizle' : ' · göster'}" aria-label="${esc(PN_MODUL[id].ad)}" aria-pressed="${acik}">${ikon(PN_MODUL[id].ik, 17)}</button>`; }).join('')
     + `<span class="pn-serit-ara"></span><button type="button" class="pn-serit-d" id="pnSeritDuzen" title="Düzeni değiştir" aria-label="Düzeni değiştir">${ikon('pencil', 16)}</button>`;
   const d = $('pnSeritDuzen'); if (d) d.onclick = () => $('pnDuzenle').click();
 }
@@ -3937,7 +4004,7 @@ function pnSohbetHazirla() {
   $('pnShAra').oninput = e => { pnShSorgu = e.target.value; pnSohbetCiz(true); };
   $('pnShAra').onkeydown = e => { if (e.key === 'Escape') { pnShSorgu = ''; e.target.value = ''; pnShAraAcik = false; pnShAracYenile(); } };
   a.addEventListener('click', shTikla);
-  a.addEventListener('scroll', () => { pnAltta = a.scrollHeight - a.scrollTop - a.clientHeight < 40; if (pnAltta) $('pnAsagi').classList.add('gizli'); });
+  akisIzle(a, () => pnAltta, v => { pnAltta = v; }, () => $('pnAsagi') && $('pnAsagi').classList.add('gizli'));
   $('pnAsagi').onclick = () => { pnAltta = true; a.scrollTop = a.scrollHeight; $('pnAsagi').classList.add('gizli'); };
   $('pnYaz').onsubmit = e => { e.preventDefault(); const v = $('pnMetin').value.trim(); if (!v) return; gonder({ t: 'sohbetIslem', islem: 'yaz', metin: v }); $('pnMetin').value = ''; };
   pnSohbetCiz(true);

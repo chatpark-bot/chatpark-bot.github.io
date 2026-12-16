@@ -90,6 +90,69 @@ Chatpark.register('uyarilar', function (api) {
     @keyframes uy-jello { 0%, 100% { transform: none; } 22% { transform: skewX(-12deg) skewY(-12deg); } 33% { transform: skewX(6deg) skewY(6deg); } 44% { transform: skewX(-3deg) skewY(-3deg); } }
     @keyframes uy-swing { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(15deg); } 40% { transform: rotate(-10deg); } 60% { transform: rotate(5deg); } 80% { transform: rotate(-5deg); } }
 
+
+    /* ---------- Ses alımı stilleri ---------- */
+    .uy.ses-stil { display: flex; align-items: center; gap: 18px; font-family: Inter, system-ui, sans-serif; }
+    .uy.ses-stil .uy-m { opacity: 1 !important; }
+    .uy.ses-stil .uy-g .uy-ik, .uy.ses-stil .uy-g img, .uy.ses-stil .uy-g video { width: 100%; height: 100%; }
+    .ses-sg { position: relative; flex-shrink: 0; width: 120px; height: 120px; }
+    .ses-sg .uy-g { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; border-radius: 22px; overflow: hidden; }
+    .ses-sg .uy-ik { border-radius: 22px; } .ses-sg .uy-emoji { font-size: 64px; }
+    .ses-yazi { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    /* Ekolayzır */
+    .uy.s-ses-esitleyici { padding: 18px 26px 18px 18px; border-radius: 26px; background: rgba(10,12,20,.88); box-shadow: 0 18px 50px rgba(0,0,0,.45), inset 0 0 0 2px color-mix(in srgb, var(--vurgu) 45%, transparent); }
+    .ses-esit { display: flex; align-items: flex-end; gap: 5px; height: 46px; }
+    .ses-esit i { width: 8px; border-radius: 4px; background: linear-gradient(var(--vurgu), color-mix(in srgb, var(--vurgu) 50%, #fff)); animation: sesEsit .9s ease-in-out infinite alternate; box-shadow: 0 0 10px color-mix(in srgb, var(--vurgu) 60%, transparent); }
+    @keyframes sesEsit { from { height: 14%; } to { height: 100%; } }
+    /* Dönen plak */
+    .uy.s-ses-plak { padding: 16px 30px 16px 16px; border-radius: 999px 40px 40px 999px; background: rgba(10,12,20,.88); box-shadow: 0 18px 50px rgba(0,0,0,.45); }
+    .ses-plak { position: relative; width: 150px; height: 150px; flex-shrink: 0; border-radius: 50%; background: repeating-radial-gradient(circle, #141418 0 2px, #26262d 2px 4px); box-shadow: 0 8px 22px rgba(0,0,0,.6), 0 0 0 4px color-mix(in srgb, var(--vurgu) 70%, transparent); animation: sesDon 2.4s linear infinite; }
+    .ses-plak::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 30deg, transparent 0 40deg, rgba(255,255,255,.14) 55deg, transparent 70deg 210deg, rgba(255,255,255,.1) 225deg, transparent 240deg); }
+    .ses-plak .uy-g { position: absolute; inset: 30%; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; background: var(--vurgu); }
+    .ses-plak .uy-g .uy-ik { border-radius: 50%; background: var(--vurgu) !important; color: #0b0d14 !important; } .ses-plak .uy-emoji { font-size: 30px; }
+    @keyframes sesDon { to { transform: rotate(360deg); } }
+    /* Titreyen hoparlör */
+    .uy.s-ses-hoparlor { padding: 18px 28px; border-radius: 28px; background: rgba(10,12,20,.86); box-shadow: 0 18px 50px rgba(0,0,0,.45); }
+    .ses-hop { position: relative; width: 140px; height: 120px; flex-shrink: 0; }
+    .ses-hop .kutu { position: absolute; left: 0; top: 10px; width: 78px; height: 100px; border-radius: 16px; background: linear-gradient(#2c3040, #171a24); box-shadow: inset 0 2px 0 rgba(255,255,255,.08); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; animation: sesTitre .18s linear infinite; }
+    .ses-hop .kutu b { width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle, #555 0 25%, #111 30%); box-shadow: 0 0 0 4px #0d0f16; }
+    .ses-hop .kutu b:last-child { width: 46px; height: 46px; animation: sesZar .25s ease-in-out infinite alternate; }
+    @keyframes sesZar { to { transform: scale(1.1); } }
+    @keyframes sesTitre { 25% { transform: translate(-1px, 1px); } 75% { transform: translate(1px, -1px); } }
+    .ses-hop .dalga { position: absolute; left: 66px; top: 50%; width: 30px; height: 30px; margin-top: -15px; border: 5px solid var(--vurgu); border-left-color: transparent; border-top-color: transparent; border-bottom-color: transparent; border-radius: 50%; opacity: 0; animation: sesDalgaH 1.2s ease-out infinite; }
+    .ses-hop .dalga:nth-of-type(2) { animation-delay: .4s; } .ses-hop .dalga:nth-of-type(3) { animation-delay: .8s; }
+    @keyframes sesDalgaH { 0% { transform: scale(.5); opacity: 0; } 30% { opacity: 1; } 100% { transform: scale(2.4); opacity: 0; } }
+    .ses-hop .uy-g { position: absolute; right: -6px; bottom: -6px; width: 54px; height: 54px; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,.4); }
+    .ses-hop .uy-emoji { font-size: 28px; }
+    /* Konuşma balonu */
+    .uy.s-ses-balon { align-items: flex-end; gap: 12px; }
+    .ses-bln-g { width: 92px; height: 92px; flex-shrink: 0; border-radius: 50%; overflow: hidden; box-shadow: 0 8px 20px rgba(0,0,0,.4), 0 0 0 4px #fff; }
+    .ses-bln-g .uy-g { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; } .ses-bln-g .uy-ik { border-radius: 50%; } .ses-bln-g .uy-emoji { font-size: 46px; }
+    .ses-balon { position: relative; margin-bottom: 40px; padding: 18px 26px; border-radius: 28px 28px 28px 6px; background: #fff; box-shadow: 0 14px 36px rgba(0,0,0,.35); animation: sesSalla 1.6s ease-in-out infinite; }
+    .ses-balon .uy-m, .ses-balon .uy-k { color: #1b1530 !important; text-shadow: none !important; }
+    .ses-balon .uy-v { color: color-mix(in srgb, var(--vurgu) 75%, #000) !important; }
+    .ses-balon .notlar { position: absolute; right: -10px; top: -26px; color: var(--vurgu); font-size: 28px; font-weight: 900; text-shadow: 0 2px 6px rgba(0,0,0,.3); animation: sesNota 1.4s ease-in-out infinite; }
+    @keyframes sesSalla { 50% { transform: rotate(-1.5deg) translateY(-3px); } }
+    @keyframes sesNota { 50% { transform: translateY(-8px) rotate(12deg); } }
+    /* Ses dalgası şeridi */
+    .uy.s-ses-dalga { position: relative; flex-direction: column; align-items: stretch; gap: 10px; padding: 16px 22px; min-width: 520px; border-radius: 22px; background: linear-gradient(135deg, color-mix(in srgb, var(--vurgu) 35%, #0b0d14), #0b0d14 70%); box-shadow: 0 18px 50px rgba(0,0,0,.45); overflow: hidden; }
+    .ses-serit-ust { display: flex; align-items: center; gap: 14px; }
+    .ses-serit-ust .uy-g { width: 56px; height: 56px; flex-shrink: 0; border-radius: 14px; overflow: hidden; display: flex; align-items: center; justify-content: center; } .ses-serit-ust .uy-emoji { font-size: 30px; }
+    .ses-dalga-svg { width: 100%; height: 56px; display: block; }
+    .ses-dalga-svg path { animation: sesKay 1.6s linear infinite; }
+    .ses-dalga-svg path + path { animation-duration: 2.4s; opacity: .5; }
+    @keyframes sesKay { to { transform: translateX(-100px); } }
+    /* Eski radyo */
+    .uy.s-ses-radyo { padding: 0; gap: 0; border-radius: 26px; background: linear-gradient(180deg, #c58b5a, #8a5530); box-shadow: 0 18px 50px rgba(0,0,0,.45), inset 0 3px 0 rgba(255,255,255,.25); }
+    .ses-radyo { display: flex; align-items: center; gap: 18px; padding: 18px 22px; }
+    .ses-izgara { width: 110px; height: 110px; flex-shrink: 0; border-radius: 18px; background: radial-gradient(circle, rgba(0,0,0,.45) 0 2px, transparent 3px) 0 0 / 10px 10px, linear-gradient(#5a3a24, #3d2616); box-shadow: inset 0 3px 8px rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; animation: sesZar .3s ease-in-out infinite alternate; }
+    .ses-izgara .uy-g { width: 54px; height: 54px; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 4px #f3d9a8; } .ses-izgara .uy-emoji { font-size: 28px; } .ses-izgara .uy-ik { border-radius: 50%; }
+    .ses-ekran { display: flex; flex-direction: column; gap: 8px; padding: 14px 18px; border-radius: 14px; background: linear-gradient(#fff3c8, #f1d98e); box-shadow: inset 0 2px 6px rgba(0,0,0,.25); min-width: 260px; }
+    .ses-ekran .uy-m, .ses-ekran .uy-k { color: #3a2410 !important; text-shadow: none !important; }
+    .ses-ekran .uy-v { color: #8a2c10 !important; }
+    .ses-kadran { position: relative; height: 12px; border-radius: 6px; background: repeating-linear-gradient(90deg, #3a2410 0 2px, transparent 2px 14px); opacity: .7; }
+    .ses-kadran::after { content: ""; position: absolute; top: -4px; width: 4px; height: 20px; border-radius: 2px; background: #d22; animation: sesKadran 2.2s ease-in-out infinite alternate; }
+    @keyframes sesKadran { from { left: 10%; } to { left: 85%; } }
     /* ---------- Animasyonlu sahneler: zarf, hazine sandığı, slot makinesi, balonlar ---------- */
     .uy.sahneli { display: flex; flex-direction: column; align-items: center; gap: 18px; }
     .uy.sahneli .uy-m { animation: uyYaziGel .6s cubic-bezier(.3,1.5,.5,1) both; animation-delay: var(--yazi-gecik, 1.2s); }
@@ -177,6 +240,18 @@ Chatpark.register('uyarilar', function (api) {
   }
 
 
+
+  // ses alımı stilleri: görsel/simge + yazı, stiline göre sahne
+  const SES_STILLER = ['ses-esitleyici', 'ses-plak', 'ses-hoparlor', 'ses-balon', 'ses-dalga', 'ses-radyo'];
+  function sesStilHtml(stil, g, yazi) {
+    if (stil === 'ses-esitleyici') return `<div class="ses-sg">${g}</div><div class="ses-yazi">${yazi}<div class="ses-esit">${Array.from({ length: 14 }, (_, i) => `<i style="animation-delay:${(-(i * 0.37) % 0.9).toFixed(2)}s;animation-duration:${(0.55 + (i * 7 % 5) * 0.12).toFixed(2)}s"></i>`).join('')}</div></div>`;
+    if (stil === 'ses-plak') return `<div class="ses-plak">${g}</div><div class="ses-yazi">${yazi}</div>`;
+    if (stil === 'ses-hoparlor') return `<div class="ses-hop"><span class="kutu"><b></b><b></b></span><span class="dalga"></span><span class="dalga"></span><span class="dalga"></span>${g}</div><div class="ses-yazi">${yazi}</div>`;
+    if (stil === 'ses-balon') return `<div class="ses-bln-g">${g}</div><div class="ses-balon"><span class="notlar">♪</span>${yazi}</div>`;
+    if (stil === 'ses-dalga') { const d = 'M0 28 Q12.5 6 25 28 T50 28 T75 28 T100 28 T125 28 T150 28 T175 28 T200 28 T225 28 T250 28 T275 28 T300 28 T325 28 T350 28 T375 28 T400 28 T425 28 T450 28 T475 28 T500 28 T525 28 T550 28 T575 28 T600 28 T625 28 T650 28 T675 28 T700 28'; return `<div class="ses-serit-ust">${g}<div class="ses-yazi">${yazi}</div></div><svg class="ses-dalga-svg" viewBox="0 0 600 56" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="none" stroke="var(--vurgu)" stroke-width="4" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="2" transform="translate(0 4)"/></svg>`; }
+    return `<div class="ses-radyo"><div class="ses-izgara">${g}</div><div class="ses-ekran">${yazi}<div class="ses-kadran"></div></div></div>`;
+  }
+
   // animasyonlu sahneler: metin sahnenin içinde, açılış animasyonundan sonra belirir
   const SAHNELI = ['zarf', 'sandik', 'slot', 'balon'];
   const SLOT_SIMGE = { abone: '⭐', hediye: '🎁', takip: '💖', raid: '🚀', bagis: '💰', kicks: '💎', ses: '🔊' };
@@ -256,7 +331,12 @@ Chatpark.register('uyarilar', function (api) {
       ? `<style>${String(T.css || '').replace(/<\/style/gi, '')}</style>` + guvenliHtml(String(T.html).replace(/\{(\w+)\}/g, (_, k) => C.esc(degisken(k, u) ?? '')))
       : `<div class="uy-g">${gorselHtml(T, u)}</div><div class="uy-m" style="color:${T.ustRenk};font-size:${Number(T.boy) || 36}px;font-family:'${C.esc(T.font || 'Inter')}',Inter,sans-serif;text-shadow:0 3px 8px rgba(0,0,0,${golge}),0 0 2px rgba(0,0,0,${golge});transform:translate(${Number(T.yatay) || 0}px,${Number(T.dikey) || 0}px);opacity:0">${T.stil === 'modern' ? `<div class="uy-etiket">${C.esc(ETIKET[u.tur] || '')}</div>` : ''}${metinHtml(T, u)}${mesaj}</div>`;
     const sahneli = !T.ozelKod && SAHNELI.includes(T.stil) && u.tur !== 'ses';
-    if (sahneli) {
+    const sesStil = !T.ozelKod && u.tur === 'ses' && SES_STILLER.includes(T.stil);
+    if (sesStil) {
+      el.className = `uy ses-stil s-${T.stil}`;
+      const yazi = `<div class="uy-m" style="color:${T.ustRenk};font-size:${Number(T.boy) || 36}px;font-family:'${C.esc(T.font || 'Inter')}',Inter,sans-serif;text-shadow:0 3px 8px rgba(0,0,0,${golge})">${metinHtml(T, u)}${mesaj}</div>`;
+      el.innerHTML = sesStilHtml(T.stil, `<div class="uy-g">${gorselHtml(T, u)}</div>`, yazi);
+    } else if (sahneli) {
       el.className = `uy sahneli s-${T.stil}`;
       const yazi = `<div class="uy-m" style="--boy:${Number(T.boy) || 36}px;color:${T.ustRenk};font-size:${Number(T.boy) || 36}px;font-family:'${C.esc(T.font || 'Inter')}',Inter,sans-serif;text-shadow:0 3px 8px rgba(0,0,0,${golge});${T.stil === 'slot' ? '--yazi-gecik:2.1s;' : ''}">${metinHtml(T, u)}${mesaj}</div>`;
       el.innerHTML = sahneHtml(T.stil, T, u, yazi);
