@@ -5069,5 +5069,7 @@
  "Sohbet botu sildi: {a}": "Deleted by chat bot: {a}",
  "+{a} puan (yeni bakiye {b})": "+{a} points (new balance {b})",
  "{a} puan (yeni bakiye {b})": "{a} points (new balance {b})",
- "Telefondan": "From phone"
+ "Telefondan": "From phone",
+ "\"{a}\" bu sahnede zaten var.": "\"{a}\" is already in this scene.",
+ "html:İzleyiciler oyunlarda coin kazanır. Sohbete <code>!coin</code> yazan kendi bakiyesini, <code>!coin @isim</code> yazan o izleyicinin bakiyesini görür.": "Viewers earn coins in games. Typing <code>!coin</code> in chat shows their own balance; <code>!coin @name</code> shows that viewer's balance."
 }
