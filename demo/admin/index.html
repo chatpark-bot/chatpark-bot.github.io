@@ -92,6 +92,8 @@ try { const g = JSON.parse(localStorage.getItem('cp.gorunumVars') || 'null'); if
       <a data-sayfa="sadakat"><i data-ik="crown"></i><span>Sadakat sistemi</span><span class="kilit"><i data-ik="lock"></i></span></a>
       <a data-sayfa="puanlar"><i data-ik="gem"></i><span>Kanal puanları</span><span class="kilit"><i data-ik="lock"></i></span></a>
       <a data-sayfa="sesler"><i data-ik="volume-2"></i><span>Ses panosu</span><span class="kilit"><i data-ik="lock"></i></span></a>
+      <div class="menu-baslik">Kanal</div>
+      <a data-sayfa="paneller"><i data-ik="panels-top-left"></i><span>Paneller</span></a>
       <div class="menu-baslik">Bağlantılar</div>
       <a data-sayfa="entegrasyonlar"><i data-ik="plug"></i><span>Entegrasyonlar</span><span class="kilit"><i data-ik="lock"></i></span></a>
     </nav>
@@ -120,20 +122,25 @@ try { const g = JSON.parse(localStorage.getItem('cp.gorunumVars') || 'null'); if
 
   <!-- UYARILAR -->
   <section id="sayfa-uyarilar" class="sayfa gizli">
-    <div class="bot-bas"><h1>Uyarılar</h1><label class="anahtar" title="Uyarıları aç/kapat"><input type="checkbox" id="uyAcik"><span></span></label><span class="uy-durum" id="uyDurum"></span></div>
-    <div class="uy-ust">
-      <div class="uy-test"><span>Uyarıları dene:</span><div id="uyTest"></div></div>
-      <div class="uy-bilgi"><span>Uyarılar OBS'teki Chatpark overlay'inde çıkar; ayrıca bir şey eklemen gerekmez. Ekrandaki yerini <a data-git="obs">OBS</a> sayfasındaki önizlemede sürükleyerek ayarlarsın.</span><button id="uyGelismis" class="kucuk-buton">Gelişmiş ayarlar</button></div>
-      <details class="uy-ayri"><summary>Uyarıları OBS'e ayrı kaynak olarak eklemek istersen</summary>
-        <div class="uy-url"><input id="uyUrl" readonly aria-label="Uyarılar adresi"><button class="kick-buton" id="uyKopyala">Kopyala</button></div>
-        <small>Bu adresi OBS'te 1920×1080 tarayıcı kaynağı olarak ekle. Ana overlay zaten ekliyse gerek yok; uyarılar iki kez görünür.</small></details>
+    <div class="bot-bas uy-bas"><h1>Uyarılar</h1><label class="anahtar" title="Uyarıları aç/kapat"><input type="checkbox" id="uyAcik"><span></span></label><span class="uy-durum" id="uyDurum"></span>
+      <div class="uy-bas-arac"><button class="kucuk-buton" id="uyAyri" title="Uyarıları OBS'e ayrı kaynak olarak ekle"><i data-ik="link"></i>Ayrı kaynak</button><button class="kucuk-buton" id="uyIce"><i data-ik="upload"></i>İçe aktar</button><button class="kucuk-buton" id="uyGelismis"><i data-ik="settings"></i>Gelişmiş</button></div>
+      <input type="file" id="uyIceDosya" accept=".json,application/json" hidden><input type="file" id="uyDosya" hidden></div>
+    <div class="uy-duzen">
+      <nav class="uy-turler" id="uyTurler" aria-label="Uyarı türleri"></nav>
+      <div class="uy-form" id="uyForm"></div>
+      <aside class="uy-sag">
+        <div class="uy-onizleme-kart">
+          <div class="onizleme" id="uyOnizleme" data-arka="dama"><iframe id="uyCerceve" title="Uyarı önizlemesi"></iframe></div>
+          <div class="uy-on-arac">
+            <div class="secim" id="uyArka" aria-label="Önizleme arka planı"><button data-uy-arka="dama" class="secili" title="Şeffaf">Şeffaf</button><button data-uy-arka="koyu" title="Koyu">Koyu</button><button data-uy-arka="acik" title="Aydınlık">Aydınlık</button></div>
+            <button class="pn-mod-dugme" id="uySesli" title="Önizlemede sesi çal" aria-label="Önizlemede sesi çal" aria-pressed="false"><i data-ik="volume-x"></i></button>
+            <button class="kick-buton" id="uyOnizle"><i data-ik="play"></i>Önizle</button>
+          </div>
+        </div>
+        <div class="uy-kaydet" id="uyAlt"><span class="uy-bekleyen gizli" id="uyBekleyen">Kaydedilmemiş değişiklikler var</span><button id="uyYayinda" title="Uyarıyı OBS'te gerçekten çıkarır"><i data-ik="radio"></i>Yayında dene</button><button class="kick-buton" id="uyKaydet">Kaydet</button></div>
+        <p class="uy-not">Uyarılar OBS'teki Chatpark overlay'inde çıkar. <a data-git="obs">Ekrandaki yerini Stüdyo'da ayarla</a></p>
+      </aside>
     </div>
-    <div class="bot-sekmeler" id="uySekmeler"></div>
-    <div class="uy-govde">
-      <div class="bot-icerik uy-form" id="uyForm"></div>
-      <aside class="uy-onizleme"><div class="kart"><h2>Canlı önizleme</h2><div class="onizleme" id="uyOnizleme" data-arka="dama"><iframe id="uyCerceve" title="Uyarı önizlemesi"></iframe></div><small>Test butonlarına basınca uyarı burada da görünür (sessiz).</small></div></aside>
-    </div>
-    <div class="uy-alt" id="uyAlt"><span class="uy-bekleyen gizli" id="uyBekleyen">Kaydedilmeyi bekleyen değişikliklerin var.</span><button class="kick-buton" id="uyKaydet">Değişiklikleri kaydet</button><button id="uyIce">Uyarıları içe aktar</button><input type="file" id="uyIceDosya" accept=".json,application/json" hidden><input type="file" id="uyDosya" hidden></div>
   </section>
 
   <!-- SADAKAT SİSTEMİ -->
@@ -359,9 +366,10 @@ try { const g = JSON.parse(localStorage.getItem('cp.gorunumVars') || 'null'); if
         <div class="kart onizleme-kart">
           <div class="onizleme-bas">
             <h2>Canlı önizleme</h2>
+            <div class="onizleme-bas-arac"><button class="pn-mod-dugme" id="onizOdak" title="Widget'a yakınlaştır" aria-label="Widget'a yakınlaştır" aria-pressed="true"><i data-ik="maximize"></i></button>
             <div class="secim kucuk" id="onizlemeArka">
-              <button data-arka="koyu" class="secili">Koyu</button><button data-arka="acik">Açık</button><button data-arka="dama">Şeffaf</button>
-            </div>
+              <button data-arka="koyu" class="secili">Koyu</button><button data-arka="acik">Aydınlık</button><button data-arka="dama">Şeffaf</button>
+            </div></div>
           </div>
           <div class="onizleme" id="onizleme" data-arka="koyu"><iframe id="onizlemeCerceve" title="Önizleme"></iframe></div>
           <div class="satir" id="oyunAksiyonlar" style="margin-top:12px"></div>
@@ -525,6 +533,15 @@ try { const g = JSON.parse(localStorage.getItem('cp.gorunumVars') || 'null'); if
 
   <!-- KAYITLAR -->
   <!-- SES PANOSU -->
+  <!-- PANELLER: Kick "Hakkında" panel görselleri -->
+  <section id="sayfa-paneller" class="sayfa gizli">
+    <div class="sayfa-bas"><div>
+      <h1>Paneller</h1>
+      <p class="aciklama">Kick'te kanalının Hakkında kısmına koyacağın panel görsellerini hazırla.</p>
+    </div><div class="satir" id="pnlBasArac"></div></div>
+    <div id="pnlIcerik"></div>
+  </section>
+
   <section id="sayfa-sesler" class="sayfa gizli">
     <div class="sayfa-bas ses-bas"><div>
       <h1>Ses panosu</h1>
@@ -616,5 +633,6 @@ try { const g = JSON.parse(localStorage.getItem('cp.gorunumVars') || 'null'); if
 <div id="uyariPerde" class="rehber-perde gizli"></div>
 <script src="vendor/hls.light.min.js"></script>
 <script src="admin.js"></script>
+<script src="paneller.js"></script>
 </body>
 </html>

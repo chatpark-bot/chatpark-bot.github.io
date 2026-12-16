@@ -232,3 +232,23 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Bungee — SIL Open Font License 1.1
+Copyright 2023 The Bungee Project Authors (https://github.com/djrrb/Bungee)
+This Font Software is licensed under the SIL Open Font License, Version 1.1 (metni yukarıda).
+
+Russo One — SIL Open Font License 1.1
+Copyright (c) 2011-2012, Jovanny Lemonad (lemonad@jovanny.ru), with Reserved Font Name "Russo"
+This Font Software is licensed under the SIL Open Font License, Version 1.1 (metni yukarıda).
+
+Pacifico — SIL Open Font License 1.1
+Copyright 2018 The Pacifico Project Authors (https://github.com/googlefonts/Pacifico)
+This Font Software is licensed under the SIL Open Font License, Version 1.1 (metni yukarıda).
+
+Audiowide — SIL Open Font License 1.1
+Copyright (c) 2012 by Brian J. Bonislawsky DBA Astigmatic (AOETI) (astigma@astigmatic.com), with Reserved Font Name "Audiowide"
+This Font Software is licensed under the SIL Open Font License, Version 1.1 (metni yukarıda).
+
+Press Start 2P — SIL Open Font License 1.1
+Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P"
+This Font Software is licensed under the SIL Open Font License, Version 1.1 (metni yukarıda).

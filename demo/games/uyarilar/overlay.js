@@ -104,7 +104,8 @@ Chatpark.register('uyarilar', function (api) {
 
   // varyant: miktar en az N ise o varyantın dolu alanları geçerli olur (en yüksek N kazanır)
   function ayar(u) {
-    const T = Object.assign({}, u.ayar || {}, ((S.tipler || {})[u.tur]) || {});
+    // önizlemede panelden gelen kaydedilmemiş ayar (taslak) kayıtlı ayarın önüne geçer
+    const T = Object.assign({}, u.ayar || {}, ((S.tipler || {})[u.tur]) || {}, u.taslak || {});
     const m = Number(u.miktar) || 0;
     const v = (T.varyantlar || []).filter(x => x && Number(x.min) <= m && Number(x.min) > 0).sort((a, b) => Number(b.min) - Number(a.min))[0];
     if (v) for (const [k, d] of Object.entries(v)) if (k !== 'min' && d !== '' && d != null) T[k] = d;
@@ -141,7 +142,7 @@ Chatpark.register('uyarilar', function (api) {
   const vurguRenk = (T, u) => (u.tur === 'ses' && T.sesRenk !== false && u.renk) ? u.renk : (T.altRenk || '#53fc18');
   function sesCal(url, seviye, k = aktif) {
     return new Promise(res => {
-      if (window.CHATPARK_SESSIZ) return res();
+      if (window.CHATPARK_SESSIZ && !(k && k.u && k.u.sesli)) return res();
       const a = new Audio(url); a.volume = Math.max(0, Math.min(1, seviye));
       const bitti = () => res(); a.onended = bitti; a.onerror = bitti;
       a.play().catch(bitti); k && (k.sesler = (k.sesler || []).concat(a));
@@ -237,6 +238,15 @@ Chatpark.register('uyarilar', function (api) {
     if (aktif) { aktif.zaman.forEach(clearTimeout); (aktif.sesler || []).forEach(a => { try { a.pause(); } catch (e) {} }); }
     aktif = null; sahne.innerHTML = '';
   }
+
+  // panelin "Önizle" düğmesi: yalnızca önizleme çerçevesinde, sıraya girmeden hemen oynar
+  if (window.CHATPARK_SESSIZ) addEventListener('message', e => {
+    if (e.origin !== location.origin || !e.data || e.data.chatpark !== 'uyariOnizle' || !e.data.u) return;
+    const u = Object.assign({}, e.data.u, { taslak: e.data.taslak || null, sesli: !!e.data.sesli });
+    if (u.tur === 'ses') { u.ayar = Object.assign({}, u.ayar || {}, u.taslak || {}); sesUyari(u); return; }
+    kuyruk = []; if (aktif && aktif.atla) aktif.atla(); clearTimeout(bekle); bekle = null;
+    setTimeout(() => { kuyruk.unshift(u); sira(); }, 60);
+  });
 
   return {
     onGame(pub) { S = pub.settings || {}; },

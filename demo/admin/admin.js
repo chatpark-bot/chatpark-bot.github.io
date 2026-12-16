@@ -178,7 +178,7 @@ function sayfaAc(ad, oyunId) {
   if (ad === 'sohbet') ad = 'panel';   // ayrı Sohbet sayfası kaldırıldı: sohbet yayıncı panelinde
   if (ad === 'duzen') ad = 'obs';   // Overlay düzeni artık OBS sayfasındaki önizlemenin içinde
   if (ad === 'oyun' && oyunId === 'yayin-ekrani') ad = 'ekranlar';   // yayın ekranlarının kendi düzenleme sayfası var
-  if (ad !== 'oyunlar' && ad !== 'widgetlar' && ad !== 'panel' && girisKilitli()) { girisUyarisi(); return; }
+  if (ad !== 'oyunlar' && ad !== 'widgetlar' && ad !== 'panel' && ad !== 'paneller' && girisKilitli()) { girisUyarisi(); return; }
   sayfa = ad;
   if (!AYRI) try { localStorage.setItem('cp.sonSayfa', JSON.stringify({ ad, id: oyunId || null })); } catch (e) { /* */ }
   document.querySelectorAll('.sayfa').forEach(s => s.classList.add('gizli'));
@@ -201,6 +201,7 @@ function sayfaAc(ad, oyunId) {
   if (ad === 'oyun' && oyunId) { oyunSayfasi(oyunId); onizlemeAc(oyunId); } else $('onizlemeCerceve').removeAttribute('src');
   if (ad === 'kayitlar') kayitlariCiz();
   if (ad === 'uyarilar') uyarilarCiz();
+  if (ad === 'paneller' && typeof pnlCiz === 'function') pnlCiz();
   if (ad === 'entegrasyonlar') { entegrasyonlarCiz(); gonder({ t: 'entegrasyon' }); }
   if (ad === 'moderasyon') { gonder({ t: 'sohbetIslem', islem: 'akis' }); mdCiz(); shKartCiz(); }
   document.body.classList.toggle('panel-acik', ad === 'panel');
@@ -714,10 +715,13 @@ function oyunUstCiz(g) {
   $('oyunUrl').value = durum.overlayUrl + '/' + g.id;
 }
 
+const WIDGET_PANEL_KALSIN = new Set(['klip', 'sabit-mesaj']);
 function skorCiz(g) {
   // widget'lar burada kendi listesini gösterebilir: overlay.panel = { baslik, bos, satirlar: [{ metin, alt, renk, dugme: { id, etiket, veri } }] }
   const P = g.overlay && g.overlay.panel;
-  $('skorKart').classList.toggle('gizli', !!g.widget && !P);
+  // widget sayfası yalnız ayarlar içindir: bilgi listeleri (son olaylar vb.) gösterilmez.
+  // Yalnız başka yerde karşılığı olmayan işlem listeleri kalır (klip silme, mesaj sabitleme).
+  $('skorKart').classList.toggle('gizli', !!g.widget && !(P && WIDGET_PANEL_KALSIN.has(g.id)));
   if (P) {
     $('skorBaslik').textContent = P.baslik || '';
     $('oyunSkor').innerHTML = (P.satirlar || []).length ? P.satirlar.map(r => `<tr><td class="panel-metin" data-cevirme><span style="${r.renk ? 'color:' + esc(r.renk) : ''}">${esc(r.metin)}</span>${r.alt ? `<small>${esc(r.alt)}</small>` : ''}</td>
@@ -745,6 +749,7 @@ function sayiYaz(v, f) {
   return n.toFixed(Math.min(2, ondalik)) + (f.birim ? ' ' + f.birim : '');
 }
 
+let cokluAcik = null;
 function alanHtml(g, f) {
   const v = g.settings[f.key];
   const varsayilan = g.defaults ? g.defaults[f.key] : undefined;
@@ -778,6 +783,14 @@ function alanHtml(g, f) {
           <img src="/demo/games/${g.id}/assets/avatar-${a.id}.png" alt=""><span>${esc(a.ad)}</span></div>`).join('') + `</div>`).join('');
   }
   if (f.type === 'cark') return carkHtml(g, f, sifirla);
+  // Açılır çoklu seçim: her satır kendi açık/kapalı ayarını değiştirir (ör. hangi olaylar listelensin)
+  if (f.type === 'coklusec') {
+    const sec = f.items.filter(i => g.settings[i.key]);
+    const ozet = sec.length === f.items.length ? '<span>Hepsi</span>' : sec.length ? sec.map(i => `<span>${esc(i.label)}</span>`).join(', ') : '<span class="soluk">Hiçbiri seçili değil</span>';
+    return `<div class="ayar"><label class="ad">${esc(f.label)}</label><div class="coklu-sec${cokluAcik === f.key ? ' acik' : ''}" data-coklu="${f.key}">
+      <button type="button" class="coklu-dugme" data-coklu-ac="${f.key}" aria-expanded="${cokluAcik === f.key}"><span class="coklu-ozet">${ozet}</span><b class="coklu-sayi">${sec.length}/${f.items.length}</b>${ikon('chevron-down', 15)}</button>
+      <div class="coklu-liste">${f.items.map(i => `<label class="coklu-oge"><input type="checkbox" data-key="${i.key}" ${g.settings[i.key] ? 'checked' : ''}><span class="coklu-kutu">${ikon('check', 12)}</span><span>${esc(i.label)}</span></label>`).join('')}</div></div>${yardim}</div>`;
+  }
   let input;
   if (f.type === 'checkbox') return `<div class="ayar ayar-anahtar"><label class="ad">${esc(f.label)}${sifirla}</label><label class="anahtar"><input type="checkbox" data-key="${f.key}" ${v ? 'checked' : ''}><span></span></label>${yardim}</div>`;
   if (f.type === 'range') input = `<div class="kaydirici"><input type="range" data-key="${f.key}" min="${f.min}" max="${f.max}" step="${f.step || 1}" value="${v}"><output>${sayiYaz(v, f)}</output></div>`;
@@ -855,10 +868,42 @@ function onizlemeAc(id) {
   if ($('onizlemeCerceve').getAttribute('src') !== src) $('onizlemeCerceve').src = src;
   onizlemeOlcek();
 }
-function onizlemeOlcek() {
-  const kutu = $('onizleme'); const w = kutu.clientWidth;
-  $('onizlemeCerceve').style.transform = `scale(${w / 1920})`;
+// Önizleme yakınlaştırma: widget sayfalarında önizleme, 1920×1080 ekranın tamamı yerine widget'ın kendisine odaklanır
+// (OBS'teki yerinde küçücük görünmesin). Oyunlar tuvale çizildiği için onlarda ekranın tamamı gösterilir.
+let onizOdak = (() => { try { return localStorage.getItem('cp.onizOdak') !== '0'; } catch (e) { return true; } })(), onizSon = null;
+function onizlemeKutusu() {
+  try {
+    const d = $('onizlemeCerceve').contentDocument, k = d && d.querySelector('[data-widget]'); if (!k) return null;
+    let x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9;
+    for (const el of k.querySelectorAll('*')) {
+      const r = el.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue;
+      const st = d.defaultView.getComputedStyle(el); if (st.visibility === 'hidden' || st.display === 'none' || Number(st.opacity) === 0) continue;
+      x1 = Math.min(x1, r.left); y1 = Math.min(y1, r.top); x2 = Math.max(x2, r.right); y2 = Math.max(y2, r.bottom);
+    }
+    x1 = Math.max(0, x1); y1 = Math.max(0, y1); x2 = Math.min(1920, x2); y2 = Math.min(1080, y2);
+    if (x2 - x1 < 20 || y2 - y1 < 20) return null;
+    return { x: x1, y: y1, w: x2 - x1, h: y2 - y1 };
+  } catch (e) { return null; }
 }
+function onizlemeOlcek() {
+  const kutu = $('onizleme'), f = $('onizlemeCerceve'); const w = kutu.clientWidth, h = kutu.clientHeight || w * 9 / 16;
+  let s = w / 1920, tx = 0, ty = 0;
+  const r = onizOdak && sayfa === 'oyun' ? onizlemeKutusu() : null;
+  if (r) {
+    const bosluk = 48, gw = r.w + bosluk * 2, gh = r.h + bosluk * 2;
+    s = Math.min(w / gw, h / gh, 1.25); s = Math.max(s, w / 1920);
+    tx = (w - r.w * s) / 2 - r.x * s; ty = (h - r.h * s) / 2 - r.y * s;
+    // yazı satırı geldikçe kutu biraz büyür / küçülür: küçük değişimlerde kıpırdamasın
+    if (onizSon && Math.abs(onizSon.s - s) / s < 0.04 && Math.abs(onizSon.tx - tx) < 10 && Math.abs(onizSon.ty - ty) < 10) return;
+  }
+  onizSon = { s, tx, ty };
+  f.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+}
+setInterval(() => { if (sayfa === 'oyun' && onizOdak && !document.hidden) onizlemeOlcek(); }, 600);
+$('onizlemeCerceve').addEventListener('load', () => { onizSon = null; setTimeout(onizlemeOlcek, 300); });
+function onizOdakCiz() { const b = $('onizOdak'); if (!b) return; b.classList.toggle('acik', onizOdak); b.setAttribute('aria-pressed', String(onizOdak)); b.title = onizOdak ? 'Ekranın tamamını göster' : "Widget'a yakınlaştır"; }
+$('onizOdak').onclick = () => { onizOdak = !onizOdak; try { localStorage.setItem('cp.onizOdak', onizOdak ? '1' : '0'); } catch (e) { /* */ } onizSon = null; onizOdakCiz(); onizlemeOlcek(); };
+onizOdakCiz();
 addEventListener('resize', onizlemeOlcek);
 new ResizeObserver(onizlemeOlcek).observe($('onizleme'));
 $('onizlemeArka').addEventListener('click', e => {
@@ -979,6 +1024,15 @@ $('oyunAyarlar').addEventListener('click', e => {
     }
   }
 });
+
+$('oyunAyarlar').addEventListener('click', e => {
+  const d = e.target.closest('[data-coklu-ac]'); if (!d) return;
+  const k = d.dataset.cokluAc; cokluAcik = cokluAcik === k ? null : k;
+  document.querySelectorAll('.coklu-sec').forEach(x => { const a = x.dataset.coklu === cokluAcik; x.classList.toggle('acik', a); x.querySelector('.coklu-dugme').setAttribute('aria-expanded', a); });
+});
+function cokluKapat() { if (!cokluAcik) return; cokluAcik = null; document.querySelectorAll('.coklu-sec.acik').forEach(x => { x.classList.remove('acik'); x.querySelector('.coklu-dugme').setAttribute('aria-expanded', false); }); }
+document.addEventListener('click', e => { if (cokluAcik && !e.target.closest('.coklu-sec')) cokluKapat(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') cokluKapat(); });
 
 let kayitZaman = null;
 const bekleyen = {};
@@ -1264,7 +1318,8 @@ function rehberIcerik() {
   }
   return `
     <h2>Hazırsın</h2>
-    <p class="aciklama">Yayın sırasında her şey <b>Yayıncı paneli</b>'nde: sohbet, önizleme, olaylar ve yayın sağlığı. Bir oyun açmak için Oyunlar sayfasından ${ilk ? '<b>' + esc(ilk.name) + '</b>' : 'bir oyun'} seç ve <b>Başlat</b>'a bas.</p>
+    <p class="aciklama">Yayın sırasında her şey Yayıncı panelinde: sohbet, önizleme, olaylar ve yayın sağlığı.</p>
+    <p class="aciklama">Bir oyun açmak için Oyunlar sayfasından birini seç ve Başlat'a bas.</p>
     <p class="aciklama">Yayındayken panele dönmen gerekmez: moderatörler chat'ten <code>${esc((ilk && ilk.settings.acKomutu) || '!atlaac')}</code> ile açıp <code>${esc((ilk && ilk.settings.kapatKomutu) || '!atlakapat')}</code> ile kapatabilir.</p>
     <div class="rehber-ipucu">${ikon('smartphone', 16)}<span>Yayındayken telefonunu kumanda yapabilirsin: <b>Ayarlar › Telefonla kontrol</b>.</span></div>`;
 }
@@ -1515,7 +1570,7 @@ function sesSayfaCiz() {
         ${P.link ? `<code id="ssUrl" title="${esc(P.link)}">${esc(P.link.replace(/^https:\/\//, ''))}</code>
         <button class="kucuk-buton" id="ssKopyala">${ikon('copy', 14)}Kopyala</button>
         <button class="kucuk-buton" id="ssAc">${ikon('external-link', 14)}Aç</button>
-        ${P.qr ? `<button class="kucuk-buton" id="ssQr" title="QR kod">${ikon('qr-code', 14)}QR</button><button class="kucuk-buton" id="ssAfis" title="Kick'te Hakkında kısmına koymak için panel görseli">${ikon('image', 14)}Afiş</button>` : ''}` : '<span class="ss-ipucu" style="margin:0;flex:1">Kick ile giriş yapınca sayfa adresin burada görünür.</span>'}
+        ${P.qr ? `<button class="kucuk-buton" id="ssQr" title="QR kod">${ikon('qr-code', 14)}QR</button>` : ''}` : '<span class="ss-ipucu" style="margin:0;flex:1">Kick ile giriş yapınca sayfa adresin burada görünür.</span>'}
         <button class="kucuk-buton" id="ssBakiyeler">${ikon('users', 14)}Bakiyeler</button>
         <button class="kucuk-buton" id="ssAyarlar">${ikon('settings', 14)}Ayarlar</button>
       </div>` : ''}`;
@@ -2473,7 +2528,7 @@ const UY_METIN_ANIM = [['yok', 'Yok'], ['shine', 'Shine'], ['elastic', 'Elastic'
 const UY_FONT = ['Roboto Condensed', 'Inter', 'Montserrat', 'Poppins', 'Oswald', 'Bebas Neue', 'Anton', 'Bangers', 'Luckiest Guy', 'Lilita One', 'Rubik', 'Nunito', 'Press Start 2P', 'Pixelify Sans', 'Permanent Marker'];
 const UY_MIN = { hediye: 'Minimum hediye abonelik', raid: 'Minimum izleyici sayısı', bagis: 'Minimum bağış tutarı', kicks: 'Minimum KICKs' };
 const UY_TTS = ['abone', 'bagis', 'kicks'];
-let uySekme = 'abone', uyTaslak = null, uyKirli = false, uyDosyaHedef = null, uySesler = null;
+let uySekme = 'abone', uyTaslak = null, uyKirli = false, uyDosyaHedef = null, uySesler = null, uyDinleSes = null;
 const uyOyun = () => durum.games.find(g => g.id === 'uyarilar');
 function uyTaslakAl() {
   const g = uyOyun(); if (!g) return null;
@@ -2482,59 +2537,92 @@ function uyTaslakAl() {
 }
 function uyKirliYap() { uyKirli = true; $('uyBekleyen').classList.remove('gizli'); }
 
+const UY_IKON = { abone: 'star', hediye: 'gift', takip: 'heart', raid: 'users', bagis: 'hand-coins', kicks: 'gem', ses: 'volume-2' };
+// önizlemede kullanılan örnek olaylar (sunucudaki test verisiyle aynı)
+const UY_ORNEK = {
+  abone: { isim: 'deniz', miktar: 3, ay: 3, mesaj: 'Yayınlar çok güzel, devam!' }, hediye: { isim: 'cömert_can', miktar: 5 }, takip: { isim: 'yeni_izleyici' },
+  raid: { isim: 'arkadas_kanal', miktar: 42 }, bagis: { isim: 'elif', miktar: 50, para: '₺', mesaj: 'Kahve benden ☕' }, kicks: { isim: 'kaan', miktar: 100, mesaj: 'Helal olsun!' }
+};
+let uyArka = 'dama', uySesli = false;
 function uyarilarCiz() {
   const g = uyOyun(); if (!g) return;
   const D = uyTaslakAl();
   $('uyAcik').checked = !!g.enabled;
-  $('uyDurum').textContent = g.enabled ? 'Açık: yeni olaylar uyarı olarak çıkar' : 'Kapalı: şu an sadece basit kutlama kartı çıkar';
-  $('uyUrl').value = durum.overlayUrl + '/uyarilar';
-  $('uyTest').innerHTML = UY_TEST.map(([t, a]) => `<button class="kick-buton uy-test-b" data-uy-test="${t}">${esc(a)}${ikon('plus', 15)}</button>`).join('');
-  $('uySekmeler').innerHTML = UY_TURLER.map(([t, a]) => `<button data-uy-sekme="${t}" class="${t === uySekme ? 'secili' : ''}">${esc(a)}</button>`).join('');
+  $('uyDurum').textContent = g.enabled ? 'Açık' : 'Kapalı: şu an sadece basit kutlama kartı çıkar';
+  uyTurlerCiz();
   const src = '/demo/overlay/uyarilar?onizleme=1';
   if ($('uyCerceve').getAttribute('src') !== src) $('uyCerceve').src = src;
+  $('uyOnizleme').dataset.arka = uyArka;
+  document.querySelectorAll('[data-uy-arka]').forEach(b => b.classList.toggle('secili', b.dataset.uyArka === uyArka));
+  $('uySesli').innerHTML = ikon(uySesli ? 'volume-2' : 'volume-x', 16); $('uySesli').setAttribute('aria-pressed', String(uySesli)); $('uySesli').classList.toggle('acik', uySesli);
   uyOlcek();
   uyFormCiz(D.tipler[uySekme]);
+}
+// soldaki tür listesi: seçmek için satıra, açıp kapatmak için anahtara, OBS'te denemek için oynat düğmesine
+function uyTurlerCiz() {
+  const D = uyTaslakAl(); if (!D) return;
+  $('uyTurler').innerHTML = UY_TURLER.map(([t, a]) => { const T = D.tipler[t] || {}; return `<div class="uy-tur${t === uySekme ? ' secili' : ''}" data-uy-sekme="${t}" role="button" tabindex="0" aria-current="${t === uySekme}">
+      <span class="uy-tur-ik">${ikon(UY_IKON[t] || 'bell', 16)}</span><b>${esc(a)}</b>
+      <label class="anahtar kucuk" title="${T.acik ? 'Bu uyarıyı kapat' : 'Bu uyarıyı aç'}" data-uy-tur-anahtar><input type="checkbox" data-uy-tur-acik="${t}" ${T.acik ? 'checked' : ''}><span></span></label>
+    </div>`; }).join('');
 }
 function uyOlcek() { const k = $('uyOnizleme'); if (k && k.clientWidth) $('uyCerceve').style.transform = `scale(${k.clientWidth / 1920})`; }
 addEventListener('resize', uyOlcek);
 
 const UY_SES_KONUM = [['ust-sol', 'Sol üst'], ['ust', 'Üst orta'], ['ust-sag', 'Sağ üst'], ['sol', 'Sol orta'], ['orta', 'Orta'], ['sag', 'Sağ orta'], ['alt-sol', 'Sol alt'], ['alt', 'Alt orta'], ['sag-alt', 'Sağ alt']];
+const uyDosyaAdi = u => { const s = String(u || '').split(/[?#]/)[0]; try { return decodeURIComponent(s.split('/').pop()) || s; } catch (e) { return s.split('/').pop() || s; } };
 function uyFormCiz(T) {
   const t = uySekme, sesT = t === 'ses', satir = (etiket, ic, id) => `<div class="uy-satir"><label${id ? ` for="${id}"` : ''}>${etiket}</label><div>${ic}</div></div>`;
   const aralik = (k, min, max, adim, birim, carp = 1) => `<div class="uy-aralik"><input type="range" data-uy="${k}" min="${min}" max="${max}" step="${adim}" value="${T[k] * carp}" data-carp="${carp}"><output>${+(T[k] * carp).toFixed(2)} ${birim}</output></div>`;
   const sec = (k, l) => `<select data-uy="${k}">${l.map(([v, a]) => `<option value="${esc(v)}" ${String(T[k]) === String(v) ? 'selected' : ''}>${esc(a)}</option>`).join('')}</select>`;
   const renk = k => `<div class="uy-renk"><input type="color" data-uy="${k}" value="${esc(T[k])}"><code>${esc(T[k])}</code></div>`;
-  const dosya = (k, tur) => `<div class="uy-dosya"><input data-uy="${k}" value="${esc(T[k] || '')}" placeholder="${tur === 'ses' ? 'Boş: Chatpark\'ın kendi sesi' : sesT ? 'Boş: sesin görseli ya da simgesi' : 'Boş: Chatpark\'ın varsayılan görseli'}" data-cevirme><button class="kick-buton" data-uy-yukle="${k}" data-tur="${tur}" title="Bilgisayarından yükle" aria-label="Yükle">${ikon('upload', 16)}</button>${tur === 'ses' ? `<button class="kick-buton" data-uy-kutuphane="${k}" title="Hazır seslerden seç" aria-label="Hazır sesler">${ikon('library', 16)}</button>` : ''}${T[k] ? `<button class="sade" data-uy-bosalt="${k}" title="Varsayılana dön" aria-label="Varsayılana dön">${ikon('x', 15)}</button>` : ''}</div>`;
+  // seçili dosya: küçük resmi / simgesiyle bir satır; yanında yükle, kütüphane, dinle, bağlantı, kaldır
+  const dosya = (k, tur) => {
+    const v = T[k] || '', resim = tur !== 'ses' && v && !/\.(webm|mp4)(\?|$)/i.test(v);
+    const bos = tur === 'ses' ? 'Chatpark\'ın kendi sesi' : sesT ? 'Sesin görseli ya da simgesi' : 'Chatpark\'ın varsayılan görseli';
+    return `<div class="uy-dosya-s${v ? '' : ' bos'}">
+      <span class="uy-dosya-on">${resim ? `<img src="${esc(v)}" alt="">` : ikon(tur === 'ses' ? 'music' : v ? 'film' : 'image', 16)}</span>
+      <span class="uy-dosya-ad" title="${esc(v)}" data-cevirme>${v ? esc(uyDosyaAdi(v)) : esc(bos)}</span>
+      ${tur === 'ses' && v ? `<button type="button" class="uy-d" data-uy-dinle="${k}" title="Dinle" aria-label="Dinle">${ikon('play', 14)}</button>` : ''}
+      <button type="button" class="uy-d" data-uy-yukle="${k}" data-tur="${tur}" title="Bilgisayarından yükle" aria-label="Yükle">${ikon('upload', 14)}</button>
+      ${tur === 'ses' ? `<button type="button" class="uy-d" data-uy-kutuphane="${k}" title="Hazır seslerden seç" aria-label="Hazır sesler">${ikon('library', 14)}</button>` : ''}
+      <button type="button" class="uy-d" data-uy-baglanti="${k}" title="Bağlantı yapıştır" aria-label="Bağlantı yapıştır">${ikon('link', 14)}</button>
+      ${v ? `<button type="button" class="uy-d" data-uy-bosalt="${k}" title="Varsayılana dön" aria-label="Varsayılana dön">${ikon('x', 14)}</button>` : ''}</div>`;
+  };
+  const kart = (baslik, ic, ek = '') => `<section class="uy-kart"${ek}><h2>${baslik}</h2>${ic}</section>`;
+  const acilir = (baslik, ic, acik) => `<details class="uy-kart uy-acilir"${acik ? ' open' : ''}><summary><h2>${baslik}</h2>${ikon('chevron-down', 16)}</summary>${ic}</details>`;
   const sure = Number(T.sure) || 6;
   const ttsSecenek = [['', 'Kapalı (sesli okuma yok)'], ['varsayilan', 'Bilgisayarın varsayılan sesi']].concat(((durum.games.find(x => x.id === 'tts') || {}).overlay || {}).sesler ? (durum.games.find(x => x.id === 'tts').overlay.sesler || []).filter(s => s.value).map(s => [s.value, s.label]) : []);
+  const degiskenler = `${sesT ? '{isim}, {ses}' : '{isim}, {miktar}'}${t === 'abone' ? ', {ay}' : ''}${t === 'bagis' ? ', {para}' : ''}${UY_TTS.includes(t) ? ', {mesaj}' : ''}`;
   $('uyForm').innerHTML =
     (t === 'bagis' ? `<div class="bot-uyari">${ikon('triangle-alert', 16)}<span>Bağış uyarıları için Entegrasyonlar sayfasından StreamElements ya da Streamlabs hesabını bağla.</span><button class="kucuk-buton" onclick="sayfaAc('entegrasyonlar')">Entegrasyonlar</button></div>` : '') +
-    (sesT ? `<div class="bot-uyari uy-bilgi-not">${ikon('info', 16)}<span>İzleyici Ses panosundaki bir sesi kanal puanıyla alınca çıkar. Diğer uyarıları beklemez; kendi köşesinde hemen görünür, uyarının sesi izleyicinin aldığı sestir. Kapatırsan ses yine çalar ama ekranda bir şey çıkmaz.</span></div>` : '') +
-    satir(sesT ? 'Ekranda göster' : 'Etkin uyarı', `<input type="checkbox" class="uy-onay" data-uy="acik" ${T.acik ? 'checked' : ''}>`) +
-    (sesT ? satir('Ekrandaki yeri', `<div class="uy-ses-konum">${UY_SES_KONUM.map(([v, a]) => `<button type="button" data-uy-konum="${v}" class="${(T.konum || 'sag-alt') === v ? 'secili' : ''}" title="${a}" aria-label="${a}"><i></i></button>`).join('')}</div>`)
-      + satir('Boyut', aralik('olcek', 30, 200, 5, '%'))
-      + satir('Sesin rengini kullan', `<input type="checkbox" class="uy-onay" data-uy="sesRenk" ${T.sesRenk !== false ? 'checked' : ''}><small>Açıkken vurgu rengi her sesin kendi rengi olur; kapalıyken aşağıdaki alt metin rengi.</small>`)
-      + satir('Sesin görselini kullan', `<input type="checkbox" class="uy-onay" data-uy="sesGorsel" ${T.sesGorsel !== false ? 'checked' : ''}><small>Sesin kendi görseli/GIF'i varsa o çıkar; yoksa aşağıdaki görsel ya da sesin simgesi.</small>`) : '') +
-    satir('Stil', sec('stil', [['modern', 'Modern (kart, süre çubuğu)'], ['kompakt', 'Sade (sadece görsel ve metin)'], ['kart', 'Kart (koyu kutu)'], ['neon', 'Neon (parlayan çerçeve)']])) +
-    satir('Yerleşim', `<div class="uy-yerlesim">${[['ust', 'Görsel üstte'], ['yan', 'Görsel solda'], ['arka', 'Metin görselin üstünde']].map(([v, a]) => `<button type="button" data-uy-yerlesim="${v}" class="${T.yerlesim === v ? 'secili' : ''}" title="${esc(a)}" aria-label="${esc(a)}"><span class="yr yr-${v}"><i></i><b>TEXT</b></span></button>`).join('')}</div>`) +
-    satir(sesT ? 'En az ekranda kalma' : 'Uyarı süresi', aralik('sure', 1, 30, 0.1, 'saniye') + (sesT ? '<small>Ses daha uzunsa bitene kadar ekranda kalır.</small>' : '')) +
-    satir('Animasyon', sec('animasyon', UY_ANIM)) +
-    satir('Görsel', dosya('gorsel', 'gorsel')) +
-    (sesT ? '' : satir('Ses', dosya('ses', 'ses')) + satir('Ses düzeyi', aralik('sesSeviye', 0, 100, 1, '%', 100))) +
-    (UY_TTS.includes(t) ? satir('Ses (TTS)', sec('tts', ttsSecenek) + `<small>İzleyicinin mesajını uyarı sesinden sonra sesli okur.</small>`) : '') +
-    `<h3 class="uy-baslik">Mesaj:</h3>` +
-    satir('Üst metin rengi', renk('ustRenk')) + satir('Alt metin rengi', renk('altRenk')) +
-    (sesT ? '' : satir('Kullanıcı mesajını gizle', `<input type="checkbox" class="uy-onay" data-uy="mesajGizle" ${T.mesajGizle ? 'checked' : ''}>`)) +
-    satir('Metin gölgesi', aralik('golge', 0, 100, 1, '%')) +
-    satir('Tipografi', `<select data-uy="font">${UY_FONT.map(f => `<option ${f === T.font ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select>`) +
-    satir('Metnin dikey konumu', aralik('dikey', -400, 400, 1, 'px')) + satir('Metnin yatay konumu', aralik('yatay', -800, 800, 1, 'px')) +
-    satir('Metin animasyonu', sec('metinAnim', UY_METIN_ANIM)) +
-    satir('Yazı boyutu', aralik('boy', 12, 120, 1, 'px')) +
-    satir('Metin', `<input data-uy="metin" value="${esc(T.metin)}" class="uy-metin" data-cevirme><small>${sesT ? '{isim} (alan izleyici), {ses} (sesin adı)' : `{isim}, {miktar}`}${t === 'abone' ? ', {ay}' : ''}${t === 'bagis' ? ', {para}' : ''}${UY_TTS.includes(t) ? ', {mesaj}' : ''} kullanabilirsin. Değişkenler alt metin rengiyle ve metin animasyonuyla görünür.</small>`) +
-    (sesT ? '' :     satir('Metin görünümü', `<div class="uy-iki-aralik"><input type="range" data-uy="gorunumBas" min="0" max="${sure * 1000}" step="50" value="${Math.min(T.gorunumBas, sure * 1000)}"><input type="range" data-uy="gorunumSon" min="0" max="${sure * 1000}" step="50" value="${Math.min(T.gorunumSon, sure * 1000)}"><output>${Math.min(T.gorunumBas, sure * 1000)} ms - ${Math.min(T.gorunumSon, sure * 1000)} ms</output></div>`)) +
-    (UY_MIN[t] ? satir(UY_MIN[t], `<input type="number" data-uy="min" min="0" value="${Number(T.min) || 0}" class="uy-kisa">`) : '') +
-    (sesT ? '' : `<details class="uy-varyant" ${(T.varyantlar || []).length ? 'open' : ''}><summary>${ikon('chevron-down', 16)}Uyarı varyantları</summary>
-      <p class="aciklama">Miktar belirli bir sayıya ulaşınca farklı görsel, ses ya da metin kullan (ör. 10+ hediye abonelikte daha büyük uyarı). Boş bıraktığın alanlar ana uyarıdan gelir.</p>
+    (sesT ? `<div class="bot-uyari uy-bilgi-not">${ikon('info', 16)}<span>İzleyici Ses panosundan kanal puanıyla bir ses alınca çıkar. Diğer uyarıları beklemez, kendi köşesinde hemen görünür. Kapalıyken ses yine çalar, ekranda bir şey çıkmaz.</span></div>` : '') +
+    kart('Görünüm',
+      satir('Stil', sec('stil', [['modern', 'Modern (kart, süre çubuğu)'], ['kompakt', 'Sade (sadece görsel ve metin)'], ['kart', 'Kart (koyu kutu)'], ['neon', 'Neon (parlayan çerçeve)']])) +
+      satir('Yerleşim', `<div class="uy-yerlesim">${[['ust', 'Görsel üstte'], ['yan', 'Görsel solda'], ['arka', 'Metin görselin üstünde']].map(([v, a]) => `<button type="button" data-uy-yerlesim="${v}" class="${T.yerlesim === v ? 'secili' : ''}" title="${esc(a)}" aria-label="${esc(a)}"><span class="yr yr-${v}"><i></i><b>TEXT</b></span></button>`).join('')}</div>`) +
+      satir('Görsel', dosya('gorsel', 'gorsel')) +
+      satir('Metin', `<input data-uy="metin" value="${esc(T.metin)}" class="uy-metin" data-cevirme><small>Kullanabileceklerin: ${degiskenler}</small>`) +
+      satir(sesT ? 'En az ekranda kalma' : 'Uyarı süresi', aralik('sure', 1, 30, 0.1, 'saniye')) +
+      (UY_MIN[t] ? satir(UY_MIN[t], `<input type="number" data-uy="min" min="0" value="${Number(T.min) || 0}" class="uy-kisa">`) : '') +
+      (sesT ? satir('Ekrandaki yeri', `<div class="uy-ses-konum">${UY_SES_KONUM.map(([v, a]) => `<button type="button" data-uy-konum="${v}" class="${(T.konum || 'sag-alt') === v ? 'secili' : ''}" title="${a}" aria-label="${a}"><i></i></button>`).join('')}</div>`)
+        + satir('Boyut', aralik('olcek', 30, 200, 5, '%'))
+        + satir('Sesin rengi', `<label class="uy-onay-s"><input type="checkbox" class="uy-onay" data-uy="sesRenk" ${T.sesRenk !== false ? 'checked' : ''}>Vurgu rengi sesin kendi rengi olsun</label>`)
+        + satir('Sesin görseli', `<label class="uy-onay-s"><input type="checkbox" class="uy-onay" data-uy="sesGorsel" ${T.sesGorsel !== false ? 'checked' : ''}>Sesin kendi görseli varsa onu göster</label>`) : '')) +
+    (sesT ? '' : kart('Ses',
+      satir('Ses', dosya('ses', 'ses')) + satir('Ses düzeyi', aralik('sesSeviye', 0, 100, 1, '%', 100)) +
+      (UY_TTS.includes(t) ? satir('Sesli okuma', sec('tts', ttsSecenek) + `<small>İzleyicinin mesajını uyarı sesinden sonra okur.</small>`) : ''))) +
+    kart('Animasyon',
+      satir('Giriş', sec('animasyon', UY_ANIM)) +
+      satir('Metin animasyonu', sec('metinAnim', UY_METIN_ANIM)) +
+      (sesT ? '' : satir('Metin görünümü', `<div class="uy-iki-aralik"><input type="range" data-uy="gorunumBas" min="0" max="${sure * 1000}" step="50" value="${Math.min(T.gorunumBas, sure * 1000)}"><input type="range" data-uy="gorunumSon" min="0" max="${sure * 1000}" step="50" value="${Math.min(T.gorunumSon, sure * 1000)}"><output>${Math.min(T.gorunumBas, sure * 1000)} ms - ${Math.min(T.gorunumSon, sure * 1000)} ms</output></div>`))) +
+    acilir('Yazı tipi ve renkler',
+      satir('Yazı tipi', `<select data-uy="font">${UY_FONT.map(f => `<option ${f === T.font ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select>`) +
+      satir('Yazı boyutu', aralik('boy', 12, 120, 1, 'px')) +
+      satir('Üst metin rengi', renk('ustRenk')) + satir('Alt metin rengi', renk('altRenk')) +
+      satir('Metin gölgesi', aralik('golge', 0, 100, 1, '%')) +
+      satir('Dikey konum', aralik('dikey', -400, 400, 1, 'px')) + satir('Yatay konum', aralik('yatay', -800, 800, 1, 'px')) +
+      (sesT ? '' : satir('İzleyici mesajı', `<label class="uy-onay-s"><input type="checkbox" class="uy-onay" data-uy="mesajGizle" ${T.mesajGizle ? 'checked' : ''}>Gizle</label>`))) +
+    (sesT ? '' : acilir(`Varyantlar${(T.varyantlar || []).length ? ` <small>${T.varyantlar.length}</small>` : ''}`, `<p class="aciklama">Miktar belirli bir sayıya ulaşınca farklı görsel, ses ya da metin kullan (ör. 10+ hediye abonelikte daha büyük uyarı). Boş bıraktığın alanlar ana uyarıdan gelir.</p>
       ${(T.varyantlar || []).map((v, i) => `<div class="uy-v-kart" data-i="${i}">
         <div class="uy-v-bas"><label>Miktar en az <input type="number" min="1" data-uyv="min" value="${Number(v.min) || 1}" class="uy-kisa"></label><button class="sade tehlike-yazi" data-uyv-sil="${i}" aria-label="Varyantı sil">${ikon('trash-2', 15)}</button></div>
         <label>Metin<input data-uyv="metin" value="${esc(v.metin || '')}" placeholder="${esc(T.metin)}" data-cevirme></label>
@@ -2542,13 +2630,23 @@ function uyFormCiz(T) {
         <label>Ses<input data-uyv="ses" value="${esc(v.ses || '')}" placeholder="Ana uyarının sesi" data-cevirme></label>
         <label>Uyarı süresi (sn)<input type="number" min="1" max="30" step="0.5" data-uyv="sure" value="${v.sure || ''}" placeholder="${sure}" class="uy-kisa"></label>
       </div>`).join('')}
-      <button data-uyv-ekle>${ikon('plus', 15)}Varyant ekle</button></details>`) +
-    satir('Özel kod', `<input type="checkbox" class="uy-onay" data-uy="ozelKod" ${T.ozelKod ? 'checked' : ''}>`) +
-    (T.ozelKod ? `<div class="uy-kod"><label>CSS<textarea data-uy="css" rows="5" spellcheck="false" placeholder=".uy-m { letter-spacing: 2px; }">${esc(T.css || '')}</textarea></label>
-      <label>HTML <small>(boş bırakırsan standart görünüm kullanılır; {isim}, {miktar}, {ay}, {mesaj})</small><textarea data-uy="html" rows="5" spellcheck="false" placeholder="<div class='benim'>{isim} geldi!</div>">${esc(T.html || '')}</textarea></label></div>` : '') +
-    `<div class="uy-disa"><button data-uy-disa>Bu uyarıyı dışa aktar</button></div>`;
+      <button data-uyv-ekle>${ikon('plus', 15)}Varyant ekle</button>`, (T.varyantlar || []).length > 0)) +
+    acilir(`Özel kod${T.ozelKod ? ' <small>Açık</small>' : ''}`,
+      satir('Özel kod kullan', `<label class="anahtar"><input type="checkbox" data-uy="ozelKod" ${T.ozelKod ? 'checked' : ''}><span></span></label>`) +
+      (T.ozelKod ? `<div class="uy-kod"><label>CSS<textarea data-uy="css" rows="5" spellcheck="false" placeholder=".uy-m { letter-spacing: 2px; }">${esc(T.css || '')}</textarea></label>
+        <label>HTML <small>(boş bırakırsan standart görünüm kullanılır; {isim}, {miktar}, {ay}, {mesaj})</small><textarea data-uy="html" rows="5" spellcheck="false" placeholder="<div class='benim'>{isim} geldi!</div>">${esc(T.html || '')}</textarea></label></div>` : ''), !!T.ozelKod) +
+    `<div class="uy-disa"><button class="kucuk-buton" data-uy-disa>${ikon('download', 14)}Bu uyarıyı dışa aktar</button></div>`;
 }
-
+// önizleme: kaydedilmemiş ayarlarla, yalnızca sayfadaki önizlemede oynar (OBS'e gitmez)
+function uyOnizle() {
+  const f = $('uyCerceve'); if (!f || !f.contentWindow) return;
+  const T = JSON.parse(JSON.stringify(uyTaslakAl().tipler[uySekme])), D = uyTaslakAl();
+  const u = uySekme === 'ses'
+    ? { tur: 'ses', isim: 'izleyici_adi', ses: 'Hava korna', ikon: '📯', renk: '#53fc18', sesUrl: '/demo/overlay-files/sesler/hava-korna.ogg', sesSeviye: 0.8, enUzun: 4, ayar: T }
+    : Object.assign({ tur: uySekme, test: true, id: 'on' + Date.now().toString(36) }, UY_ORNEK[uySekme] || {});
+  if (u.tur !== 'ses' && T.mesajGizle) u.mesaj = '';
+  f.contentWindow.postMessage({ chatpark: 'uyariOnizle', u, taslak: T, sesli: uySesli, genelSes: D.genelSes }, location.origin);
+}
 // form değişiklikleri → taslak
 $('uyForm').addEventListener('input', e => {
   const el = e.target, T = uyTaslakAl().tipler[uySekme];
@@ -2570,6 +2668,14 @@ $('uyForm').addEventListener('click', e => {
   const kn = e.target.closest('[data-uy-konum]'); if (kn) { T.konum = kn.dataset.uyKonum; uyKirliYap(); uyFormCiz(T); return; }
   const yk = e.target.closest('[data-uy-yukle]'); if (yk) { uyDosyaHedef = yk.dataset.uyYukle; $('uyDosya').accept = yk.dataset.tur === 'ses' ? 'audio/*,.mp3,.wav,.ogg,.m4a' : 'image/*,video/webm,video/mp4,.gif,.webm,.mp4'; $('uyDosya').value = ''; $('uyDosya').click(); return; }
   const bs = e.target.closest('[data-uy-bosalt]'); if (bs) { T[bs.dataset.uyBosalt] = ''; uyKirliYap(); uyFormCiz(T); return; }
+  const dn = e.target.closest('[data-uy-dinle]'); if (dn) { try { uyDinleSes && uyDinleSes.pause(); } catch (_) { /* */ } uyDinleSes = new Audio(T[dn.dataset.uyDinle]); uyDinleSes.volume = Math.max(0, Math.min(1, Number(T.sesSeviye) || .6)); uyDinleSes.play().catch(() => {}); return; }
+  const bg = e.target.closest('[data-uy-baglanti]'); if (bg) {
+    const k = bg.dataset.uyBaglanti;
+    pencere('Bağlantı yapıştır', `<div class="bp-kutu"><label for="uyBagUrl">${k === 'ses' ? 'Ses dosyasının adresi' : 'Görselin ya da videonun adresi'}</label><input id="uyBagUrl" value="${esc(T[k] || '')}" placeholder="https://…" autocomplete="off" data-cevirme><small>${k === 'ses' ? 'mp3, wav, ogg' : 'png, jpg, gif, webp, webm, mp4'} bağlantısı.</small></div>`,
+      () => { const v = $('uyBagUrl').value.trim(); if (v && !/^(https?:\/\/|\/)/i.test(v)) { hataGoster('Bağlantı http:// ya da https:// ile başlamalı.'); return false; } T[k] = v; uyKirliYap(); uyFormCiz(T); }, false);
+    setTimeout(() => $('uyBagUrl') && $('uyBagUrl').focus(), 40);
+    return;
+  }
   const kt = e.target.closest('[data-uy-kutuphane]'); if (kt) return uyKutuphane(kt.dataset.uyKutuphane);
   if (e.target.closest('[data-uyv-ekle]')) { (T.varyantlar = T.varyantlar || []).push({ min: 10, metin: '', gorsel: '', ses: '', sure: '' }); uyKirliYap(); uyFormCiz(T); return; }
   const vs = e.target.closest('[data-uyv-sil]'); if (vs) { T.varyantlar.splice(+vs.dataset.uyvSil, 1); uyKirliYap(); uyFormCiz(T); return; }
@@ -2609,10 +2715,30 @@ function uyKaydet() {
   uyKirli = false; $('uyBekleyen').classList.add('gizli'); kaydedildiGoster();
 }
 $('uyKaydet').onclick = uyKaydet;
+$('uyTurler').addEventListener('click', e => {
+  const an = e.target.closest('[data-uy-tur-anahtar]');
+  if (an) { const c = an.querySelector('input'); if (e.target !== c) return; const T = uyTaslakAl().tipler[c.dataset.uyTurAcik]; T.acik = c.checked; uyKirliYap(); an.title = c.checked ? 'Bu uyarıyı kapat' : 'Bu uyarıyı aç'; return; }
+  const b = e.target.closest('[data-uy-sekme]'); if (!b || b.dataset.uySekme === uySekme) return;
+  uySekme = b.dataset.uySekme; uyTurlerCiz(); uyFormCiz(uyTaslakAl().tipler[uySekme]); $('uyForm').scrollTop = 0;
+});
+$('uyTurler').addEventListener('keydown', e => { const b = e.target.closest('[data-uy-sekme]'); if (b && (e.key === 'Enter' || e.key === ' ') && e.target === b) { e.preventDefault(); b.click(); } });
+$('uyOnizle').onclick = uyOnizle;
+$('uyYayinda').onclick = () => { if (uyKirli) uyKaydet(); setTimeout(() => gonder({ t: 'gameAction', id: 'uyarilar', action: 'test', data: uySekme }), 150); };
+$('uySesli').onclick = () => { uySesli = !uySesli; uyarilarCizArac(); };
+$('uyArka').addEventListener('click', e => { const b = e.target.closest('[data-uy-arka]'); if (!b) return; uyArka = b.dataset.uyArka; uyarilarCizArac(); });
+function uyarilarCizArac() {
+  $('uyOnizleme').dataset.arka = uyArka;
+  document.querySelectorAll('[data-uy-arka]').forEach(b => b.classList.toggle('secili', b.dataset.uyArka === uyArka));
+  $('uySesli').innerHTML = ikon(uySesli ? 'volume-2' : 'volume-x', 16); $('uySesli').setAttribute('aria-pressed', String(uySesli)); $('uySesli').classList.toggle('acik', uySesli);
+  $('uySesli').title = uySesli ? 'Önizlemede ses açık' : 'Önizlemede sesi çal';
+}
+$('uyAyri').onclick = () => {
+  const url = durum.overlayUrl + '/uyarilar';
+  pencere('Uyarıları ayrı kaynak olarak ekle', `<p class="aciklama">Bu adresi OBS'te 1920×1080 tarayıcı kaynağı olarak ekle. Ana Chatpark overlay'i zaten ekliyse gerek yok, uyarılar iki kez görünür.</p>
+    <div class="satir"><input id="uyUrl" readonly value="${esc(url)}" aria-label="Uyarılar adresi"><button class="kick-buton" id="uyKopyala">${ikon('copy', 15)}Kopyala</button></div>`, null, false, { tek: true });
+  $('uyKopyala').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(url); kaydedildiGoster('Kopyalandı'); };
+};
 $('uyAcik').onchange = e => gonder({ t: 'gameEnabled', id: 'uyarilar', enabled: e.target.checked });
-$('uySekmeler').onclick = e => { const b = e.target.closest('[data-uy-sekme]'); if (!b) return; uySekme = b.dataset.uySekme; uyarilarCiz(); };
-$('uyTest').onclick = e => { const b = e.target.closest('[data-uy-test]'); if (!b) return; if (uyKirli) uyKaydet(); setTimeout(() => gonder({ t: 'gameAction', id: 'uyarilar', action: 'test', data: b.dataset.uyTest }), 150); };
-$('uyKopyala').onclick = () => { navigator.clipboard && navigator.clipboard.writeText($('uyUrl').value); kaydedildiGoster(); };
 $('uyIce').onclick = () => { $('uyIceDosya').value = ''; $('uyIceDosya').click(); };
 $('uyIceDosya').onchange = e => {
   const f = e.target.files[0]; if (!f) return;
@@ -4140,18 +4266,18 @@ function saglikGuncelle(m) {
   const hedef = m.hedefFps || 0, fpsDusuk = hedef && s.fps < hedef * 0.9;
   const sorunlar = [], yz = n => n.toLocaleString('tr-TR', { maximumFractionDigits: 1 });
   if (m.yayin && m.yayin.yenidenBaglaniyor) sorunlar.push(['kotu', 'Yayın yeniden bağlanıyor: internet bağlantısı koptu']);
-  if (ag >= 5) sorunlar.push(['kotu', `Ağ: karelerin %${yz(ag)}'i düştü. İnternet yetmiyor, bit hızını düşür`]);
-  else if (ag >= 1) sorunlar.push(['dikkat', `Ağ: karelerin %${yz(ag)}'i düştü`]);
-  if (kodlayici >= 5) sorunlar.push(['kotu', `Kodlayıcı yetişemiyor (%${yz(kodlayici)} kare atlandı). Çözünürlüğü ya da ön ayarı düşür`]);
-  else if (kodlayici >= 1) sorunlar.push(['dikkat', `Kodlayıcı zorlanıyor (%${yz(kodlayici)} kare atlandı)`]);
-  if (cizim >= 5) sorunlar.push(['kotu', `Ekran kartı yetişemiyor (%${yz(cizim)} kare atlandı)`]);
-  else if (cizim >= 1) sorunlar.push(['dikkat', `Ekran kartı zorlanıyor (%${yz(cizim)} kare atlandı)`]);
+  if (ag >= 5) sorunlar.push(['kotu', `Ağ: kayıp kare %${yz(ag)}. İnternet yetmiyor, bit hızını düşür`]);
+  else if (ag >= 1) sorunlar.push(['dikkat', `Ağ: kayıp kare %${yz(ag)}`]);
+  if (kodlayici >= 5) sorunlar.push(['kotu', `Kodlayıcı yetişemiyor: atlanan kare %${yz(kodlayici)}. Çözünürlüğü ya da ön ayarı düşür`]);
+  else if (kodlayici >= 1) sorunlar.push(['dikkat', `Kodlayıcı zorlanıyor: atlanan kare %${yz(kodlayici)}`]);
+  if (cizim >= 5) sorunlar.push(['kotu', `Ekran kartı yetişemiyor: atlanan kare %${yz(cizim)}`]);
+  else if (cizim >= 1) sorunlar.push(['dikkat', `Ekran kartı zorlanıyor: atlanan kare %${yz(cizim)}`]);
   if (fpsDusuk) sorunlar.push(['dikkat', `Kare hızı ${Math.round(s.fps)}, hedef ${Math.round(hedef)}`]);
   if (s.cpu >= 90) sorunlar.push(['dikkat', `OBS işlemciyi %${Math.round(s.cpu)} kullanıyor`]);
   const seviye = sorunlar.some(x => x[0] === 'kotu') ? 'kotu' : sorunlar.length ? 'dikkat' : 'iyi';
   saglikSon = { seviye, sorunlar, yayinda, fps: s.fps, hedef, cpu: s.cpu, kbps, ag, kodlayici, cizim };
   // yayındayken durum kötüleşirse bir kez uyar (en fazla 2 dakikada bir)
-  if (yayinda && seviye === 'kotu' && simdi - saglikUyariZaman > 120000) { saglikUyariZaman = simdi; hataGoster('Yayın sağlığı: ' + sorunlar.find(x => x[0] === 'kotu')[1]); }
+  if (yayinda && seviye === 'kotu' && simdi - saglikUyariZaman > 120000) { saglikUyariZaman = simdi; hataGoster(sorunlar.find(x => x[0] === 'kotu')[1]); }
   saglikCiz();
 }
 function saglikCiz() {
