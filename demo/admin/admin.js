@@ -1439,7 +1439,7 @@ function sesPanosuCiz() {
       <div class="rozet ses-rozet ${dd[0]}">${dd[1]}</div>
       <div class="resim" ${sesKapak(x)}>${x.gorselUrl ? '' : `<span class="ses-emoji">${esc(x.ikon)}</span>`}</div>
       <button class="ses-kart-cal" title="Bilgisayarda dinle">${ikon('play', 18)}</button>
-      <div class="govde"><div class="ad">${esc(x.ad)}</div><div class="alt">${x.fiyat} ${birim}${x.bekleme ? ` · ${x.bekleme} sn bekleme` : ''}${sayfaModu() && x.abone ? ' · ⭐ abone' : ''}${sayfaModu() && x.kategori ? ` · ${esc(x.kategori)}` : ''}</div></div>
+      <div class="govde"><div class="ad"${x.paketId ? '' : ' data-cevirme'}>${esc(x.ad)}</div><div class="alt">${x.fiyat} ${birim}${x.bekleme ? ` · ${x.bekleme} sn bekleme` : ''}${sayfaModu() && x.abone ? ' · ⭐ abone' : ''}${sayfaModu() && x.kategori ? ` · ${esc(x.kategori)}` : ''}</div></div>
     </div>`;
   }).join('') : `<p class="bos-not">${ara ? 'Aramaya uyan ses yok.' : 'Henüz ses yok. Yukarıya ses dosyası sürükle ya da hazır seslerden ekle.'}</p>`;
   if (acikSes) sesDetayCiz();
@@ -1972,18 +1972,18 @@ $('gorselDosya').onchange = e => {
   const sade = t => String(t || '').toLocaleLowerCase('tr').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/ı/g, 'i');
   const SAYFALAR = [
     ['Oyunlar', 'grid-2x2', () => sayfaAc('oyunlar')],
-    ['OBS: sahneler, kaynaklar, ses, yayın', 'clapperboard', () => sayfaAc('obs')],
+    ['Stüdyo (OBS): sahneler, kaynaklar, ses mikseri, yayın', 'clapperboard', () => sayfaAc('obs'), 'kayıt geçiş efekti mikrofon'],
     ['Widget yerleşimi (OBS)', 'layout-dashboard', () => sayfaAc('obs')],
     ['Temalar', 'palette', () => sayfaAc('ekranlar')], ['Yayın ekranları', 'monitor-play', () => { tmSekme = 'ekranlar'; sayfaAc('ekranlar'); }],
     ['Yayıncı paneli', 'monitor', () => sayfaAc('panel')],
     ["Widget'lar", 'layout-grid', () => sayfaAc('widgetlar')],
-    ['Sohbet botu', 'bot', () => sayfaAc('sohbetbotu')],
+    ['Sohbet botu', 'bot', () => sayfaAc('sohbetbotu'), 'küfür argo link spam büyük harf emoji sembol koruma baskın ceza timeout'],
     ['Uyarılar', 'bell', () => sayfaAc('uyarilar')],
     ['Sadakat sistemi', 'crown', () => sayfaAc('sadakat')],
     ['Entegrasyonlar', 'plug', () => sayfaAc('entegrasyonlar')],
     ['Sohbet ve moderasyon', 'shield', () => sayfaAc('moderasyon')],
     ['Yayın başlığı ve kategori', 'pencil', () => yayinBilgisiAc()],
-    ['Telefonla kontrol', 'smartphone', () => sayfaAc('ayarlar', 'telefon')],
+    ['Telefonla kontrol', 'smartphone', () => sayfaAc('ayarlar', 'telefon'), 'kumanda qr mobil'],
     ['Yedekleme ve taşıma', 'history', () => sayfaAc('ayarlar', 'yedek')],
     ['Kurulum sihirbazı', 'sparkles', () => rehberAc()],
     ['Discord bildirimleri', 'webhook', () => sayfaAc('entegrasyonlar')],
@@ -1991,11 +1991,12 @@ $('gorselDosya').onchange = e => {
     ['StreamElements / Streamlabs bağış', 'hand-coins', () => sayfaAc('entegrasyonlar')],
     ['OBS bağlantısı', 'cable', () => sayfaAc('entegrasyonlar')],
     ['Mağaza', 'gift', () => { sdSekme = 'magaza'; sayfaAc('sadakat'); }],
-    ['Ses panosu', 'volume-2', () => sayfaAc('sesler')],
-    ['Kanal puanları', 'gem', () => sayfaAc('puanlar')],
+    ['Ses panosu', 'volume-2', () => sayfaAc('sesler'), 'ses yükle mp3 indir ses sayfası'],
+    ['Yayın sesi: yankı, sesler iki kez duyuluyor', 'headphones', () => { sayfaAc('sesler'); sesYonlendirPenceresi(); }, 'yanki echo hoparlör kulaklık obs izleme'],
+    ['Kanal puanları', 'gem', () => sayfaAc('puanlar'), 'ödül kick puan'],
     ['Hesap ve bot', 'user-round', () => sayfaAc('ayarlar', 'hesap')],
     ['Olay mesajları (abone, takip, raid)', 'zap', () => { botSekme = 'olaylar'; sayfaAc('sohbetbotu'); }],
-    ['Kısayollar', 'keyboard', () => sayfaAc('ayarlar', 'kisayol')],
+    ['Kısayollar', 'keyboard', () => sayfaAc('ayarlar', 'kisayol'), 'stream deck klavye slash komut'],
     ['Test modu', 'play', () => sayfaAc('ayarlar', 'test')],
     ['Ayarlar', 'settings', () => sayfaAc('ayarlar', 'genel')],
     ['Görünüm: renk, tema, yazı boyutu, menü', 'palette', () => sayfaAc('ayarlar', 'gorunum')],
@@ -2004,7 +2005,10 @@ $('gorselDosya').onchange = e => {
     ['Kayıtlar', 'scroll-text', () => sayfaAc('kayitlar')],
   ];
   let sonuclar = [], sec = 0;
-  const uyar = (q, ...t) => !q || t.some(x => sade(x).includes(q) || sade(cv(x)).includes(q));
+  // birden çok kelime yazılırsa her kelime alanlardan birinde geçmeli; Türkçe harfler olmadan da bulur (kufur → küfür)
+  const uyar = (q, ...t) => !q || q.split(/\s+/).every(k => t.some(x => x && (sade(x).includes(k) || sade(cv(x)).includes(k))));
+  // sıralama: adı aramayla başlayan en üstte, sonra adında geçen, sonra sadece açıklamada geçen
+  const puan = (q, ad) => { if (!q) return 0; const a = sade(ad), c = sade(cv(ad)); return a.startsWith(q) || c.startsWith(q) ? 0 : new RegExp('(^|\\s)' + q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).test(a + ' ' + c) ? 1 : a.includes(q) || c.includes(q) ? 2 : 3; };
   function ciz() {
     const q = sade(gir.value.trim());
     const oyunlar = (durum.games || []).filter(g => !g.widget && !g.gizli && uyar(q, g.name, g.tag)).slice(0, 6)
@@ -2013,8 +2017,11 @@ $('gorselDosya').onchange = e => {
       .map(w => ({ grup: "Widget'lar", ad: w.name, alt: w.enabled ? 'AÇIK' : '', ikon: w.ikon || 'layout-grid', git: () => (w.git ? w.git() : sayfaAc('oyun', w.id)) })) : [];
     const sesler = (durum.oduller?.sesler || []).filter(x => uyar(q, x.ad)).slice(0, q ? 6 : 4)
       .map(x => ({ grup: 'Sesler', ad: x.ad, alt: x.fiyat ? x.fiyat + ' kanal puanı' : '', emoji: x.ikon || '🔊', git: () => { sayfaAc('sesler'); sesDetayAc(x.id); } }));
-    const sayfalar = q ? SAYFALAR.filter(s => uyar(q, s[0])).map(([ad, ik, git]) => ({ grup: 'Ayarlar', ad, ikon: ik, git })) : [];
-    sonuclar = [...oyunlar, ...widgetlar, ...sesler, ...sayfalar]; sec = 0;
+    const sayfalar = q ? SAYFALAR.filter(s => uyar(q, s[0], s[3])).map(([ad, ik, git]) => ({ grup: 'Ayarlar', ad, ikon: ik, git })) : [];
+    // gruplar en iyi eşleşmesine göre sıralanır (eşitlikte önce sayfalar), grup içinde de en iyi eşleşen üstte
+    const gruplar = [sayfalar, oyunlar, widgetlar, sesler].map(l => l.map(x => ({ ...x, p: puan(q, x.ad) })).sort((a, b) => a.p - b.p)).filter(l => l.length);
+    gruplar.sort((a, b) => a[0].p - b[0].p);
+    sonuclar = gruplar.flat(); sec = 0;
     if (!sonuclar.length) { kutu.innerHTML = '<div class="as-bos">Sonuç bulunamadı</div>'; return; }
     let son = '', i = 0;
     kutu.innerHTML = sonuclar.map(r => {
@@ -3553,7 +3560,7 @@ function tfQrGoster(ac) {
 function telefonCiz() {
   const T = telefonDurum, el = $('telefonKart'); if (!el) return;
   el.innerHTML = `<h2>Telefonla kontrol</h2>
-    <p class="aciklama">Telefonunu kumanda gibi kullan: oyunları aç/kapat, tahmin ve anket düğmelerine bas, ses panosundan ses çal, OBS sahnesi değiştir, sohbete bot olarak yaz. Sadece aynı Wi-Fi'daki telefon bağlanabilir; internete hiçbir şey açılmaz.</p>
+    <p class="aciklama">Telefonunu kumanda gibi kullan: oyunları aç/kapat, tahmin ve anket düğmelerine bas, ses panosundan ses çal ya da yeni ses ekle, OBS sahnelerini ve kaynaklarını yönet, sohbete bot olarak yaz, / komutlarıyla moderasyon yap. Sadece aynı Wi-Fi'daki telefon bağlanabilir; internete hiçbir şey açılmaz.</p>
     <label class="anahtar"><input type="checkbox" id="tfAcik" ${T && T.acik ? 'checked' : ''}><span></span>Telefonla kontrolü aç</label>
     ${!T ? '<p class="aciklama">Yükleniyor…</p>' : !T.acik ? '' : T.hata ? `<div class="ent-sonuc hata">${ikon('circle-alert', 16)}<span>${esc(T.hata)}</span></div>` : !T.url ? `<div class="ent-sonuc hata">${ikon('circle-alert', 16)}<span>Bilgisayarın bir ev ağına (Wi-Fi ya da kablo) bağlı görünmüyor.</span></div>` : `
       <div class="tf-duzen${tfQrAcik ? ' acik' : ''}">
@@ -4047,7 +4054,7 @@ function pnListeCiz(tur) {
   }
   el.innerHTML = `<div class="pn-liste">${l.map(o => tur === 'olaylar'
     ? `<div class="pn-satir"><span class="pn-satir-ik olay-${esc(o.tip)}">${ikon(PN_OLAY_IK[o.tip] || 'bell', 15)}</span><div><b data-cevirme>${esc(o.ad)}</b><span>${esc(o.metin)}${o.test ? ' · test' : ''}</span></div><time>${pnZaman(o.zaman)}</time></div>`
-    : `<div class="pn-satir"><span class="pn-satir-ik denetim-${esc(o.islem)}">${ikon(o.islem === 'ban' ? 'ban' : o.islem === 'kaldir' ? 'shield-check' : o.islem === 'timeout' ? 'volume-x' : o.islem === 'sil' ? 'trash-2' : 'shield', 15)}</span><div><b data-cevirme>${esc(o.ad)}</b><span>${esc(SH_ISLEM_AD[o.islem] || o.islem)}${o.neden ? ' · ' + esc(o.neden) : ''} · ${esc(o.kim || '')}</span></div><time>${pnZaman(o.zaman)}</time></div>`).join('')}</div>`;
+    : `<div class="pn-satir"><span class="pn-satir-ik denetim-${esc(o.islem)}">${ikon(o.islem === 'ban' ? 'ban' : o.islem === 'kaldir' ? 'shield-check' : o.islem === 'timeout' ? 'volume-x' : o.islem === 'sil' ? 'trash-2' : 'shield', 15)}</span><div><b data-cevirme>${esc(o.ad)}</b><span><span>${esc(SH_ISLEM_AD[o.islem] || o.islem)}</span>${o.neden ? ' · <span>' + esc(o.neden) + '</span>' : ''} · <span>${esc(o.kim || '')}</span></span></div><time>${pnZaman(o.zaman)}</time></div>`).join('')}</div>`;
 }
 setInterval(() => { if (sayfa === 'panel') { pnListeCiz('olaylar'); pnListeCiz('denetim'); } }, 60000);
 

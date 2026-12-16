@@ -709,3 +709,16 @@ body.ayri-pencere #sayfa-panel .pn-izgara.tek .pn-m-sohbet > .pn-mod-govde { fle
 
 /* durum etiketleri hap biçiminde değil, diğer düğmelerle aynı köşelerde */
 .obs-rozet, .stu-alt, .stu-ipucu, .obs-st-durum .obs-d { border-radius: var(--r-s, 8px); }
+
+/* Uyarılar › Yerleşim seçenekleri dar sütuna sığsın (taşarsa alt satıra geçer) */
+.uy-yerlesim { flex-wrap: wrap; gap: 8px; }
+.yr-ust { width: 56px; height: 56px; } .yr-ust i { width: 38px; height: 26px; }
+.yr-yan { width: 70px; height: 36px; } .yr-yan i { width: 22px; height: 22px; }
+.yr-arka { width: 70px; height: 46px; }
+
+/* Çark › dilim satırı: dar sütunda tür seçimi ezilmesin, ağırlık alt satıra iner */
+.cark-liste { container-type: inline-size; }
+@container (max-width: 360px) {
+  .cark-satir { grid-template-columns: 30px minmax(0, 1fr) 54px 30px; grid-template-areas: "renk ana ana sil" "renk tur tur sil" "renk ag sans sil"; }
+  .cs-ag { gap: 4px; } .cs-ag input { width: 54px !important; flex: none; }
+}

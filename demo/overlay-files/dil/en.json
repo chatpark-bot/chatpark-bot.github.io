@@ -5062,5 +5062,12 @@
  "'yi seç. Chatpark simgesiyle tam ekran açılır.": ". It opens full screen with the Chatpark icon.",
  "Chat'e {a} yaz 🪂": "Type {a} in chat 🪂",
  "Uyarılar kapalı: ses alınınca sadece ses çalar, ekranda bir şey çıkmaz.": "Alerts are off: when a sound is redeemed it only plays, nothing shows on screen.",
- "Ekranda gösterme kapalı: ses alınınca sadece ses çalar.": "Showing on screen is off: when a sound is redeemed it only plays."
+ "Ekranda gösterme kapalı: ses alınınca sadece ses çalar.": "Showing on screen is off: when a sound is redeemed it only plays.",
+ "Telefonunu kumanda gibi kullan: oyunları aç/kapat, tahmin ve anket düğmelerine bas, ses panosundan ses çal ya da yeni ses ekle, OBS sahnelerini ve kaynaklarını yönet, sohbete bot olarak yaz, / komutlarıyla moderasyon yap. Sadece aynı Wi-Fi'daki telefon bağlanabilir; internete hiçbir şey açılmaz.": "Use your phone as a remote: start/stop games, press prediction and poll buttons, play or add sounds on the sound board, manage OBS scenes and sources, write to chat as the bot, moderate with / commands. Only a phone on the same Wi-Fi can connect; nothing is exposed to the internet.",
+ "Stüdyo (OBS): sahneler, kaynaklar, ses mikseri, yayın": "Studio (OBS): scenes, sources, audio mixer, stream",
+ "Yayın sesi: yankı, sesler iki kez duyuluyor": "Stream audio: echo, sounds heard twice",
+ "Sohbet botu sildi: {a}": "Deleted by chat bot: {a}",
+ "+{a} puan (yeni bakiye {b})": "+{a} points (new balance {b})",
+ "{a} puan (yeni bakiye {b})": "{a} points (new balance {b})",
+ "Telefondan": "From phone"
 }
