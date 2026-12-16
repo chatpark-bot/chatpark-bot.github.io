@@ -169,6 +169,8 @@ Chatpark.register('uyarilar', function (api) {
     @keyframes uyMektup { to { transform: translateY(-62%); z-index: 6; } }
     .uy-zarf .mektup .uy-m { color: #2b2230 !important; text-shadow: none !important; font-size: min(var(--boy), 40px) !important; --yazi-gecik: 1.5s; }
     .uy-zarf .mektup .uy-k { color: #5a4a40 !important; }
+    /* açık renkli kağıt/balon zeminlerde isim (alt renk) okunur kalsın */
+    .uy-zarf .mektup .uy-v, .uy-balonlar .afis .uy-v { color: color-mix(in srgb, var(--vurgu, #8b5cf6) 40%, #1b1530) !important; }
     /* Hazine sandığı */
     .uy-sandik { position: relative; width: 340px; height: 260px; margin-top: 40px; }
     .uy-sandik .isik { position: absolute; left: 50%; top: 40%; width: 640px; height: 640px; margin: -320px 0 0 -320px; border-radius: 50%; background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--vurgu) 55%, #fff6c8) 0 8deg, transparent 8deg 22deg); -webkit-mask: radial-gradient(closest-side, #000 20%, transparent); mask: radial-gradient(closest-side, #000 20%, transparent); opacity: 0; animation: uyIsikAc .5s 1s ease-out forwards, uyDon 9s linear infinite; }

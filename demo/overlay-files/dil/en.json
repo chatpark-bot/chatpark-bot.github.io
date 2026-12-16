@@ -5059,5 +5059,8 @@
  "/unban kullanıcı": "/unban user",
  "/untimeout kullanıcı": "/untimeout user",
  "OBS bağlantı ayarları": "OBS connection settings",
- "'yi seç. Chatpark simgesiyle tam ekran açılır.": ". It opens full screen with the Chatpark icon."
+ "'yi seç. Chatpark simgesiyle tam ekran açılır.": ". It opens full screen with the Chatpark icon.",
+ "Chat'e {a} yaz 🪂": "Type {a} in chat 🪂",
+ "Uyarılar kapalı: ses alınınca sadece ses çalar, ekranda bir şey çıkmaz.": "Alerts are off: when a sound is redeemed it only plays, nothing shows on screen.",
+ "Ekranda gösterme kapalı: ses alınınca sadece ses çalar.": "Showing on screen is off: when a sound is redeemed it only plays."
 }

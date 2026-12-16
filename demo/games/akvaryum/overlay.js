@@ -49,7 +49,7 @@ Chatpark.register('akvaryum', function (api) {
   }
   function zeminCiz(ctx) {
     if (S.zemin === false) return;
-    const u = ust(), op = Math.max(0, Math.min(1, (Number(S.zeminOpak) ?? 55) / 100));
+    const u = ust(), op = Math.max(0, Math.min(1, (Number.isFinite(Number(S.zeminOpak)) && S.zeminOpak !== "" && S.zeminOpak != null ? Number(S.zeminOpak) : 55) / 100));
     ctx.save(); ctx.globalAlpha = op;
     const g = ctx.createLinearGradient(0, u, 0, H); g.addColorStop(0, 'rgba(40,120,190,.55)'); g.addColorStop(1, 'rgba(8,40,80,.9)');
     ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(0, u + 10);

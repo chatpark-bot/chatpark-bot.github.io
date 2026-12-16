@@ -4214,7 +4214,7 @@ function pnEkranCiz() {
   el.dataset.imza = imza;
   el.innerHTML = `<div class="pn-ekran">
     <div class="pn-ekran-bolum"><span>${ikon('clapperboard', 13)}Sahneler</span>${bagli ? `<small>${sahneler.length}</small>` : `<button type="button" class="pn-bolum-d" data-obs="ayar" title="Sahneleri görmek için OBS'e bağlan">${ikon('plug', 13)}Bağlan</button>`}</div>
-    ${bagli ? `<div class="pn-sahne-izgara">${sahneler.map(x => `<button type="button" class="pn-sahne-dugme${x === ob.aktif && !(a && o.obsKurulu) ? ' acik' : ''}" data-pn-sahne="${esc(x)}" title="${esc(x)} sahnesine geç · sağ tık: diğer işlemler" data-cevirme><span>${esc(x)}</span>${x === ob.aktif ? '<i class="pn-canli" title="Ekranda"></i>' : ''}</button>`).join('')}
+    ${bagli ? `<div class="pn-sahne-izgara">${sahneler.map(x => `<button type="button" class="pn-sahne-dugme${x === ob.aktif && !(a && o.obsKurulu) ? ' acik' : ''}" data-pn-sahne="${esc(x)}" title="${esc(x)} sahnesine geç · sağ tık: diğer işlemler"><span data-cevirme>${esc(x)}</span>${x === ob.aktif ? '<i class="pn-canli" title="Ekranda"></i>' : ''}</button>`).join('')}
       <button type="button" class="pn-sahne-dugme pn-sahne-yeni" data-obs="sahneEkle" title="OBS'te yeni sahne oluştur">${ikon('plus', 14)}<span>Yeni sahne</span></button></div>`
     : ''}
     <div class="pn-ekran-bolum"><span>${ikon('monitor-play', 13)}Chatpark ekranları</span>${o.obsKurulu ? `<button type="button" class="pn-bolum-d" data-pn-ekran="obsKur" title="OBS sahnelerini yenile" aria-label="OBS sahnelerini yenile">${ikon('layers', 13)}</button>` : ''}<button type="button" class="pn-bolum-d" data-git="ekranlar" title="Ekranları düzenle" aria-label="Ekranları düzenle">${ikon('pencil', 13)}</button></div>
@@ -4654,7 +4654,7 @@ function obsStudyoCiz() {
   const imza = JSON.stringify([o.sahneler, o.aktif, secili, k.map(x => [x.id, x.ad, x.tur, x.acik, x.kilitli, x.cp]), o.gecisler, o.gecis, o.gecisSure, o.gecisSabit]);
   if (kok.dataset.imza !== imza) {
     kok.dataset.imza = imza;
-    $('obsDSahne').innerHTML = (o.sahneler || []).map(sa => `<div class="obs-satir${sa === o.aktif ? ' aktif' : ''}${sa === secili ? ' secili' : ''}" data-obs-st-sahne="${esc(sa)}" role="button" tabindex="0" title="${esc(sa)} sahnesine geç" data-cevirme><span>${esc(sa)}</span>${sa === o.aktif ? '<i class="obs-canli-nokta" title="Ekranda"></i>' : ''}</div>`).join('') || '<div class="obs-dock-bos">Sahne yok</div>';
+    $('obsDSahne').innerHTML = (o.sahneler || []).map(sa => `<div class="obs-satir${sa === o.aktif ? ' aktif' : ''}${sa === secili ? ' secili' : ''}" data-obs-st-sahne="${esc(sa)}" role="button" tabindex="0" title="${esc(sa)} sahnesine geç"><span data-cevirme>${esc(sa)}</span>${sa === o.aktif ? '<i class="obs-canli-nokta" title="Ekranda"></i>' : ''}</div>`).join('') || '<div class="obs-dock-bos">Sahne yok</div>';
     $('obsDKaynak').innerHTML = k.map(x => `<div class="obs-satir${obsSec && obsSec.id === x.id ? ' secili' : ''}${x.acik ? '' : ' kapali'}${x.cp ? ' cp' : ''}" data-obs-kaynak-sec="${x.id}" role="button" tabindex="0" title="Seç · çift tıkla: özellikler">
         ${ikon(OBS_TUR_IK[x.tur] || OBS_TUR_IK[String(x.tur || '').replace(/_v\d+$/, '')] || 'layers', 14)}<span data-cevirme>${esc(x.ad)}</span>
         <button type="button" class="obs-st-ik" data-obs-kaynak="${x.id}" data-acik="${x.acik ? 1 : 0}" title="${x.acik ? 'Gizle' : 'Göster'}" aria-label="${esc(x.ad)}: ${x.acik ? 'gizle' : 'göster'}">${ikon(x.acik ? 'eye' : 'eye-off', 14)}</button>
