@@ -736,7 +736,7 @@ function skorCiz(g) {
     : '<tr><td colspan="3" class="aciklama">Henüz skor yok.</td></tr>';
 }
 
-function gorunur(f, ayar) { return !f.when || ayar[f.when[0]] === f.when[1]; }
+function gorunur(f, ayar) { return !f.when || (Array.isArray(f.when[1]) ? f.when[1].includes(ayar[f.when[0]]) : ayar[f.when[0]] === f.when[1]); }
 
 function aksiyonCiz(g) {
   $('oyunAksiyonlar').innerHTML = g.actions.filter(a => !a.gizli && gorunur(a, g.settings) && (!a.enAzSecenek || String(g.settings.secenekler || '').split('\n').filter(x => x.trim()).length >= a.enAzSecenek)).map(a =>
@@ -759,10 +759,13 @@ function alanHtml(g, f) {
 
   if (f.type === 'baslik') return `<h3 class="alan-baslik">${esc(f.label)}</h3>`;
   // Streamlabs tarzı tema seçici: her seçenek kendi küçük önizlemesiyle; seçince temanın renk paketi de uygulanır
+  // Stil seçici: sayfada yalnız seçili stil durur; Değiştir'e basınca kategorili galeri penceresi açılır
   if (f.type === 'stilsec') {
-    return `<div class="ayar genis"><label class="ad">${esc(f.label)}</label><div class="stil-izgara" data-stil-key="${f.key}">` +
-      f.options.map((o, i) => `<button type="button" class="stil-kart${o.value === v ? ' secili' : ''}" data-deger="${esc(o.value)}" data-i="${i}" aria-pressed="${o.value === v}">
-        <span class="stil-onizleme">${o.ornek || ''}</span><span class="stil-ad">${o.value === v ? ikon('check', 13) : ''}${esc(o.label)}</span></button>`).join('') + `</div>${yardim}</div>`;
+    const o = f.options.find(x => x.value === v) || f.options[0];
+    return `<div class="ayar genis stil-sec-satir"><label class="ad">${esc(f.label)}</label>
+      <div class="stil-secili"><button type="button" class="stil-secili-on" data-stil-ac="${f.key}" title="Stili değiştir" aria-label="Stili değiştir"><span class="stil-onizleme">${o.ornek || ''}</span></button>
+        <div class="stil-secili-bilgi"><b>${esc(o.label)}</b><span>${f.options.length} stil var</span></div>
+        <button type="button" class="kucuk-buton" data-stil-ac="${f.key}">${ikon('layout-grid', 14)}Değiştir</button></div>${yardim}</div>`;
   }
   if (f.type === 'tema') {
     return `<div class="tema-izgara" data-tema-key="${f.key}">` +
@@ -802,6 +805,27 @@ function alanHtml(g, f) {
   else if (f.type === 'color') input = `<div class="renk-sec"><input type="color" data-key="${f.key}" value="${esc(v)}"><code>${esc(v)}</code></div>`;
   else input = `<input type="text" data-key="${f.key}" value="${esc(v ?? '')}">`;
   return `<div class="ayar"><label class="ad">${esc(f.label)}${sifirla}</label>${input}${yardim}</div>`;
+}
+
+// stil galerisi: kategoriler (seçeneklerde 'kat' varsa) ve küçük önizleme kartları
+let stilKat = {};
+function stilSec(key, i) {
+  const g = oyun(), f = g && g.schema.find(x => x.key === key), o = f && f.options[i]; if (!o) return;
+  // başka temanın paketinden kalan değerler (ör. neon parıltısı) varsayılana döner, sonra seçilen paket uygulanır
+  const sifir = {}; f.options.forEach(x => Object.keys(x.paket || {}).forEach(k => { sifir[k] = g.defaults[k]; }));
+  ayarGonder({ ...sifir, [key]: o.value, ...(o.paket || {}) }, true);
+}
+function stilGalerisi(key) {
+  const g = oyun(), f = g && g.schema.find(x => x.key === key); if (!f) return;
+  const v = g.settings[key], katlar = [...new Set(f.options.map(o => o.kat).filter(Boolean))];
+  const su = stilKat[g.id + key] && katlar.includes(stilKat[g.id + key]) ? stilKat[g.id + key] : 'hepsi';
+  const kartlar = kat => f.options.map((o, i) => (kat === 'hepsi' || o.kat === kat) ? `<button type="button" class="stil-kart${o.value === v ? ' secili' : ''}" data-stil-i="${i}" aria-pressed="${o.value === v}">
+      <span class="stil-onizleme">${o.ornek || ''}</span><span class="stil-ad">${o.value === v ? ikon('check', 13) : ''}${esc(o.label)}</span></button>` : '').join('');
+  pencere(f.label === 'Stil' ? 'Stil seç' : f.label, `${katlar.length > 1 ? `<div class="secim kucuk stil-katlar" id="stilKatlar">${[['hepsi', 'Hepsi'], ...katlar.map(k => [k, k])].map(([k, a]) => `<button type="button" data-kat="${esc(k)}" class="${k === su ? 'secili' : ''}">${esc(a)}</button>`).join('')}</div>` : ''}
+    <div class="stil-izgara stil-galeri" id="stilGaleri">${kartlar(su)}</div>`, null, false, { tamam: 'Kapat', sinif: 'stil-pencere' });
+  const izg = $('stilGaleri');
+  izg.onclick = e => { const k = e.target.closest('[data-stil-i]'); if (!k) return; stilSec(key, +k.dataset.stilI); $('botPerde').classList.add('gizli'); };
+  if ($('stilKatlar')) $('stilKatlar').onclick = e => { const b = e.target.closest('[data-kat]'); if (!b) return; stilKat[g.id + key] = b.dataset.kat; $('stilKatlar').querySelectorAll('button').forEach(x => x.classList.toggle('secili', x === b)); izg.innerHTML = kartlar(b.dataset.kat); };
 }
 
 function oyunSayfasi(id) {
@@ -990,15 +1014,7 @@ $('oyunAyarlar').addEventListener('click', e => {
   const g = oyun(); if (!g) return;
   const sif = e.target.closest('[data-sifirla]');
   if (sif) { e.preventDefault(); ayarGonder({ [sif.dataset.sifirla]: g.defaults[sif.dataset.sifirla] }, true); return; }
-  const sk = e.target.closest('.stil-kart');
-  if (sk) {
-    const izg = sk.closest('[data-stil-key]'), key = izg.dataset.stilKey, g = oyun();
-    const f = g && g.schema.find(x => x.key === key), o = f && f.options[+sk.dataset.i];
-    // başka temanın paketinden kalan değerler (ör. neon parıltısı) varsayılana döner, sonra seçilen paket uygulanır
-    const sifir = {}; if (o) f.options.forEach(x => Object.keys(x.paket || {}).forEach(k => { sifir[k] = g.defaults[k]; }));
-    if (o) ayarGonder({ ...sifir, [key]: o.value, ...(o.paket || {}) }, true);
-    return;
-  }
+  const sa = e.target.closest('[data-stil-ac]'); if (sa) { stilGalerisi(sa.dataset.stilAc); return; }
   const ts = e.target.closest('[data-tarih-sil]'); if (ts) { ayarGonder({ [ts.dataset.tarihSil]: '' }, true); return; }
   const kart = e.target.closest('.tema-kart');
   if (kart) {
