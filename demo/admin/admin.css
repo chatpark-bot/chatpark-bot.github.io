@@ -10,14 +10,16 @@
 @font-face { font-family: "Inter"; font-weight: 100 900; font-display: swap; src: url(fonts/inter-latin-wght-normal.woff2) format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 
 :root {
-  --bg: #0b0d14; --zemin2: #0f121b;
-  --panel: #131722; --panel2: #1a1f2d; --panel3: #222838;
-  --cizgi: #252b3b; --cizgi2: #323a4f;
+  --bg: #141518; --zemin2: #17181b;
+  --panel: #1b1c20; --panel2: #232429; --panel3: #2c2d33;
+  --cizgi: #26272c; --cizgi2: #34353c;
+  --kabuk: #0e0f11; --kabuk-cizgi: #1e1f23; --kabuk-koyu: #0a0b0c;
+  --vurgu-rgb: 255, 204, 61; --vurgu-yazi: #14110a; --kick-rgb: 83, 252, 24; --kick-yazi: #0b0d14;
   --yazi: #eceff6; --yazi2: #c3c9d8; --soluk: #8790a6; --soluk2: #5f677d;
   --vurgu: #ffcc3d; --vurgu-koyu: #f2b705; --vurgu-ac: rgba(255, 204, 61, .12);
   --gok: #4cc2ff; --basari: #3ddc84; --tehlike: #ff5c6c; --uyari: #ffb547;
   --kick: #53fc18; --kick-koyu: #45d914;
-  --r-s: 8px; --r-m: 12px; --r-l: 16px;
+  --r-s: 6px; --r-m: 8px; --r-l: 12px;
   --golge: 0 1px 0 rgba(255,255,255,.03) inset, 0 8px 24px rgba(0,0,0,.28);
   --gecis: 160ms cubic-bezier(.2, .7, .3, 1);
   --yazi-tipi: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
@@ -74,8 +76,8 @@ code { font: 12px ui-monospace, "Cascadia Mono", Consolas, monospace; background
 
 /* ---------- form elemanları ---------- */
 input:not([type]), input[type=text], input[type=number], input[type=password], input[type=search], select {
-  flex: 1; min-width: 120px; width: 100%; background: var(--bg); border: 1px solid var(--cizgi); color: var(--yazi);
-  padding: 9px 12px; border-radius: var(--r-s); font: inherit; outline: none; transition: border-color var(--gecis), box-shadow var(--gecis);
+  flex: 1; min-width: 120px; width: 100%; background: var(--kabuk-koyu); border: 1px solid rgba(255, 255, 255, .09); color: var(--yazi);
+  padding: 6px 10px; border-radius: var(--r-s); font: inherit; font-size: 13px; outline: none; transition: border-color var(--gecis), box-shadow var(--gecis);
 }
 .satir input { width: auto; }
 input:hover, select:hover { border-color: var(--cizgi2); }
@@ -89,11 +91,11 @@ select { cursor: pointer; appearance: none; padding-right: 34px;
   background-repeat: no-repeat; background-position: right 12px center; }
 button {
   display: inline-flex; align-items: center; justify-content: center; gap: 7px;
-  background: var(--panel2); color: var(--yazi); border: 1px solid var(--cizgi2);
-  padding: 8px 14px; border-radius: var(--r-s); font: inherit; font-weight: 600; cursor: pointer;
+  background: rgba(255, 255, 255, .07); color: var(--yazi); border: 1px solid rgba(255, 255, 255, .04);
+  padding: 5px 12px; border-radius: var(--r-s); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
   transition: background var(--gecis), border-color var(--gecis), transform 80ms, color var(--gecis);
 }
-button:hover { background: var(--panel3); border-color: #3d4660; }
+button:hover { background: rgba(255, 255, 255, .11); border-color: rgba(255, 255, 255, .06); }
 button:active { transform: scale(.98); }
 button:disabled { opacity: .45; cursor: not-allowed; transform: none; }
 button.birincil { background: var(--vurgu); color: #17130a; border-color: var(--vurgu); }
