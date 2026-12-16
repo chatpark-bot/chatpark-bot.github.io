@@ -303,7 +303,7 @@ $('kisayolListe').addEventListener('keydown', e => {
 $('kisayolListe').addEventListener('focusin', e => { if (e.target.classList.contains('tus')) e.target.value = 'Tuşa bas…'; });
 $('kisayolListe').addEventListener('focusout', e => { if (e.target.classList.contains('tus')) setTimeout(kisayolCiz, 50); });
 $('kisayolEkle').onclick = () => { const l = kisayolTopla(); l.push({ tus: 'Ctrl+Alt+' + (l.length + 1), oyun: 'aktif', aksiyon: 'ana' }); kisayolGonder(l); kisayolCiz(); };
-$('kisayolAnahtar').onclick = () => { if (confirm('Stream Deck\'e eklediğin eski adresler çalışmayı bırakacak. Yenilensin mi?')) gonder({ t: 'kisayolAnahtarYenile' }); };
+$('kisayolAnahtar').onclick = async () => { if (await onay('Stream Deck\'e eklediğin eski adresler çalışmayı bırakacak. Yenilensin mi?')) gonder({ t: 'kisayolAnahtarYenile' }); };
 $('deckListe').addEventListener('click', e => {
   const b = e.target.closest('.deck-kopya'); if (!b) return;
   navigator.clipboard.writeText(b.dataset.url).catch(() => {}); b.innerHTML = ikon('check', 13); setTimeout(() => b.innerHTML = ikon('copy', 13), 1200);
@@ -527,7 +527,7 @@ acilisCiz();
 $('kaGiris').onclick = kickGiris;
 $('uyariGiris').onclick = () => { if ((durum.kickAuth || {}).loggedIn) sayfaAc('ayarlar', 'hesap'); else kickGiris(); };
 $('kaBot').onchange = e => gonder({ t: 'kickAuthSave', botAktif: e.target.checked });
-$('kaCikis').onclick = () => { if (confirm('Kick hesabından çıkış yapılsın mı? Bot chat\'e yazmayı bırakır.')) gonder({ t: 'kickLogout' }); };
+$('kaCikis').onclick = async () => { if (await onay('Kick hesabından çıkış yapılsın mı? Bot chat\'e yazmayı bırakır.')) gonder({ t: 'kickLogout' }); };
 $('kaYeniden').onclick = () => { const k = durum.kickAuth || {}; if (k.kanal) gonder({ t: 'connect', channel: k.kanal, chatroomId: '', pusherKey: '' }); };
 $('kaTest').onclick = () => gonder({ t: 'kickTest', text: 'Chatpark bağlı ve çalışıyor.' });
 
@@ -789,10 +789,10 @@ function uyariGoster(u) {
 }
 $('uyariPerde').addEventListener('click', e => { if (e.target.id === 'uyariPerde') $('uyariPerde').classList.add('gizli'); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('uyariPerde').classList.add('gizli'); });
-$('oyunAksiyonlar').addEventListener('click', e => {
+$('oyunAksiyonlar').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.link) { window.open(location.origin + b.dataset.link, '_blank'); return; }
-  if (b.dataset.onay && !confirm(b.dataset.onay)) return;
+  if (b.dataset.onay && !await onay(b.dataset.onay)) return;
   gonder({ t: 'gameAction', id: seciliOyun, action: b.dataset.aksiyon });
 });
 
@@ -872,7 +872,7 @@ $('ayarDosya').onchange = async e => {
   try {
     const j = JSON.parse(await dosya.text());
     const ayarlar = j.ayarlar || j;
-    if (j.oyun && j.oyun !== seciliOyun && !confirm(`Bu dosya "${j.oyun}" oyununa ait. Yine de içe aktarılsın mı?`)) return;
+    if (j.oyun && j.oyun !== seciliOyun && !await onay(`Bu dosya "${j.oyun}" oyununa ait. Yine de içe aktarılsın mı?`)) return;
     gonder({ t: 'gameSettingsImport', id: seciliOyun, settings: ayarlar });
     kaydedildiGoster();
   } catch (err) { hataGoster('Dosya okunamadı: ' + err.message); }
@@ -885,8 +885,8 @@ document.addEventListener('keydown', e => {
   if (!id) return;
   e.preventDefault(); gonder({ t: 'gameSettingsUndo', id });
 });
-$('ayarSifirla').onclick = () => {
-  if (confirm('Bu oyunun bütün ayarları varsayılana dönecek (skorlar silinmez). Emin misin?')) gonder({ t: 'gameSettingsReset', id: seciliOyun });
+$('ayarSifirla').onclick = async () => {
+  if (await onay('Bu oyunun bütün ayarları varsayılana dönecek (skorlar silinmez). Emin misin?')) gonder({ t: 'gameSettingsReset', id: seciliOyun });
 };
 
 // ---------- Kayıtlar ----------
@@ -919,7 +919,7 @@ function guncellemeCiz(g) {
   $('guncelDenetle').disabled = g.durum === 'yok' || g.durum === 'denetleniyor' || g.durum === 'iniyor';
 }
 $('guncelDenetle').onclick = () => gonder({ t: 'guncellemeDenetle' });
-$('guncelKur').onclick = () => { if (confirm('Chatpark kapanıp yeni sürüm kurulacak, ardından kendiliğinden açılacak. Yayındaysan oyun birkaç saniye duracak. Devam edilsin mi?')) gonder({ t: 'guncellemeKur' }); };
+$('guncelKur').onclick = async () => { if (await onay('Chatpark kapanıp yeni sürüm kurulacak, ardından kendiliğinden açılacak. Yayındaysan oyun birkaç saniye duracak. Devam edilsin mi?')) gonder({ t: 'guncellemeKur' }); };
 $('guncelHap').onclick = () => sayfaAc('ayarlar', 'genel');
 
 // =====================================================================
@@ -1205,7 +1205,7 @@ function sesSecimAc(ilk) { sesSecim = new Set(ilk ? [ilk] : []); sesPanosuCiz();
 function sesSecimKapat() { sesSecim = null; sesPanosuCiz(); }
 function sesTopluGonder(islem, deger) { gonder({ t: 'odulSesToplu', ids: [...sesSecim], islem, deger }); }
 $('sesSecDugme').onclick = () => sesSecimAc();
-$('sesToplu').addEventListener('click', e => {
+$('sesToplu').addEventListener('click', async e => {
   const b = e.target.closest('[data-st]'); if (!b || b.disabled || !sesSecim) return;
   const O = durum.oduller, n = sesSecim.size, sec = O.sesler.filter(x => sesSecim.has(x.id));
   const st = b.dataset.st;
@@ -1224,7 +1224,7 @@ $('sesToplu').addEventListener('click', e => {
   if (st === 'abone') { const hepsi = sec.every(x => x.abone); sesTopluGonder(hepsi ? 'herkes' : 'abone'); kaydedildiGoster(hepsi ? `${n} ses herkese açıldı` : `${n} ses yalnızca abonelere açık`); return; }
   if (st === 'ac' || st === 'kapat') { sesTopluGonder(st); kaydedildiGoster(sayfaModu() ? (st === 'ac' ? `${n} ses sayfada gösteriliyor` : `${n} ses sayfada gizlendi`) : st === 'ac' ? `${n} ses Kick marketine ekleniyor` : `${n} ses Kick marketinden kaldırılıyor`); return; }
   if (st === 'sil') {
-    if (!confirm(sayfaModu() ? `${n} ses silinsin mi? Ses sayfasından da kalkarlar. Bu geri alınamaz.` : `${n} ses silinsin mi? Kick marketinden de kaldırılırlar. Bu geri alınamaz.`)) return;
+    if (!await onay(sayfaModu() ? `${n} ses silinsin mi? Ses sayfasından da kalkarlar. Bu geri alınamaz.` : `${n} ses silinsin mi? Kick marketinden de kaldırılırlar. Bu geri alınamaz.`)) return;
     sesTopluGonder('sil'); sesSecimKapat(); kaydedildiGoster(`${n} ses silindi`);
   }
 });
@@ -1292,7 +1292,7 @@ $('sesDetay').addEventListener('change', e => {
   gonder({ t: 'odulSesGuncelle', id: acikSes, [alan]: e.target.type === 'checkbox' ? e.target.checked : (e.target.type === 'number' || e.target.type === 'range') ? Number(e.target.value) : e.target.value });
 });
 $('sesDetay').addEventListener('input', e => { if (e.target.dataset.alan === 'ses') { const b = $('sesDetay').querySelector('.sd-deger'); if (b) b.textContent = '%' + Math.round(e.target.value * 100); } });
-$('sesDetay').addEventListener('click', e => {
+$('sesDetay').addEventListener('click', async e => {
   if (e.target.closest('#sesGeri')) { sesDetayKapat(); return; }
   const b = e.target.closest('[data-eylem]'); if (!b || !acikSes) return;
   const x = (durum.oduller.sesler || []).find(y => y.id === acikSes); if (!x) return;
@@ -1301,7 +1301,7 @@ $('sesDetay').addEventListener('click', e => {
   if (ey === 'dene') gonder({ t: 'odulSesDene', id: x.id });
   if (ey === 'gorsel') { gorselHedef = x.id; $('gorselDosya').click(); }
   if (ey === 'gorselSil') gonder({ t: 'odulSesGorselSil', id: x.id });
-  if (ey === 'sil' && confirm(sayfaModu() ? `"${x.ad}" silinsin mi? Ses sayfasından da kalkar.` : `"${x.ad}" silinsin mi? Kick'teki ödülü de kaldırılır.`)) { gonder({ t: 'odulSesSil', id: x.id }); sesDetayKapat(); }
+  if (ey === 'sil' && await onay(sayfaModu() ? `"${x.ad}" silinsin mi? Ses sayfasından da kalkar.` : `"${x.ad}" silinsin mi? Kick'teki ödülü de kaldırılır.`)) { gonder({ t: 'odulSesSil', id: x.id }); sesDetayKapat(); }
 });
 const sesKategorileri = () => [...new Set(((durum.oduller || {}).sesler || []).map(x => x.kategori).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'tr'));
 
@@ -1555,11 +1555,11 @@ function ssAyarDegisti(e) {
   if (id === 'ssKisi') return ssGonder({ kisiBekleme: v });
 }
 const ssGonder = m => gonder({ t: 'sesSayfaAyar', ...m });
-$('sesSayfaKart').addEventListener('change', e => {
+$('sesSayfaKart').addEventListener('change', async e => {
   const id = e.target.id;
   if (id === 'ssAcik') {
-    if (e.target.checked && !confirm('Ses sayfası açılsın mı?\n\nKick marketindeki ses ödülleri kaldırılır, yerine Ses puanı ödülü eklenir. Bekleyen ses alımları iade edilir. İstediğin zaman geri kapatabilirsin.')) { e.target.checked = false; return; }
-    if (!e.target.checked && !confirm('Ses sayfası kapatılsın mı?\n\nSayfa izleyicilere kapanır, Ses puanı ödülleri Kick marketinden kalkar ve sesler yeniden tek tek ödül olur. İzleyicilerin Ses puanları silinmez.')) { e.target.checked = true; return; }
+    if (e.target.checked && !await onay('Ses sayfası açılsın mı?\n\nKick marketindeki ses ödülleri kaldırılır, yerine Ses puanı ödülü eklenir. Bekleyen ses alımları iade edilir. İstediğin zaman geri kapatabilirsin.')) { e.target.checked = false; return; }
+    if (!e.target.checked && !await onay('Ses sayfası kapatılsın mı?\n\nSayfa izleyicilere kapanır, Ses puanı ödülleri Kick marketinden kalkar ve sesler yeniden tek tek ödül olur. İzleyicilerin Ses puanları silinmez.')) { e.target.checked = true; return; }
     ssGonder({ acik: e.target.checked });
   }
 });
@@ -2021,13 +2021,13 @@ function komutlarCiz() {
   const ara = $('komutAra'); ara.oninput = () => { komutAra = ara.value; const pos = ara.selectionStart; komutlarCiz(); const y = $('komutAra'); y.focus(); y.setSelectionRange(pos, pos); };
   if ($('komutEkle')) $('komutEkle').onclick = () => komutPenceresi(null);
 }
-$('botIcerik').addEventListener('click', e => {
+$('botIcerik').addEventListener('click', async e => {
   const alt = e.target.closest('[data-komut-alt]'); if (alt) { komutAlt = alt.dataset.komutAlt; komutAra = ''; komutlarCiz(); return; }
   const d = e.target.closest('[data-komut-duzenle]'); if (d) return komutPenceresi((bot().komutlar || []).find(k => k.id === d.dataset.komutDuzenle));
-  const sl = e.target.closest('[data-komut-sil]'); if (sl) { const k = (bot().komutlar || []).find(x => x.id === sl.dataset.komutSil); if (k && confirm(`${k.komut} komutu silinsin mi?`)) islemGonder({ islem: 'komutSil', id: k.id }); return; }
+  const sl = e.target.closest('[data-komut-sil]'); if (sl) { const k = (bot().komutlar || []).find(x => x.id === sl.dataset.komutSil); if (k && await onay(`${k.komut} komutu silinsin mi?`)) islemGonder({ islem: 'komutSil', id: k.id }); return; }
   const vd = e.target.closest('[data-varsayilan-duzenle]'); if (vd) return varsayilanPenceresi((bot().varsayilan || []).find(k => k.id === vd.dataset.varsayilanDuzenle));
   const zd = e.target.closest('[data-zaman-duzenle]'); if (zd) return zamanPenceresi((bot().zamanlayicilar || []).find(z => z.id === zd.dataset.zamanDuzenle));
-  const zs = e.target.closest('[data-zaman-sil]'); if (zs) { if (confirm('Bu zamanlayıcı silinsin mi?')) islemGonder({ islem: 'zamanSil', id: zs.dataset.zamanSil }); return; }
+  const zs = e.target.closest('[data-zaman-sil]'); if (zs) { if (await onay('Bu zamanlayıcı silinsin mi?')) islemGonder({ islem: 'zamanSil', id: zs.dataset.zamanSil }); return; }
   const ek = e.target.closest('[data-ekstra]'); if (ek) return ekstraPenceresi(ek.dataset.ekstra);
 });
 $('botIcerik').addEventListener('change', e => {
@@ -2035,6 +2035,51 @@ $('botIcerik').addEventListener('change', e => {
   const z = e.target.closest('[data-zaman-acik]'); if (z) islemGonder({ islem: 'zamanKaydet', id: z.dataset.zamanAcik, veri: { acik: z.checked } });
   const x = e.target.closest('[data-ekstra-acik]'); if (x) ekstraAnahtar(x.dataset.ekstraAcik, x.checked);
 });
+
+// Tarayıcının gri "Tamam / İptal" kutusu yerine panelin kendi görünümünde onay penceresi.
+// onay('"Abone" silinsin mi? Ses sayfasından da kalkar.') → Promise<boolean>
+// İlk soru işaretine kadarı başlık, kalanı açıklama olur; silme / kaldırma gibi işlemlerde düğme kırmızıdır.
+let onayAcik = null;
+function onay(mesaj, o = {}) {
+  if (onayAcik) onayAcik(false);
+  // soru cümlesi başlık olur, diğer cümleler açıklama: "Bu ... silinecek. Geri alınamaz. Sıfırlansın mı?" → başlık "Sıfırlansın mı?"
+  // Tür, düğme ve simge Türkçe asıl metinden seçilir; ekranda gösterilen metin seçili dile çevrilir.
+  const bol = t => { const c = t.match(/[^.?!]+[.?!]*/g) || [t], q = c.findIndex(x => x.includes('?')); return { bas: (q >= 0 ? c[q] : t).trim(), ack: q >= 0 ? c.filter((_, k) => k !== q).join('').trim() : '' }; };
+  const ham = String(mesaj || ''), cev = window.ChatparkCevir || (t => t), gor = bol(String(cev(ham))), asil = bol(ham);
+  const baslik = o.baslik || gor.bas, aciklama = o.aciklama != null ? o.aciklama : gor.ack;
+  const tur = /silin|silecek|kaldırıl|banlan|sıfırlan|geri alınamaz|çıkış yapıl|reddedil|kapatıl/.test(ham.toLocaleLowerCase('tr')) ? 'tehlike' : 'normal';
+  // düğme ve simge önce sorunun kendisine göre seçilir ("…silinecek… Sıfırlansın mı?" → Sıfırla)
+  const ESLES = [[/silin|silecek/, 'Sil', 'trash-2'], [/kaldırıl/, 'Kaldır', 'trash-2'], [/banlan/, 'Banla', 'ban'], [/sıfırlan|varsayılana dön/, 'Sıfırla', 'rotate-ccw'], [/çıkış yapıl/, 'Çıkış yap', 'log-out'], [/reddedil/, 'Reddet', 'x'], [/kapatıl/, 'Kapat', 'power'], [/yenilen|oluşturul/, 'Yenile', 'rotate-ccw'], [/kurul|güncellen/, 'Güncelle', 'download']];
+  const bul = t => ESLES.find(([r]) => r.test(t.toLocaleLowerCase('tr')));
+  const es = bul(asil.bas) || bul(ham);
+  const etiket = cev(o.tamam || (es ? es[1] : 'Evet')), iptalYazi = cev(o.iptal || 'Vazgeç');
+  const simge = o.ikon || (es ? es[2] : tur === 'tehlike' ? 'triangle-alert' : 'circle-help');
+  let kok = document.getElementById('onayPerde');
+  if (!kok) { kok = document.createElement('div'); kok.id = 'onayPerde'; kok.className = 'rehber-perde gizli'; document.body.appendChild(kok); }
+  const once = document.activeElement;
+  kok.innerHTML = `<div class="onay-kutu ${tur}" role="alertdialog" aria-modal="true" aria-labelledby="onayBaslik" aria-describedby="onayAciklama">
+    <div class="onay-simge">${ikon(simge, 22)}</div>
+    <h2 id="onayBaslik">${esc(baslik)}</h2>
+    ${aciklama ? `<p id="onayAciklama">${esc(aciklama)}</p>` : ''}
+    <div class="onay-alt"><button type="button" id="onayHayir">${esc(iptalYazi)}</button><button type="button" id="onayEvet" class="${tur === 'tehlike' ? 'onay-tehlike' : 'kick-buton'}">${esc(etiket)}</button></div>
+  </div>`;
+  kok.classList.remove('gizli');
+  return new Promise(coz => {
+    const bitir = sonuc => { if (!onayAcik) return; onayAcik = null; kok.classList.add('gizli'); kok.innerHTML = ''; document.removeEventListener('keydown', tus, true); try { if (once && once.focus) once.focus(); } catch (e) { /* */ } coz(sonuc); };
+    const tus = e => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); bitir(false); }
+      else if (e.key === 'Enter' && document.activeElement && document.activeElement.id !== 'onayHayir') { e.preventDefault(); e.stopPropagation(); bitir(true); }
+      else if (e.key === 'Tab') { const a = $('onayHayir'), b = $('onayEvet'); e.preventDefault(); (document.activeElement === a ? b : a).focus(); }
+    };
+    onayAcik = bitir;
+    $('onayHayir').onclick = () => bitir(false);
+    $('onayEvet').onclick = () => bitir(true);
+    kok.onmousedown = e => { if (e.target === kok) bitir(false); };
+    document.addEventListener('keydown', tus, true);
+    // geri alınamaz işlemlerde imleç "Vazgeç"te başlar, yanlışlıkla Enter'a basınca bir şey silinmesin
+    setTimeout(() => { const d = tur === 'tehlike' ? $('onayHayir') : $('onayEvet'); if (d) d.focus(); }, 20);
+  });
+}
 
 function pencere(baslik, govde, kaydet, bildir = true, o = {}) {
   const tek = typeof kaydet !== 'function';   // bilgi / seçim penceresi: tek "Tamam" düğmesi
@@ -2045,7 +2090,7 @@ function pencere(baslik, govde, kaydet, bildir = true, o = {}) {
   $('botPerde').classList.remove('gizli');
   const kapat = () => { $('botPerde').classList.add('gizli'); if (o.kapaninca) o.kapaninca(); };
   $('bpKapat').onclick = kapat; if ($('bpIptal')) $('bpIptal').onclick = kapat;
-  $('bpOnayla').onclick = () => { if (tek) { kapat(); return; } if (kaydet() !== false) { kapat(); if (bildir) kaydedildiGoster(); } };
+  $('bpOnayla').onclick = async () => { if (tek) { kapat(); return; } if (await kaydet() !== false) { kapat(); if (bildir) kaydedildiGoster(); } };
   // tek metin alanlı pencerelerde Enter onaylar, Esc kapatır; ilk alana odaklan
   const alanlar = $('botPerde').querySelectorAll('.bp-govde input:not([type=checkbox]):not([type=radio]):not([type=hidden]), .bp-govde select, .bp-govde textarea');
   $('botPerde').onkeydown = e => {
@@ -2152,7 +2197,7 @@ function ekstraPenceresi(id) {
   if (id === 'sifirla') return pencere('Sıralamaları sıfırla', `
     <div class="bot-uyari">${ikon('triangle-alert', 16)}<span>Bu işlem geri alınamaz. Seçtiğin değerler bütün izleyiciler için sıfırlanır.</span></div>
     <div class="bp-kutu"><label>Neyi sıfırlayalım?</label>${secimGrup('srTur', [['puan', 'İzleme süreleri'], ['seviye', 'Seviyeler'], ['ikisi', 'Her ikisi']], 'ikisi')}<small>Seviyeler: XP. Kick kanal puanlarına dokunulmaz.</small></div>`,
-    () => { const t = $('srTur').dataset.deger; if (!confirm('Emin misin? Geri alınamaz.')) return false; islemGonder({ islem: 'sifirla', puan: t !== 'seviye', seviye: t !== 'puan' }); });
+    async () => { const t = $('srTur').dataset.deger; if (!await onay('Emin misin? Geri alınamaz.')) return false; islemGonder({ islem: 'sifirla', puan: t !== 'seviye', seviye: t !== 'puan' }); });
   if (id === 'seviye') return pencere('Seviye sistemi', `
     <div class="bp-bilgi">${ikon('info', 16)}<span>İzleyiciler dakikada en fazla bir kez, yazdıkları mesajla 15-25 XP kazanır. !level ve !xp komutlarıyla seviyelerini görürler.</span></div>
     <div class="bp-kutu"><label class="bp-onay"><input type="checkbox" id="svDuyuru" ${E.seviye && E.seviye.duyuru ? 'checked' : ''}> Seviye atlayınca chat'e yaz</label><input id="svMesaj" value="${esc((E.seviye && E.seviye.mesaj) || '')}"><small>{isim} ve {seviye} kullanabilirsin.</small></div>`,
@@ -2205,7 +2250,7 @@ function isimCiz() {
   const bagla = () => gonder({ t: 'kickBotLogin' });
   if ($('botHesapBagla')) $('botHesapBagla').onclick = bagla;
   if ($('botHesapDegis')) $('botHesapDegis').onclick = bagla;
-  if ($('botHesapKaldir')) $('botHesapKaldir').onclick = () => { if (confirm('Bot hesabı kaldırılsın mı? Mesajlar yeniden Chatpark botu olarak gider.')) gonder({ t: 'kickBotCikis' }); };
+  if ($('botHesapKaldir')) $('botHesapKaldir').onclick = async () => { if (await onay('Bot hesabı kaldırılsın mı? Mesajlar yeniden Chatpark botu olarak gider.')) gonder({ t: 'kickBotCikis' }); };
 }
 
 // ---------- Uyarılar (BotRix benzeri) ----------
@@ -2414,14 +2459,14 @@ function siralamaCiz() {
   $('sdMenuAc').onclick = e => { e.stopPropagation(); $('sdMenu').classList.toggle('gizli'); };
 }
 document.addEventListener('click', () => { const m = $('sdMenu'); if (m) m.classList.add('gizli'); });
-$('sdIcerik').addEventListener('click', e => {
+$('sdIcerik').addEventListener('click', async e => {
   const o = e.target.closest('[data-sd-olcut]'); if (o) { sdOlcut = o.dataset.sdOlcut; sdSayfa = 1; return siralamaIste(); }
   const p = e.target.closest('[data-sd-sayfa]'); if (p && !p.disabled) { sdSayfa = Number(p.dataset.sdSayfa); return siralamaIste(); }
   const d = e.target.closest('[data-sd-duzenle]'); if (d) { const v = sdListe.satirlar.find(x => x.k === d.dataset.sdDuzenle); if (v) return pencere(`${v.ad} düzenle`, `
       <div class="bp-kutu"><label for="sdIzleme">İzleme süresi (dakika)</label><input id="sdIzleme" type="number" min="0" value="${Math.round(v.izleme)}"></div>
       <div class="bp-kutu"><label for="sdXp">XP</label><input id="sdXp" type="number" min="0" value="${v.xp}"><small>Şu an ${v.seviye}. seviye. Seviye XP'den hesaplanır.</small></div>`,
       () => { gonder({ t: 'sadakatDuzenle', k: v.k, izleme: Number($('sdIzleme').value), xp: Number($('sdXp').value) }); setTimeout(siralamaIste, 200); }); }
-  const s = e.target.closest('[data-sd-sil]'); if (s) { if (confirm('Bu izleyici sıralamadan silinsin mi? Puanı, seviyesi ve izleme süresi sıfırlanır.')) { gonder({ t: 'sadakatSil', k: s.dataset.sdSil }); setTimeout(siralamaIste, 200); } return; }
+  const s = e.target.closest('[data-sd-sil]'); if (s) { if (await onay('Bu izleyici sıralamadan silinsin mi? Puanı, seviyesi ve izleme süresi sıfırlanır.')) { gonder({ t: 'sadakatSil', k: s.dataset.sdSil }); setTimeout(siralamaIste, 200); } return; }
   const m = e.target.closest('[data-sd-menu]'); if (m) {
     if (m.dataset.sdMenu === 'sifirla') { ekstraPenceresi('sifirla'); const onay = $('bpOnayla'); const eski = onay.onclick; onay.onclick = () => { eski(); setTimeout(siralamaIste, 300); }; }
     if (m.dataset.sdMenu === 'csv') { gonder({ t: 'sadakatListe', ara: '', adet: 100000, sayfa: 1, olcut: sdOlcut, csv: true }); }
@@ -2460,14 +2505,14 @@ function magazaCiz() {
 }
 const mgAksiyon = (action, data) => gonder({ t: 'gameAction', id: 'magaza', action, data });
 $('sdIcerik').addEventListener('change', e => { const a = e.target.closest('[data-mg-acik]'); if (a) mgAksiyon('odulKaydet', { id: a.dataset.mgAcik, acik: a.checked }); });
-$('sdIcerik').addEventListener('click', e => {
+$('sdIcerik').addEventListener('click', async e => {
   const l = (mgOyun() || { settings: {} }).settings.oduller || [];
   const d = e.target.closest('[data-mg-duzenle]'); if (d) return odulPenceresi(l.find(o => o.id === d.dataset.mgDuzenle));
-  const s = e.target.closest('[data-mg-sil]'); if (s) { const o = l.find(x => x.id === s.dataset.mgSil); if (o && confirm(`"${o.ad}" ödülü silinsin mi?`)) mgAksiyon('odulSil', o.id); return; }
+  const s = e.target.closest('[data-mg-sil]'); if (s) { const o = l.find(x => x.id === s.dataset.mgSil); if (o && await onay(`"${o.ad}" ödülü silinsin mi?`)) mgAksiyon('odulSil', o.id); return; }
   const t = e.target.closest('[data-mg-dene]'); if (t) { mgAksiyon('odulDene', t.dataset.mgDene); kaydedildiGoster(); return; }
   const on = e.target.closest('[data-satis-onayla]'); if (on) return mgAksiyon('onayla', on.dataset.satisOnayla);
-  const rd = e.target.closest('[data-satis-reddet]'); if (rd) { if (confirm('Bu istek reddedilsin mi? Puanı iade edilir.')) mgAksiyon('reddet', rd.dataset.satisReddet); return; }
-  if (e.target.closest('#satisTemizle')) { if (confirm('Bütün satış kayıtları silinsin mi?')) mgAksiyon('kayitTemizle'); }
+  const rd = e.target.closest('[data-satis-reddet]'); if (rd) { if (await onay('Bu istek reddedilsin mi? Puanı iade edilir.')) mgAksiyon('reddet', rd.dataset.satisReddet); return; }
+  if (e.target.closest('#satisTemizle')) { if (await onay('Bütün satış kayıtları silinsin mi?')) mgAksiyon('kayitTemizle'); }
 });
 $('botPerde').addEventListener('click', e => {
   const yk = e.target.closest('[data-mg-yukle]'); if (yk) { uyDosyaHedef = 'mg:' + yk.dataset.mgYukle; $('uyDosya').accept = yk.dataset.mgYukle === 'ses' ? 'audio/*,.mp3,.wav,.ogg,.m4a' : 'image/*,video/webm,video/mp4,.gif,.webm,.mp4'; $('uyDosya').value = ''; $('uyDosya').click(); }
@@ -2654,7 +2699,7 @@ function entPenceresi(bolum) {
       <div class="ent-arac">${se ? `<button class="kucuk-buton" id="enTest">${ikon('refresh-cw', 15)}Bağlantıyı dene</button>` : ''}${A.tokenVar ? `<button class="kucuk-buton tehlike-yazi" id="enSil">${ikon('trash-2', 15)}Token'ı sil</button>` : ''}</div><div id="entSonuc"></div>`,
       () => entIslem('kaydet', ana, { acik: $('enAcik').checked, ...($('enToken').value.trim() ? { token: $('enToken').value.trim() } : {}) }));
     if ($('enTest')) $('enTest').onclick = () => { entIslem('kaydet', ana, { acik: true, ...($('enToken').value.trim() ? { token: $('enToken').value.trim() } : {}) }); $('enAcik').checked = true; setTimeout(() => entIslem('test', ana), 300); };
-    if ($('enSil')) $('enSil').onclick = () => { if (confirm('Token silinsin mi? Bağışlar artık gelmez.')) { entIslem('kaydet', ana, { acik: false, tokenSil: true }); $('botPerde').classList.add('gizli'); } };
+    if ($('enSil')) $('enSil').onclick = async () => { if (await onay('Token silinsin mi? Bağışlar artık gelmez.')) { entIslem('kaydet', ana, { acik: false, tokenSil: true }); $('botPerde').classList.add('gizli'); } };
     return;
   }
   if (ana === 'bagis') {
@@ -2779,7 +2824,7 @@ function discordPenceresi(alt) {
     r.readAsDataURL(f);
   };
   if ($('enDcBagla')) $('enDcBagla').onclick = () => { const v = topla(); delete v.webhook; delete v.acik; entIslem('kaydet', bolum, v); setTimeout(() => entIslem('discordGiris', bolum), 200); $('entSonuc').className = 'ent-sonuc bilgi'; $('entSonuc').textContent = "Tarayıcıda Discord açıldı. Kanalını seçip Yetkilendir'e bas…"; };
-  if ($('enDcKaldir')) $('enDcKaldir').onclick = () => { if (confirm('Discord bağlantısı kaldırılsın mı? Chatpark\'ın oluşturduğu webhook da silinir.')) { entIslem('discordKaldir', bolum); $('botPerde').classList.add('gizli'); } };
+  if ($('enDcKaldir')) $('enDcKaldir').onclick = async () => { if (await onay('Discord bağlantısı kaldırılsın mı? Chatpark\'ın oluşturduğu webhook da silinir.')) { entIslem('discordKaldir', bolum); $('botPerde').classList.add('gizli'); } };
   const test = bitti => { entIslem('kaydet', bolum, topla()); entIslem('test', bolum, bitti ? { bitti: true } : undefined); $('entSonuc').className = 'ent-sonuc bilgi'; $('entSonuc').textContent = 'Gönderiliyor…'; };
   $('enTest').onclick = () => test(false);
   if ($('enTestBitti')) $('enTestBitti').onclick = () => test(true);
@@ -2811,7 +2856,7 @@ function spotifyPenceresi() {
     () => entIslem('kaydet', 'spotify', { ...istekTopla(), ...($('spClient') ? { clientId: $('spClient').value.trim() } : {}) }));
   if ($('spKopya')) $('spKopya').onclick = () => { navigator.clipboard && navigator.clipboard.writeText(A.yonlendirme); kaydedildiGoster(); };
   if ($('spBaglan')) $('spBaglan').onclick = () => { entIslem('kaydet', 'spotify', { clientId: $('spClient').value.trim(), ...istekTopla() }); setTimeout(() => entIslem('spotifyGiris', 'spotify'), 250); };
-  if ($('spCikis')) $('spCikis').onclick = () => { if (confirm('Spotify bağlantısı kaldırılsın mı?')) { entIslem('spotifyCikis', 'spotify'); $('botPerde').classList.add('gizli'); } };
+  if ($('spCikis')) $('spCikis').onclick = async () => { if (await onay('Spotify bağlantısı kaldırılsın mı?')) { entIslem('spotifyCikis', 'spotify'); $('botPerde').classList.add('gizli'); } };
   if ($('enTest')) $('enTest').onclick = () => entIslem('test', 'spotify');
 }
 function entegrasyonGeldi(m) {
@@ -2927,7 +2972,7 @@ $('shAsagi').onclick = () => { shAltta = true; shCiz(true); $('shAsagi').classLi
 $('shAra').oninput = () => shCiz(true);
 $('shSilinen').onchange = () => shCiz(true);
 $('shYaz').onsubmit = e => { e.preventDefault(); const v = $('shMetin').value.trim(); if (!v) return; gonder({ t: 'sohbetIslem', islem: 'yaz', metin: v }); $('shMetin').value = ''; };
-function shTikla(e) {
+async function shTikla(e) {
   const ad = e.target.closest('[data-sh-kisi]');
   if (ad) { shKart = { ad: ad.dataset.shKisi, yukleniyor: true }; shKartCiz(); gonder({ t: 'sohbetIslem', islem: 'kart', kullanici: { ad: ad.dataset.shKisi } }); return; }
   const b = e.target.closest('[data-sh]'); if (!b) return;
@@ -2936,7 +2981,7 @@ function shTikla(e) {
   const k = { id: m.kullanici.id, ad: m.kullanici.ad };
   if (b.dataset.sh === 'sil') gonder({ t: 'sohbetIslem', islem: 'sil', id: m.id, kullanici: k });
   if (b.dataset.sh === 'timeout') gonder({ t: 'sohbetIslem', islem: 'timeout', sure: Number(b.dataset.dk), kullanici: k });
-  if (b.dataset.sh === 'ban' && confirm(`${k.ad} kanalından banlansın mı?`)) gonder({ t: 'sohbetIslem', islem: 'ban', kullanici: k });
+  if (b.dataset.sh === 'ban' && await onay(`${k.ad} kanalından banlansın mı?`)) gonder({ t: 'sohbetIslem', islem: 'ban', kullanici: k });
 }
 $('shAkis').addEventListener('click', shTikla);
 const SH_ISLEM_AD = { sil: 'Mesaj silindi', timeout: 'Susturuldu', ban: 'Banlandı', kaldir: 'Ban kaldırıldı', puan: 'Puan', uyari: 'Uyarıldı', uyar: 'Uyarıldı', silUyari: 'Silindi + uyarı', timeoutUyari: 'Susturuldu + uyarı' };
@@ -2970,14 +3015,14 @@ function shKartCiz() {
     <div class="sh-kl">${K.kayit.length ? K.kayit.slice(0, 10).map(x => `<div><span class="sh-z">${new Date(x.zaman).toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit' })}</span><span><b>${esc(SH_ISLEM_AD[x.islem] || x.islem)}</b> ${esc(x.neden)} <small class="aciklama">· ${esc(x.kim)}</small></span></div>`).join('') : '<small class="aciklama">Temiz sicil.</small>'}</div>
     ${K.alimlar.length ? `<h3 class="ent-h3">Mağaza alımları</h3><div class="sh-kl">${K.alimlar.map(a => `<div><span class="sh-z">${new Date(a.zaman).toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit' })}</span><span data-cevirme>${esc(a.odulAd)} · ${a.fiyat} kanal puanı</span></div>`).join('')}</div>` : ''}`;
   el.querySelector('#shKartKapat').onclick = () => { shKart = null; shKartCiz(); };
-  el.onclick = e => {
+  el.onclick = async e => {
     const b = e.target.closest('[data-shk]'); if (!b) return;
     const t = b.dataset.shk;
     if (t === 'puan+' || t === 'puan-') { const n = Math.abs(Math.round(Number($('shPuan').value) || 0)); if (n) gonder({ t: 'sohbetIslem', islem: 'puan', miktar: t === 'puan+' ? n : -n, kullanici: k }); }
     if (t === 'uyar') pencere(`${k.ad} · Uyarı`, `<div class="bp-kutu"><label for="uyMetin">Bot sohbete şunu yazar: @${esc(k.ad)} …</label><input id="uyMetin" maxlength="300" value="lütfen sohbet kurallarına uy."></div>`, () => { const metin = $('uyMetin').value.trim(); if (!metin) return false; gonder({ t: 'sohbetIslem', islem: 'uyar', metin, kullanici: k }); }, false);
     if (t === 'timeout') gonder({ t: 'sohbetIslem', islem: 'timeout', sure: Number(b.dataset.dk), kullanici: k });
     if (t === 'ozel') ozelSusturAc(k);
-    if (t === 'ban' && confirm(`${k.ad} kanalından banlansın mı?`)) gonder({ t: 'sohbetIslem', islem: 'ban', kullanici: k });
+    if (t === 'ban' && await onay(`${k.ad} kanalından banlansın mı?`)) gonder({ t: 'sohbetIslem', islem: 'ban', kullanici: k });
     if (t === 'kaldir') gonder({ t: 'sohbetIslem', islem: 'kaldir', kullanici: k });
   };
 }
@@ -3000,7 +3045,7 @@ function telefonCiz() {
         </div>
       </div>`}`;
   $('tfAcik').onchange = e => gonder({ t: 'telefonAyar', acik: e.target.checked });
-  if ($('tfYenile')) $('tfYenile').onclick = () => { if (confirm('Yeni bir QR oluşturulsun mu? Bağlı telefonlar yeniden okutmak zorunda kalır.')) gonder({ t: 'telefonAyar', anahtarYenile: true }); };
+  if ($('tfYenile')) $('tfYenile').onclick = async () => { if (await onay('Yeni bir QR oluşturulsun mu? Bağlı telefonlar yeniden okutmak zorunda kalır.')) gonder({ t: 'telefonAyar', anahtarYenile: true }); };
 }
 
 // ---------- Yedekleme ve taşıma ----------
@@ -3018,17 +3063,17 @@ function yedekCiz() {
       <div><b>Bu hesabın ayarlarını sıfırla</b><span>${esc(((durum.kickAuth || {}).user) || 'Bu hesap')} için oyun, widget, bot, mağaza ayarları, izleyici puanları ve yüklenen sesler silinir; buluttaki kopyası da sıfırlanır. Chatpark'ın Kick'te oluşturduğu kanal puanı ödülleri kaldırılır. Ardından Kick hesabından çıkış yapılır; yeniden giriş yapman gerekir. Diğer Kick hesaplarının ayarlarına dokunulmaz.</span></div>
       <button class="kucuk-buton tehlike" id="ydSifirla">${ikon('rotate-ccw', 15)}Sıfırla</button>
     </div>`;
-  $('ydSifirla').onclick = () => {
+  $('ydSifirla').onclick = async () => {
     if (girisKilitli()) { girisUyarisi(); return; }
-    if (!confirm('Bu hesabın bütün Chatpark ayarları, izleyici puanları ve yüklediğin sesler silinecek, ardından Kick hesabından çıkış yapılacak. Bu geri alınamaz. Sıfırlansın mı?')) return;
+    if (!await onay('Bu hesabın bütün Chatpark ayarları, izleyici puanları ve yüklediğin sesler silinecek, ardından Kick hesabından çıkış yapılacak. Bu geri alınamaz. Sıfırlansın mı?')) return;
     $('ydSonuc').className = 'ent-sonuc bilgi'; $('ydSonuc').textContent = 'Sıfırlanıyor…';
     gonder({ t: 'hesapSifirla' });
   };
   $('ydAl').onclick = () => { $('ydSonuc').className = 'ent-sonuc bilgi'; $('ydSonuc').textContent = 'Hazırlanıyor…'; gonder({ t: 'yedekAl', izleyiciler: $('ydIzleyici').checked, dosyaEkle: $('ydDosya').checked }); };
   $('ydYukle').onclick = () => { $('ydDosyaSec').value = ''; $('ydDosyaSec').click(); };
-  $('ydDosyaSec').onchange = () => {
+  $('ydDosyaSec').onchange = async () => {
     const f = $('ydDosyaSec').files[0]; if (!f) return;
-    if (!confirm('Bu bilgisayardaki Chatpark ayarlarının yerine yedektekiler gelecek. Kick girişin ve entegrasyon bağlantıların korunur. Devam edilsin mi?')) return;
+    if (!await onay('Bu bilgisayardaki Chatpark ayarlarının yerine yedektekiler gelecek. Kick girişin ve entegrasyon bağlantıların korunur. Devam edilsin mi?')) return;
     const r = new FileReader();
     r.onload = () => { $('ydSonuc').className = 'ent-sonuc bilgi'; $('ydSonuc').textContent = 'Yükleniyor…'; gonder({ t: 'yedekYukle', metin: r.result }); };
     r.readAsText(f);
@@ -4029,14 +4074,14 @@ function obsDurumCiz() {
     ${s ? `<span class="obs-d">İşlemci <b>%${s.cpu.toLocaleString('tr-TR', { maximumFractionDigits: 1 })}</b></span><span class="obs-d${o.hedefFps && s.fps < o.hedefFps * 0.95 ? ' uyari' : ''}">Kare hızı <b>${Math.round(s.fps)}</b>/${Math.round(o.hedefFps || 0)}</span><span class="obs-d${s.yeniKayip ? ' kotu' : drop ? ' uyari' : ''}">Düşen kare <b>${drop.toLocaleString('tr-TR')}</b></span>` : '<span class="obs-d">Ölçülüyor…</span>'}`;
 }
 function obsOzellikAc() { odOzellikKapat(); if (!obsSec) { hataGoster('Önce bir kaynak seç.'); return; } obsOzellikAcik = true; if (!obsDetay) obsKomut('kaynakDetay', { ...obsSec }); obsStudyoCiz(); }
-document.addEventListener('click', e => {
+document.addEventListener('click', async e => {
   const t = e.target; if (!t.closest('#obsStudyo')) return;
   const sa = t.closest('[data-obs-st-sahne]'); if (sa) { const ad = sa.dataset.obsStSahne; obsKomut('sahne', { sahne: ad }); obsKomut('sec', { sahne: ad }); return; }
   const ki = t.closest('[data-obs-st-kilit]'); if (ki) { const o = durum.obsCanli; obsKomut('kaynakDuzenle', { sahne: o.secili || o.aktif, id: Number(ki.dataset.obsStKilit), kilit: ki.dataset.k !== '1', sessiz: true }); return; }
   const st = t.closest('[data-obs-st]'); if (!st) return;
   const ey = st.dataset.obsSt, o = durum.obsCanli || {};
-  if (ey === 'sahneSil') { const sa2 = o.secili || o.aktif; if (sa2 && confirm(`"${sa2}" sahnesi OBS'ten silinsin mi?`)) obsKomut('sahneSil', { ad: sa2 }); }
-  if (ey === 'kaynakSil') { if (!obsSec) return hataGoster('Önce bir kaynak seç.'); const x = (o.kaynaklar || []).find(z => z.id === obsSec.id); if (x && confirm(`"${x.ad}" bu sahneden kaldırılsın mı?`)) obsKomut('kaynakSil', { sahne: obsSec.sahne, id: obsSec.id }); }
+  if (ey === 'sahneSil') { const sa2 = o.secili || o.aktif; if (sa2 && await onay(`"${sa2}" sahnesi OBS'ten silinsin mi?`)) obsKomut('sahneSil', { ad: sa2 }); }
+  if (ey === 'kaynakSil') { if (!obsSec) return hataGoster('Önce bir kaynak seç.'); const x = (o.kaynaklar || []).find(z => z.id === obsSec.id); if (x && await onay(`"${x.ad}" bu sahneden kaldırılsın mı?`)) obsKomut('kaynakSil', { sahne: obsSec.sahne, id: obsSec.id }); }
   if (ey === 'ozellik') obsOzellikAc();
   if (ey === 'widgetEkle') obsWidgetPenceresi();
   if (ey === 'cpEkle') obsKomut('kaynakEkle', { istek: 'k' + Date.now(), sahne: st.dataset.sahne, tur: 'chatpark', ad: 'Chatpark Overlay' });
@@ -4123,7 +4168,7 @@ function obsKaynakAdi(k) {
   }, false);
   setTimeout(() => { const i = $('obsYeniAd'); if (i) { i.focus(); i.select(); } }, 40);
 }
-function obsKaynakKaldir(k) { const o = durum.obsCanli || {}; if (confirm(`"${k.ad}" bu sahneden kaldırılsın mı?`)) obsKomut('kaynakSil', { sahne: o.secili || o.aktif, id: k.id }); }
+async function obsKaynakKaldir(k) { const o = durum.obsCanli || {}; if (await onay(`"${k.ad}" bu sahneden kaldırılsın mı?`)) obsKomut('kaynakSil', { sahne: o.secili || o.aktif, id: k.id }); }
 function obsSahneMenu(ad, x, y) {
   const o = durum.obsCanli || {};
   baglamMenu(x, y, [
@@ -4132,7 +4177,7 @@ function obsSahneMenu(ad, x, y) {
     { ad: 'Yeniden adlandır', ik: 'type', is: () => obsSahneAdi(ad) },
     { ayrac: true },
     { ad: 'Yeni sahne', ik: 'plus', is: () => document.querySelector('[data-obs="sahneEkle"]').click() },
-    { ad: 'Sil', ik: 'trash-2', tehlike: true, kapali: (o.sahneler || []).length <= 1, is: () => { if (confirm(`"${ad}" sahnesi OBS'ten silinsin mi?`)) obsKomut('sahneSil', { ad }); } }
+    { ad: 'Sil', ik: 'trash-2', tehlike: true, kapali: (o.sahneler || []).length <= 1, is: async () => { if (await onay(`"${ad}" sahnesi OBS'ten silinsin mi?`)) obsKomut('sahneSil', { ad }); } }
   ]);
 }
 function obsSahneAdi(ad) {
@@ -4221,13 +4266,13 @@ document.addEventListener('pointerup', () => {
 });
 
 // ---------- Stüdyo: klavye kısayolları ----------
-document.addEventListener('keydown', e => {
+document.addEventListener('keydown', async e => {
   if (sayfa !== 'obs' || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '') || !$('botPerde').classList.contains('gizli')) return;
   const o = durum.obsCanli || {}; if (o.kod !== 'bagli') return;
   const ctrl = e.ctrlKey || e.metaKey;
   // widget seçiliyken
   if (odSecili && !obsSec) {
-    if (e.key === 'Delete') { e.preventDefault(); const g = (durum.games || []).find(z => z.id === odSecili); if (g && confirm(`"${g.name}" kapatılsın mı?`)) { gonder({ t: 'gameEnabled', id: odSecili, enabled: false }); odSecili = null; } }
+    if (e.key === 'Delete') { e.preventDefault(); const g = (durum.games || []).find(z => z.id === odSecili); if (g && await onay(`"${g.name}" kapatılsın mı?`)) { gonder({ t: 'gameEnabled', id: odSecili, enabled: false }); odSecili = null; } }
     return;
   }
   if (!obsSec) return;
@@ -4368,7 +4413,7 @@ setInterval(() => {
   if (o.kayit && o.kayit.baslangic && !o.kayit.duraklatildi) document.querySelectorAll('.obs-kayit-sure').forEach(k => { k.textContent = obsSureYaz(Date.now() - obsFark - o.kayit.baslangic); });
 }, 1000);
 // olaylar
-document.addEventListener('click', e => {
+document.addEventListener('click', async e => {
   const t = e.target;
   const oa = t.closest('[data-obs-kaynak-ayar]'); if (oa) { obsKaynakSec(Number(oa.dataset.obsKaynakAyar)); return; }
   const sec = t.closest('[data-obs-kaynak-sec]'); if (sec && !t.closest('button')) { obsKaynakSec(Number(sec.dataset.obsKaynakSec)); return; }
@@ -4387,8 +4432,8 @@ document.addEventListener('click', e => {
     if (ey === 'gozat') setTimeout(() => obsSec && obsKomut('kaynakDetay', { ...obsSec }), 250);
     return;
   }
-  const ss = t.closest('[data-obs-sahne-sil]'); if (ss) { if (confirm(`"${ss.dataset.obsSahneSil}" sahnesi OBS'ten silinsin mi? İçindeki kaynaklar diğer sahnelerde kullanılıyorsa orada kalır.`)) obsKomut('sahneSil', { ad: ss.dataset.obsSahneSil }); return; }
-  const ks = t.closest('[data-obs-kaynak-sil]'); if (ks) { const o = durum.obsCanli; if (confirm(`"${ks.dataset.ad}" bu sahneden kaldırılsın mı?`)) obsKomut('kaynakSil', { sahne: o.secili || o.aktif, id: Number(ks.dataset.obsKaynakSil) }); return; }
+  const ss = t.closest('[data-obs-sahne-sil]'); if (ss) { if (await onay(`"${ss.dataset.obsSahneSil}" sahnesi OBS'ten silinsin mi? İçindeki kaynaklar diğer sahnelerde kullanılıyorsa orada kalır.`)) obsKomut('sahneSil', { ad: ss.dataset.obsSahneSil }); return; }
+  const ks = t.closest('[data-obs-kaynak-sil]'); if (ks) { const o = durum.obsCanli; if (await onay(`"${ks.dataset.ad}" bu sahneden kaldırılsın mı?`)) obsKomut('kaynakSil', { sahne: o.secili || o.aktif, id: Number(ks.dataset.obsKaynakSil) }); return; }
   const sh = t.closest('[data-obs-sahne]'); if (sh) { obsKomut('sahne', { sahne: sh.dataset.obsSahne }); return; }
   const ky = t.closest('[data-obs-kaynak]'); if (ky) { const o = durum.obsCanli; obsKomut('kaynak', { sahne: o.secili || o.aktif, id: Number(ky.dataset.obsKaynak), acik: ky.dataset.acik !== '1' }); return; }
   const su = t.closest('[data-obs-sustur]'); if (su) { obsKomut('sustur', { ad: su.dataset.obsSustur }); return; }
@@ -4679,7 +4724,7 @@ function odSayiDegisti(e) {
   odUygula(true); odKutularCiz();
 }
 $('odKopyala').onclick = () => navigator.clipboard.writeText($('odAdres').textContent).then(() => kaydedildiGoster('Overlay adresi kopyalandı')).catch(() => hataGoster('Kopyalanamadı'));
-$('odSifirla').onclick = () => { if (!confirm('Bütün öğeler widget ayarlarındaki eski yerlerine dönsün mü?')) return; odY = {}; odSecili = null; odUygula(true); odListeCiz(); setTimeout(odKutularCiz, 80); };
+$('odSifirla').onclick = async () => { if (!await onay('Bütün öğeler widget ayarlarındaki eski yerlerine dönsün mü?')) return; odY = {}; odSecili = null; odUygula(true); odListeCiz(); setTimeout(odKutularCiz, 80); };
 $('odIzgara').onchange = e => { odIzgara = e.target.checked; };
 $('odArkaSec').onchange = e => { if (e.target.checked) obsOnizlemeIste(); else $('odArkaResim').classList.add('gizli'); };
 function odUzaktan(m) {   // başka bir pencereden (ör. ayrı panel) gelen değişiklik
@@ -4967,13 +5012,13 @@ $('yeAyarlar').addEventListener('click', e => {
   const yk = e.target.closest('[data-ye-yukle]'); if (yk) { medyaHedef = { oyun: 'yayin-ekrani', alan: yk.dataset.yeYukle }; medyaGirdi.value = ''; medyaGirdi.click(); return; }
   const bs = e.target.closest('[data-ye-bosalt]'); if (bs) { yeKaydet({ [bs.dataset.yeBosalt]: '' }, true); yeAcikHatirla(); yeAyarCiz(); return; }
 });
-document.addEventListener('click', e => {
+document.addEventListener('click', async e => {
   const b = e.target.closest('[data-ye-eylem]'); if (!b || !b.closest('#sayfa-ekranlar')) return;
   const ey = b.dataset.yeEylem;
   if (ey === 'goster') gonder({ t: 'gameAction', id: 'yayin-ekrani', action: yeSecili });
   if (ey === 'kapat' || ey === 'sure5' || ey === 'obsKur') gonder({ t: 'gameAction', id: 'yayin-ekrani', action: ey });
   if (ey === 'kopyala') { navigator.clipboard.writeText(`http://localhost:${durum.port || 3939}/overlay/yayin-ekrani?ekran=${yeSecili}`).then(() => kaydedildiGoster('Adres kopyalandı')).catch(() => hataGoster('Kopyalanamadı')); }
-  if (ey === 'sifirla' && confirm('Bu ekranın içerik, düzen ve parça ayarları varsayılana dönsün mü?')) {
+  if (ey === 'sifirla' && await onay('Bu ekranın içerik, düzen ve parça ayarları varsayılana dönsün mü?')) {
     const g = yeOyun(), d = (g && g.defaults) || {}, deg = {};
     for (const k of Object.keys(d)) if (k.startsWith(yeSecili) && k !== yeSecili) deg[k] = d[k];
     yeKaydet(deg, true); yeAcikHatirla(); setTimeout(yeAyarCiz, 50);
@@ -5067,7 +5112,7 @@ temaGirdi.onchange = () => {
   });
 };
 let tasarimHedef = null;
-$('yeTemalar').addEventListener('click', e => {
+$('yeTemalar').addEventListener('click', async e => {
   const g = yeOyun(); if (!g) return;
   const kayitli = g.settings.kayitliTemalar || [];
   const tm = e.target.closest('[data-ye-tema]'); if (tm) { const t = YE_HAZIR.concat(kayitli).find(x => x.id === tm.dataset.yeTema); if (t) yeTemaUygula(t); return; }
@@ -5084,7 +5129,7 @@ $('yeTemalar').addEventListener('click', e => {
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ chatpark: 'yayin-ekrani-tema', surum: 1, ad: t.ad, ayar: t.ayar, ekran: t.ekran }, null, 2)], { type: 'application/json' }));
     a.download = `${t.ad.replace(/[^\p{L}\p{N} _-]/gu, '').trim() || 'tema'}.chatpark-tema`; a.click(); return;
   }
-  const sl = e.target.closest('[data-ye-tema-sil]'); if (sl && confirm('Bu tema silinsin mi?')) { yeKaydet({ kayitliTemalar: kayitli.filter(x => x.id !== sl.dataset.yeTemaSil) }, true); setTimeout(yeTemaCiz, 80); return; }
+  const sl = e.target.closest('[data-ye-tema-sil]'); if (sl && await onay('Bu tema silinsin mi?')) { yeKaydet({ kayitliTemalar: kayitli.filter(x => x.id !== sl.dataset.yeTemaSil) }, true); setTimeout(yeTemaCiz, 80); return; }
   const yk = e.target.closest('[data-ye-yukle-tasarim]'); if (yk) { medyaHedef = { oyun: 'yayin-ekrani', alan: yk.dataset.yeYukleTasarim + 'Gorsel' }; medyaGirdi.value = ''; medyaGirdi.click(); return; }
   const ts = e.target.closest('[data-ye-tasarim-sil]'); if (ts) { yeKaydet({ [ts.dataset.yeTasarimSil + 'Gorsel']: '', [ts.dataset.yeTasarimSil + 'YaziGizle']: false }, true); setTimeout(yeTemaCiz, 80); }
 });

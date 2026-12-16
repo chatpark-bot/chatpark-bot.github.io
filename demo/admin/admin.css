@@ -2377,3 +2377,16 @@ body.gp-gecis .gp-pencere { opacity: .55; transform: scale(.985); }
   .obs-kaynak-bas { flex-wrap: wrap; }
   .obs-kaynak-bas select { max-width: 100%; }
 }
+
+/* ---------- Onay penceresi (tarayıcının "Tamam / İptal" kutusunun yerine) ---------- */
+#onayPerde { z-index: 1200; }
+.onay-kutu { width: min(400px, calc(100vw - 32px)); padding: 26px 24px 20px; text-align: center; background: var(--panel); border: 1px solid var(--cizgi2); border-radius: calc(16px * var(--kose, 1)); box-shadow: 0 30px 80px rgba(0, 0, 0, .55); animation: rehberGir 220ms var(--gecis) both; }
+.onay-simge { width: 52px; height: 52px; margin: 0 auto 14px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: rgba(var(--vurgu-rgb), .12); color: var(--vurgu); }
+.onay-kutu.tehlike .onay-simge { background: rgba(255, 92, 108, .12); color: var(--tehlike); }
+.onay-kutu h2 { margin: 0 0 6px; font-size: 17px; font-weight: 750; line-height: 1.35; color: var(--yazi); overflow-wrap: anywhere; }
+.onay-kutu p { margin: 0; color: var(--soluk); font-size: 13.5px; line-height: 1.5; overflow-wrap: anywhere; }
+.onay-alt { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 22px; }
+.onay-alt button { height: 42px; justify-content: center; display: inline-flex; align-items: center; border-radius: calc(10px * var(--kose, 1)); font-weight: 700; min-width: 0; }
+.onay-alt .onay-tehlike { background: var(--tehlike); border: 1px solid var(--tehlike); color: #fff; }
+.onay-alt .onay-tehlike:hover { filter: brightness(1.08); }
+.onay-alt button:focus-visible { outline: 2px solid var(--vurgu); outline-offset: 2px; }
