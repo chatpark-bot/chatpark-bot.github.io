@@ -2347,3 +2347,33 @@ body.gp-gecis .gp-pencere { opacity: .55; transform: scale(.985); }
 /* sabitlenmiş mesaj vb. panel listelerinde boşluksuz uzun metin taşmasın */
 .skor-tablo td.panel-metin, .skor-tablo td.panel-metin span { overflow-wrap: anywhere; word-break: break-word; }
 .skor-tablo td.panel-dugme { white-space: nowrap; }
+
+/* Dar ekran (telefonda demo, küçük pencere): üst çubuk sığsın; hesap adı gizlenir, arama küçülür */
+@media (max-width: 640px) {
+  .ust { gap: 8px; padding: 0 8px; grid-template-columns: auto auto minmax(0, 1fr) auto; }
+  .ust .hesap-ad, .ust .hesap-ok { display: none; }
+  .ust .arama { min-width: 0; padding: 0 8px; }
+  .ust .arama kbd { display: none; }
+}
+@media (max-width: 420px) { .ust .logo span, .ust .logo-yazi { display: none; } }
+@media (max-width: 760px) {
+  .pn-izgara { grid-template-columns: minmax(0, 1fr); }
+  .sayfa-bas { flex-wrap: wrap; align-items: flex-start; }
+  .ayar-duzen, .uy-govde, .od-govde, .ye-duzen, .tm-detay, .sh-duzen { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 420px) { .ust .logo { font-size: 0; gap: 0; } }
+@media (max-width: 760px) {
+  .bot-bas, .sayfa-bas, .pn-bas, .ye-bas, .ses-bas { flex-wrap: wrap; }
+  .sayfa-bas > div, .bot-bas > div { min-width: 0; max-width: 100%; }
+  .pn-arac, .ses-durum, .widget-ust { flex-wrap: wrap; min-width: 0; max-width: 100%; }
+  .kp-alt { flex-wrap: wrap; }
+  .odul-satir { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .odul-satir > :nth-child(n+4) { grid-column: 2 / -1; justify-self: start; }
+  .obs-cp-yok { flex-wrap: wrap; justify-content: center; text-align: center; padding: 12px; }
+  .obs-cp-yok > * { max-width: 100%; }
+}
+@media (max-width: 760px) {
+  .obs-cp-yok { white-space: normal; width: calc(100% - 20px); bottom: 8px; }
+  .obs-kaynak-bas { flex-wrap: wrap; }
+  .obs-kaynak-bas select { max-width: 100%; }
+}

@@ -1648,8 +1648,12 @@ $('gorselDosya').onchange = e => {
     d.setAttribute('aria-expanded', String(!dar));
     document.querySelectorAll('#sekmeler a').forEach(a => { a.title = dar ? a.textContent.trim() : ''; });
   };
-  let dar = false; try { dar = localStorage.getItem('kenarDar') === '1'; } catch (e) {}
+  // kayıtlı tercih yoksa dar pencerede (telefonda demo vb.) menü daraltılmış açılır; pencere çok daralınca da daralır
+  const darEkran = window.matchMedia ? matchMedia('(max-width: 760px)') : null;
+  let dar = false, kayit = null; try { kayit = localStorage.getItem('kenarDar'); } catch (e) {}
+  dar = kayit === '1' || (kayit === null && !!(darEkran && darEkran.matches));
   uygula(dar);
+  if (darEkran && darEkran.addEventListener) darEkran.addEventListener('change', e => { if (e.matches && !dar) { dar = true; uygula(true); } });
   d.onclick = () => { dar = !dar; uygula(dar); try { localStorage.setItem('kenarDar', dar ? '1' : '0'); } catch (e) {} };
 })();
 
