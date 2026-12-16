@@ -13,6 +13,8 @@
 <script src="ikonlar.js"></script>
 <script>/* giriş penceresi açıkken sayfa yeniden yüklenirse (ör. dil değişimi) arka plan bir an bile bulanıksız görünmesin */
 try { if (sessionStorage.getItem('cp.girisKilit') === '1') document.documentElement.classList.add('giris-on'); } catch (e) {}</script>
+<script>/* Görünüm ayarları: panel çizilmeden uygulansın (renk bir an varsayılana dönüp geri gelmesin) */
+try { const g = JSON.parse(localStorage.getItem('cp.gorunumVars') || 'null'); if (g) { for (const k in g.v) document.documentElement.style.setProperty(k, g.v[k]); (g.c || []).forEach(c => document.documentElement.classList.add(c)); } } catch (e) {}</script>
 </head>
 <body>
 <!-- Kick girişi yoksa: uygulama arkada bulanık, önde giriş penceresi -->
@@ -58,11 +60,9 @@ try { if (sessionStorage.getItem('cp.girisKilit') === '1') document.documentElem
           <div><div class="hm-ad" id="hmAd"></div><div class="hm-kanal" id="hmKanal"></div><div class="hm-durum" id="hmDurum"></div></div>
         </div>
         <a class="hm-satir" id="hmKanalAc" target="_blank"><i data-ik="radio"></i>Kanalımı aç</a>
-        <a class="hm-satir" data-git="panel"><i data-ik="monitor"></i>Yayıncı paneli</a>
         <button class="hm-satir" id="hmYayin"><i data-ik="pencil"></i>Başlık ve kategori</button>
         <hr>
         <button class="hm-satir" data-git-ayar="hesap"><i data-ik="user-round"></i>Hesap ve bot</button>
-        <a class="hm-satir" data-git="obs"><i data-ik="clapperboard"></i>OBS</a>
         <button class="hm-satir" data-git-ayar="genel"><i data-ik="settings"></i>Ayarlar</button>
         <button class="hm-satir" data-git="kayitlar"><i data-ik="scroll-text"></i>Kayıtlar</button>
         <hr>
@@ -80,7 +80,6 @@ try { if (sessionStorage.getItem('cp.girisKilit') === '1') document.documentElem
     <nav id="sekmeler" aria-label="Ana menü">
       <div class="menu-baslik">Yayın</div>
       <a data-sayfa="panel" class="aktif"><i data-ik="monitor"></i><span>Yayıncı paneli</span><span class="kilit"><i data-ik="lock"></i></span></a>
-      <a data-sayfa="sohbet"><i data-ik="message-square-text"></i><span>Sohbet</span><span class="kilit"><i data-ik="lock"></i></span></a>
       <a data-sayfa="obs"><i data-ik="clapperboard"></i><span>Stüdyo</span><span class="kilit"><i data-ik="lock"></i></span></a>
       <div class="menu-baslik">Ekran</div>
       <a data-sayfa="oyunlar"><i data-ik="grid-2x2"></i><span>Oyunlar</span></a>
@@ -88,6 +87,7 @@ try { if (sessionStorage.getItem('cp.girisKilit') === '1') document.documentElem
       <a data-sayfa="uyarilar"><i data-ik="bell"></i><span>Uyarılar</span><span class="kilit"><i data-ik="lock"></i></span></a>
       <a data-sayfa="ekranlar"><i data-ik="palette"></i><span>Temalar</span><span class="kilit"><i data-ik="lock"></i></span></a>
       <div class="menu-baslik">Topluluk</div>
+      <a data-sayfa="moderasyon"><i data-ik="shield"></i><span>Moderasyon</span><span class="kilit"><i data-ik="lock"></i></span></a>
       <a data-sayfa="sohbetbotu"><i data-ik="bot"></i><span>Sohbet botu</span><span class="kilit"><i data-ik="lock"></i></span></a>
       <a data-sayfa="sadakat"><i data-ik="crown"></i><span>Sadakat sistemi</span><span class="kilit"><i data-ik="lock"></i></span></a>
       <a data-sayfa="puanlar"><i data-ik="gem"></i><span>Kanal puanları</span><span class="kilit"><i data-ik="lock"></i></span></a>
@@ -205,6 +205,7 @@ try { if (sessionStorage.getItem('cp.girisKilit') === '1') document.documentElem
   <section id="sayfa-ekranlar" class="sayfa gizli">
     <div class="bot-bas ye-bas tm-bas"><h1>Temalar</h1><div class="tm-aktif" id="tmAktif"></div><div class="ye-bas-arac" id="yeUstArac"></div>
       <button class="kucuk-buton" id="tmObsKur" title="Başlıyor, Ara, Bitti ve Oyun sahnelerini kaynaklarıyla OBS'te kurar"><i data-ik="clapperboard"></i>OBS sahnelerini kur</button></div>
+    <div class="kart yr-kart" id="yrKart"></div>
     <div class="tm-sekmeler" id="tmSekmeler" role="tablist" aria-label="Tema bölümleri">
       <button type="button" role="tab" data-tm-sekme="galeri"><i data-ik="palette"></i><span>Tema galerisi</span></button>
       <button type="button" role="tab" data-tm-sekme="ekranlar"><i data-ik="monitor-play"></i><span>Ekranlar</span></button>
@@ -232,11 +233,12 @@ try { if (sessionStorage.getItem('cp.girisKilit') === '1') document.documentElem
   <!-- YAYINCI PANELİ -->
   <section id="sayfa-panel" class="sayfa">
     <div class="bot-bas pn-bas"><h1>Yayıncı paneli</h1>
-      <div class="pn-arac"><button class="kucuk-buton gizli" id="pnOzet" title="Son yayının özeti"><i data-ik="chart-column"></i>Son yayın</button><button class="kucuk-buton" id="pnAyir" title="Yayıncı panelini ayrı pencerede aç (ör. ikinci ekran)"><i data-ik="external-link"></i>Ayrı pencere</button><button class="kucuk-buton" id="pnDuzenle"><i data-ik="pencil"></i>Düzenle</button><button class="kick-buton gizli" id="pnBitti"><i data-ik="check"></i>Kaydet</button></div>
+      <div class="pn-arac"><button class="kucuk-buton gizli" id="pnAn" title="Bu anı işaretle (chat'te !an, kısayol ya da Stream Deck ile de olur)"><i data-ik="map-pin"></i>Anı işaretle</button><button class="kucuk-buton" id="pnOzet" title="Yayın özetleri"><i data-ik="chart-column"></i>Yayın özetleri</button><button class="kucuk-buton" id="pnAyir" title="Yayıncı panelini ayrı pencerede aç (ör. ikinci ekran)"><i data-ik="external-link"></i>Ayrı pencere</button><button class="kucuk-buton" id="pnDuzenle"><i data-ik="pencil"></i>Düzenle</button><button class="kick-buton gizli" id="pnBitti"><i data-ik="check"></i>Kaydet</button></div>
     </div>
     <div class="pn-obs-bar gizli" id="pnObsBar" data-obs-kok="bar" aria-label="OBS yayın ve kayıt kontrolü"></div>
     <div class="pn-govde">
       <div class="pn-izgara" id="pnIzgara"><div class="pn-sutun" data-sutun="0"></div><div class="pn-sutun" data-sutun="1"></div><div class="pn-sutun" data-sutun="2"></div></div>
+      <nav class="pn-serit" id="pnSerit" aria-label="Paneldeki kutular"></nav>
       <aside class="pn-ray gizli" id="pnRay"></aside>
       <aside class="sh-kart pn-kart gizli" id="pnKart" aria-label="İzleyici kartı"></aside>
     </div>
@@ -249,6 +251,31 @@ try { if (sessionStorage.getItem('cp.girisKilit') === '1') document.documentElem
   </section>
 
   <!-- SOHBET BOTU -->
+  <!-- Moderasyon: sohbettekiler, süzgeçli sohbet akışı ve seçili izleyicinin bütün geçmişi -->
+  <section id="sayfa-moderasyon" class="sayfa gizli">
+    <div class="bot-bas"><h1>Moderasyon</h1></div>
+    <div class="md-duzen">
+      <aside class="md-kisiler">
+        <div class="md-bas"><b>Sohbettekiler</b><small id="mdKisiSay"></small></div>
+        <div class="md-ara"><input id="mdKisiAra" type="search" placeholder="İsim ara" autocomplete="off"></div>
+        <div class="md-liste" id="mdKisiler"></div>
+      </aside>
+      <div class="md-akis-kutu">
+        <div class="md-bas md-suzgec" id="mdSuzgec" role="tablist" aria-label="Sohbet süzgeci">
+          <button type="button" data-md-suz="hepsi" class="secili">Tümü</button>
+          <button type="button" data-md-suz="komut">Komutlar</button>
+          <button type="button" data-md-suz="abone">Aboneler</button>
+          <button type="button" data-md-suz="mod">Moderatörler</button>
+          <button type="button" data-md-suz="ilk">İlk kez yazanlar</button>
+          <button type="button" data-md-suz="silinen">Silinenler</button>
+          <input id="mdAra" type="search" placeholder="Mesajlarda ara" autocomplete="off">
+        </div>
+        <div class="sh-akis md-akis" id="mdAkis" aria-live="polite"></div>
+      </div>
+      <aside class="sh-kart md-kart" id="mdKart"></aside>
+    </div>
+  </section>
+
   <section id="sayfa-sohbetbotu" class="sayfa gizli">
     <div class="bot-bas">
       <h1>Sohbet botu</h1>
@@ -367,27 +394,61 @@ try { if (sessionStorage.getItem('cp.girisKilit') === '1') document.documentElem
     <div class="ayar-duzen">
     <aside class="ayar-menu" id="ayarMenu">
       <h1>Ayarlar</h1>
+      <div class="ay-grup">Tercihler</div>
+      <a data-bolum-ac="genel"><i data-ik="settings"></i>Genel</a>
+      <a data-bolum-ac="gorunum"><i data-ik="palette"></i>Görünüm</a>
+      <div class="ay-grup">Hesap</div>
       <a data-bolum-ac="hesap"><i data-ik="user-round"></i>Hesap ve bot</a>
+      <a data-bolum-ac="gizlilik"><i data-ik="shield-check"></i>Gizlilik</a>
+      <div class="ay-grup">Araçlar</div>
       <a data-bolum-ac="kisayol"><i data-ik="keyboard"></i>Kısayollar ve Stream Deck</a>
       <a data-bolum-ac="telefon"><i data-ik="smartphone"></i>Telefonla kontrol</a>
+      <a data-bolum-ac="test"><i data-ik="play"></i>Test modu</a>
+      <div class="ay-grup">Veri ve destek</div>
       <a data-bolum-ac="yedek"><i data-ik="history"></i>Yedekleme ve taşıma</a>
-      <a data-bolum-ac="test"><i data-ik="play"></i>Test</a>
-      <a data-bolum-ac="genel"><i data-ik="settings"></i>Genel</a>
+      <a data-bolum-ac="yardim"><i data-ik="life-buoy"></i>Güncellemeler ve yardım</a>
     </aside>
     <div class="ayar-icerik" id="ayarIcerik">
 
-    <div data-bolum="genel" class="kart kr-ayar-kart">
-      <div><h2>Kurulum sihirbazı</h2><p class="aciklama">Yayın tarzına göre hazır komutları, Türkçe moderasyonu ve overlay yerleşimini yeniden seç. Kendi yazdığın komutlara dokunulmaz.</p></div>
-      <button class="kick-buton" id="krTekrar">Kurulum Sihirbazını Tekrar Çalıştır</button>
+    <div class="ay-bas" id="ayBas"><h2 id="ayBasAd"></h2><p class="aciklama" id="ayBasYazi"></p></div>
+
+    <div data-bolum="genel" class="kart ay-liste">
+      <div class="ay-satir"><div><h3>Açılış sayfası</h3><p class="aciklama">Chatpark açıldığında hangi sayfayla başlasın.</p></div>
+        <div class="secim" id="acilisSecim"><button data-acilis="panel">Yayıncı paneli</button><button data-acilis="son">Son açık sayfa</button><button data-acilis="oyunlar">Oyunlar</button></div></div>
+      <div class="ay-satir" data-cevirme><div><h3>Dil · Language</h3><p class="aciklama">Panel, ekran yazıları, chat mesajları ve soru/kelime havuzları.</p></div>
+        <div class="secim" id="dilSecim"><button data-dil="tr">Türkçe</button><button data-dil="en">English</button></div></div>
     </div>
-    <div data-bolum="genel" class="kart acilis-kart">
-      <div><h2>Açılışta gösterilecek sayfa</h2><p class="aciklama">Chatpark açıldığında hangi sayfayla başlasın.</p></div>
-      <div class="secim" id="acilisSecim"><button data-acilis="panel">Yayıncı paneli</button><button data-acilis="son">Son açık sayfa</button><button data-acilis="oyunlar">Oyunlar</button></div>
+
+    <div data-bolum="gorunum" class="kart ay-liste" id="gorunumKart"></div>
+    <div data-bolum="gorunum" class="kart" id="gorunumMenuKart"></div>
+
+    <div data-bolum="gizlilik" class="kart ay-liste">
+      <div class="ay-satir"><div><h3>Hata raporları</h3><p class="aciklama">Bir hata olursa sürüm, işletim sistemi ve hatanın teknik kaydı geliştiriciye gider; sorunlar sen bildirmeden düzeltilebilir. Chat mesajları, giriş bilgileri ya da dosyaların gönderilmez.</p></div>
+        <label class="anahtar"><input type="checkbox" id="hataRaporu"><span></span></label></div>
+      <div class="ay-satir"><div><h3>İsimsiz kullanım istatistikleri</h3><p class="aciklama">Sürüm, dil ve hangi oyunun ne kadar açık kaldığı. Kanal adın ya da chat gönderilmez; Chatpark'ı geliştirmek için kullanılır.</p></div>
+        <label class="anahtar"><input type="checkbox" id="istatistikAyar"><span></span></label></div>
+      <div class="ay-satir"><div><h3>Kanalımı Chatpark sitesinde göster</h3><p class="aciklama">chatpark-bot.github.io'daki "Chatpark kullanan kanallar" bölümünde kanalının adı, profil fotoğrafı ve Kick bağlantısı görünür. Başka hiçbir bilgi paylaşılmaz.</p></div>
+        <label class="anahtar"><input type="checkbox" id="vitrinAyar"><span></span></label></div>
     </div>
-    <div data-bolum="genel" class="kart dil-kart" data-cevirme>
-      <div><h2>Dil · Language</h2><p class="aciklama">Panel, ekran yazıları, chat mesajları ve soru/kelime havuzları. · Panel, on-screen text, chat messages and question/word banks.</p></div>
-      <div class="secim" id="dilSecim"><button data-dil="tr">Türkçe</button><button data-dil="en">English</button></div>
+
+    <div data-bolum="yardim" class="kart">
+      <h2>Güncellemeler</h2>
+      <p class="aciklama" id="guncelYazi">Chatpark her açılışta yeni sürümü denetler; varsa panel açılmadan önce kurulur.</p>
+      <div class="guncel-cubuk gizli" id="guncelCubuk"><i id="guncelDolu"></i></div>
+      <div class="satir">
+        <button id="guncelDenetle"><i data-ik="refresh-cw"></i>Şimdi denetle</button>
+        <button id="guncelKur" class="birincil gizli"><i data-ik="rotate-ccw"></i>Yeniden başlat ve kur</button>
+        <span class="surum" id="surum"></span>
+      </div>
     </div>
+    <div data-bolum="yardim" class="kart ay-liste">
+      <div class="ay-satir"><div><h3>Başlangıç rehberi</h3><p class="aciklama">Kurulum adımlarını baştan görmek istersen rehberi yeniden aç.</p></div>
+        <button id="rehberAc"><i data-ik="circle-help"></i>Rehberi aç</button></div>
+      <div class="ay-satir"><div><h3>Kurulum sihirbazı</h3><p class="aciklama">Yayın tarzına göre hazır komutları, Türkçe moderasyonu ve overlay yerleşimini yeniden seç. Kendi yazdığın komutlara dokunulmaz.</p></div>
+        <button id="krTekrar"><i data-ik="sparkles"></i>Sihirbazı çalıştır</button></div>
+    </div>
+
+
 
     <div data-bolum="hesap" class="kart kick-kart">
       <!-- giriş yapılmamış -->
@@ -426,15 +487,15 @@ try { if (sessionStorage.getItem('cp.girisKilit') === '1') document.documentElem
 
     </div>
 
-    <div data-bolum="test" class="kart">
-      <h2>Test</h2>
-      <p class="aciklama">Yayına çıkmadan dene: test modu, chat'e sahte izleyiciler yazıyormuş gibi davranır. Sadece başlatılmış oyunlar çalışır.</p>
-      <label class="anahtar"><input type="checkbox" id="testModu"><span></span> Test modu (sahte izleyiciler)</label>
-      <div class="satir" style="margin-top:14px">
-        <input id="testMesaj" placeholder="Chat'e yazıyormuş gibi dene, ör: !atla">
-        <label class="kucuk-kutu"><input type="checkbox" id="testMod"> yayıncı olarak</label>
-        <button id="testGonder">Gönder</button>
-      </div>
+    <div data-bolum="test" class="kart ay-liste">
+      <div class="ay-satir"><div><h3>Sahte izleyiciler</h3><p class="aciklama">Chat'e sahte izleyiciler yazıyormuş gibi davranır. Sadece başlatılmış oyunlar çalışır.</p></div>
+        <label class="anahtar"><input type="checkbox" id="testModu"><span></span></label></div>
+      <div class="ay-satir test-satir"><div><h3>Chat mesajı dene</h3><p class="aciklama">Bir komut yaz, chat'ten gelmiş gibi çalışsın.</p>
+        <div class="satir" style="margin-top:10px">
+          <input id="testMesaj" placeholder="ör. !atla">
+          <label class="kucuk-kutu"><input type="checkbox" id="testMod"> yayıncı olarak</label>
+          <button id="testGonder">Gönder</button>
+        </div></div></div>
     </div>
     <div data-bolum="telefon" class="kart" id="telefonKart"></div>
     <div data-bolum="yedek" class="kart" id="yedekKart"></div>
@@ -457,28 +518,6 @@ try { if (sessionStorage.getItem('cp.girisKilit') === '1') document.documentElem
       <div id="deckListe" class="deck-liste"></div>
       <button id="kisayolAnahtar" class="sade kucuk-buton" style="margin-top:8px"><i data-ik="refresh-cw"></i>Anahtarı yenile</button>
       <span class="aciklama kucuk" style="display:inline;margin-left:6px">Yenilersen eski adresler çalışmaz.</span>
-    </div>
-    <div data-bolum="genel" class="kart">
-      <h2>Hata raporları</h2>
-      <p class="aciklama">Chatpark'ta bir hata olursa sürüm, işletim sistemi ve hatanın teknik kaydı geliştiriciye gönderilir; böylece sorunlar sen bildirmeden düzeltilebilir. Chat mesajları, giriş bilgileri ya da dosyaların gönderilmez.</p>
-      <label class="anahtar"><input type="checkbox" id="hataRaporu"><span></span>Hata raporlarını gönder</label>
-      <p class="aciklama" style="margin-top:14px">İsimsiz kullanım istatistikleri: sürüm, dil ve hangi oyunun ne kadar açık kaldığı. Kanal adın ya da chat gönderilmez; Chatpark'ı geliştirmek için kullanılır.</p>
-      <label class="anahtar"><input type="checkbox" id="istatistikAyar"><span></span>İsimsiz istatistik gönder</label>
-    </div>
-    <div data-bolum="genel" class="kart">
-      <h2>Başlangıç rehberi</h2>
-      <p class="aciklama">Kurulum adımlarını baştan görmek istersen rehberi yeniden aç.</p>
-      <button id="rehberAc"><i data-ik="circle-help"></i>Rehberi aç</button>
-    </div>
-    <div data-bolum="genel" class="kart">
-      <h2>Güncellemeler</h2>
-      <p class="aciklama" id="guncelYazi">Chatpark her açılışta yeni sürümü denetler; varsa panel açılmadan önce kurulur.</p>
-      <div class="guncel-cubuk gizli" id="guncelCubuk"><i id="guncelDolu"></i></div>
-      <div class="satir">
-        <button id="guncelDenetle"><i data-ik="refresh-cw"></i>Şimdi denetle</button>
-        <button id="guncelKur" class="birincil gizli"><i data-ik="rotate-ccw"></i>Yeniden başlat ve kur</button>
-        <span class="surum" id="surum"></span>
-      </div>
     </div>
     </div>
     </div>

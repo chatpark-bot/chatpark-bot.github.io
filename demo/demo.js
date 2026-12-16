@@ -31,6 +31,14 @@
         const akis = C && C['sohbetIslem|akis'];
         if (akis && !akis.kaydirildi) { const l = akis[0][1].akis, fark = Date.now() - 60000 - (l.length ? l[l.length - 1].zaman : 0); l.forEach(x => x.zaman += fark); akis.kaydirildi = true; }
         if (akis) setTimeout(() => this._ver(akis[0][1]), 120);
+        // yayın sağlığı: OBS istatistikleri 2 saniyede bir (sorunsuz bir yayın gibi)
+        if (!window.__demoIstat) window.__demoIstat = setInterval(() => {
+          const o = S && S.obsCanli; if (!o) return;
+          const n = (window.__demoN = (window.__demoN || 0) + 1), kare = n * 120;
+          const istat = { fps: 59.9 + Math.random() * 0.1, cpu: 11 + Math.random() * 4, render: { atlanan: 0, toplam: kare }, cikti: { atlanan: 0, toplam: kare }, ag: { atlanan: 0, toplam: kare, bayt: n * 1500000 + Math.round(Math.random() * 60000), zaman: Date.now() }, yeniKayip: false };
+          const yayin = Object.assign({}, o.yayin || {}, { aktif: true, baslangic: (o.yayin && o.yayin.baslangic) || Date.now() - 7900000 });
+          admine({ t: 'obsIstat', istat, yayin, kayit: o.kayit || { aktif: false }, hedefFps: o.hedefFps || 60, simdi: Date.now() });
+        }, 2000);
       } else {
         const h = (await veri('merhaba-' + this.oyun)) || (await veri('merhaba-all'));
         this.readyState = 1; this._yay('open', {}); if (h) this._ver(h);

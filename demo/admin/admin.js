@@ -54,15 +54,21 @@ function baglan() {
         if (document.body.classList.contains('giris-acik')) { document.body.classList.add('gp-gecis'); setTimeout(() => location.reload(), 260); }
         else location.reload();
         return;
+      case 'yayinRengi': durum.yayinRengi = m.yayinRengi; if (sayfa === 'ekranlar') yrCiz(); return;
+      case 'gorunum':
+        durum.gorunum = m.gorunum || {}; gorunumUygula();
+        if (sayfa === 'ayarlar' && ayarSon === 'gorunum') gorunumCiz();
+        return;
       case 'state':
         durum = m;
+        gorunumUygula();
         if (m.obsCanli && m.obsCanli.simdi) obsFark = Date.now() - m.obsCanli.simdi;
         $('surum').textContent = 'Sürüm ' + m.version;
         // bir bölüm çizilemezse (bozuk/eksik ayar) diğerleri yine çizilsin: hesap, oyunlar, bağlantı…
         for (const f of [
           () => guncellemeCiz(m.guncelleme),
           () => { if ($('overlayUrl')) $('overlayUrl').value = m.overlayUrl; },
-          () => { $('hataRaporu').checked = m.hataRaporu !== false; $('istatistikAyar').checked = m.istatistik !== false; },
+          () => { $('hataRaporu').checked = m.hataRaporu !== false; $('istatistikAyar').checked = m.istatistik !== false; $('vitrinAyar').checked = !!m.vitrin; },
           () => puanCiz(),
           () => document.querySelectorAll('#dilSecim button').forEach(b => b.classList.toggle('secili', b.dataset.dil === (m.dil || 'tr'))),
           () => olayAyarCiz(m.kickOlay),
@@ -105,7 +111,7 @@ function baglan() {
       case 'uyari': uyariGoster(m); break;
       case 'program': durum.program = m.program; programCiz(); break;
       case 'kisayol': durum.kisayol = m.kisayol; kisayolCiz(); break;
-      case 'kanal': durum.kanal = m.kanal; yayinCiz(m.kanal); if (sayfa === 'panel') pnKanalCiz(); break;
+      case 'kanal': durum.kanal = m.kanal; yayinCiz(m.kanal); ozetDugmeCiz(); if (sayfa === 'panel') pnKanalCiz(); break;
       case 'kickOynatici': kpGeldi(m); break;
       case 'panelVeri': pnOlaylar = m.olaylar || []; pnDenetim = m.denetim || []; if (sayfa === 'panel') { pnListeCiz('olaylar'); pnListeCiz('denetim'); } break;
       case 'panelOlay': pnOlaylar.unshift(m.o); pnOlaylar.length = Math.min(pnOlaylar.length, 60); if (sayfa === 'panel') pnListeCiz('olaylar'); break;
@@ -132,6 +138,7 @@ function baglan() {
       case 'bulut': durum.bulut = m.bulut; bulutCiz(); kurulumKontrol(); break;
       case 'yayinOzeti': durum.yayinOzetleri = [m.ozet, ...(durum.yayinOzetleri || []).filter(x => x.id !== m.ozet.id)].slice(0, 10); ozetDugmeCiz(); if (m.yeni) yayinOzetAc(m.ozet); break;
       case 'yayinOzetAyar': durum.yayinOzetAyar = m.ayar; break;
+      case 'anIsaretlendi': bildirimGoster(`📍 An işaretlendi · ${m.an.zaman}${m.an.not ? ' · ' + m.an.not : ''}`, 'basari'); break;
       case 'kurulum': durum.kurulum = m.kurulum; if (m.sonuc) kurulumBitti(m.sonuc); else kurulumKontrol(); break;
       case 'obsCanli': obsGeldi(m.obs); break;
       case 'sohbetSistem': shSistemGeldi(m); break;
@@ -168,6 +175,7 @@ function girisDurumuCiz() {
   girisPerdesiCiz(kilit);
 }
 function sayfaAc(ad, oyunId) {
+  if (ad === 'sohbet') ad = 'panel';   // ayrı Sohbet sayfası kaldırıldı: sohbet yayıncı panelinde
   if (ad === 'duzen') ad = 'obs';   // Overlay düzeni artık OBS sayfasındaki önizlemenin içinde
   if (ad === 'oyun' && oyunId === 'yayin-ekrani') ad = 'ekranlar';   // yayın ekranlarının kendi düzenleme sayfası var
   if (ad !== 'oyunlar' && ad !== 'widgetlar' && ad !== 'panel' && girisKilitli()) { girisUyarisi(); return; }
@@ -194,7 +202,7 @@ function sayfaAc(ad, oyunId) {
   if (ad === 'kayitlar') kayitlariCiz();
   if (ad === 'uyarilar') uyarilarCiz();
   if (ad === 'entegrasyonlar') { entegrasyonlarCiz(); gonder({ t: 'entegrasyon' }); }
-  if (ad === 'sohbet') { gonder({ t: 'sohbetIslem', islem: 'akis' }); shKartCiz(); }
+  if (ad === 'moderasyon') { gonder({ t: 'sohbetIslem', islem: 'akis' }); mdCiz(); shKartCiz(); }
   document.body.classList.toggle('panel-acik', ad === 'panel');
   if (ad === 'ekranlar') tmCiz();
   if (ad === 'obs') odAc(); else if (typeof odKapat === 'function') odKapat();
@@ -216,6 +224,7 @@ document.addEventListener('click', e => { const b = e.target.closest('.rehber-di
 $('dilSecim').onclick = e => { const b = e.target.closest('[data-dil]'); if (b && !b.classList.contains('secili')) gonder({ t: 'dilSec', dil: b.dataset.dil }); };
 $('hataRaporu').onchange = e => gonder({ t: 'hataRaporu', acik: e.target.checked });
 $('istatistikAyar').onchange = e => gonder({ t: 'istatistikAyar', acik: e.target.checked });
+$('vitrinAyar').onchange = e => { gonder({ t: 'vitrinAyar', acik: e.target.checked }); kaydedildiGoster(e.target.checked ? 'Kanalın birkaç dakika içinde sitede görünecek' : 'Kanalın siteden kaldırılacak'); };
 
 // ---------- Otomatik program ----------
 function programCiz() {
@@ -253,6 +262,7 @@ $('programHemen').onclick = () => { if (!$('programAcik').checked) $('programAci
 // ---------- Kısayollar ve Stream Deck ----------
 const OZEL_AKSIYON = [{ id: 'ana', label: 'Turu başlat' }, { id: 'ac', label: 'Oyunu aç' }, { id: 'kapat', label: 'Oyunu kapat' }];
 function aksiyonlar(oyunId) {
+  if (oyunId === 'yayin') return [{ id: 'an', label: 'Anı işaretle' }];
   if (oyunId === 'aktif') return OZEL_AKSIYON.filter(a => a.id !== 'ac');
   const g = durum.games.find(x => x.id === oyunId); if (!g) return OZEL_AKSIYON;
   return OZEL_AKSIYON.filter(a => a.id !== 'ana' || g.anaAksiyon).concat((g.actions || []).filter(a => !a.link && !a.danger && a.id !== g.anaAksiyon));
@@ -260,7 +270,7 @@ function aksiyonlar(oyunId) {
 function kisayolCiz() {
   const K = durum.kisayol; if (!K || !Array.isArray(K.tuslar) || !durum.games) return;
   if (!document.activeElement || !document.activeElement.closest('#kisayolListe')) {
-    const oyunSec = v => `<option value="aktif" ${v === 'aktif' ? 'selected' : ''}>Çalışan oyun</option>` + durum.games.filter(g => !g.gizli).map(g => `<option value="${g.id}" ${v === g.id ? 'selected' : ''}>${esc(g.name)}</option>`).join('');
+    const oyunSec = v => `<option value="aktif" ${v === 'aktif' ? 'selected' : ''}>Çalışan oyun</option><option value="yayin" ${v === 'yayin' ? 'selected' : ''}>Yayın</option>` + durum.games.filter(g => !g.gizli).map(g => `<option value="${g.id}" ${v === g.id ? 'selected' : ''}>${esc(g.name)}</option>`).join('');
     $('kisayolListe').innerHTML = K.tuslar.map((k, i) => `<div class="kisayol-satir" data-i="${i}">
       <input class="tus ${K.hatalar.includes(k.tus) ? 'hatali' : ''}" readonly value="${esc(k.tus)}" title="${K.hatalar.includes(k.tus) ? 'Bu kısayolu başka bir program kullanıyor' : 'Değiştirmek için tıkla ve tuşlara bas'}">
       <select class="oyun">${oyunSec(k.oyun)}</select>
@@ -269,7 +279,7 @@ function kisayolCiz() {
   }
   const taban = `${location.origin}/api/aksiyon?anahtar=${K.anahtar}`;
   const satir = (ad, url) => `<div class="deck-satir"><span>${esc(ad)}</span><code>${esc(url)}</code><button class="kucuk-buton deck-kopya" data-url="${esc(url)}">${ikon('copy', 13)}</button></div>`;
-  $('deckListe').innerHTML = `<details open><summary>Çalışan oyun</summary>${satir('Turu başlat', taban + '&oyun=aktif&aksiyon=ana')}${satir('Oyunu kapat', taban + '&oyun=aktif&aksiyon=kapat')}</details>` +
+  $('deckListe').innerHTML = `<details open><summary>Çalışan oyun</summary>${satir('Turu başlat', taban + '&oyun=aktif&aksiyon=ana')}${satir('Oyunu kapat', taban + '&oyun=aktif&aksiyon=kapat')}</details><details><summary>Yayın</summary>${satir('Anı işaretle', taban + '&oyun=yayin&aksiyon=an')}</details>` +
     durum.games.filter(g => !g.gizli).map(g => `<details><summary>${esc(g.name)}</summary>${aksiyonlar(g.id).map(a => satir(a.label, `${taban}&oyun=${g.id}&aksiyon=${a.id}`)).join('')}</details>`).join('');
 }
 function kisayolTopla() {
@@ -417,7 +427,9 @@ $('hesapDugme').onclick = e => { e.stopPropagation(); const acik = $('hesapMenu'
 $('hesapMenu').addEventListener('click', e => {
   e.stopPropagation();
   const a = e.target.closest('[data-git-ayar]'); if (a) { sayfaAc('ayarlar', a.dataset.gitAyar); return; }
-  const g = e.target.closest('[data-git]'); if (g) { hesapMenuKapat(); return; }
+  // menüdeki tıklama belgeye ulaşmaz (stopPropagation): sayfaya gitme ve başlık penceresi burada açılır
+  const g = e.target.closest('[data-git]'); if (g) { sayfaAc(g.dataset.git); return; }
+  if (e.target.closest('#hmYayin')) { hesapMenuKapat(); yayinBilgisiAc(); return; }
   const d = e.target.closest('#hmDil [data-dil]'); if (d && !d.classList.contains('secili')) gonder({ t: 'dilSec', dil: d.dataset.dil });
   if (e.target.closest('a[target]')) hesapMenuKapat();
 });
@@ -428,10 +440,24 @@ $('hmCikis').onclick = () => { hesapMenuKapat(); $('kaCikis').click(); };
 $('ustGiris').onclick = () => kickGiris();
 
 // ---------- Ayarlar: bölümler ----------
-var ayarSon = 'hesap';
+var ayarSon = 'genel';
+const AYAR_BOLUM = {
+  genel: ['Genel', 'Chatpark açılınca ne görüneceği ve dil.'],
+  gorunum: ['Görünüm', 'Paneli kendine göre ayarla: renk, tema, yazı boyutu ve sol menü. Değişiklikler hemen uygulanır, diğer bilgisayarlarına da geçer.'],
+  hesap: ['Hesap ve bot', 'Kick hesabın, chat bağlantısı ve botun.'],
+  gizlilik: ['Gizlilik', "Chatpark'ın geliştiriciye ne gönderdiği. İkisini de istediğin zaman kapatabilirsin."],
+  kisayol: ['Kısayollar ve Stream Deck', 'Klavye kısayolları, sohbet kısayolları ve Stream Deck düğmeleri.'],
+  telefon: ['Telefonla kontrol', 'Chatpark’ı aynı ağdaki telefonundan yönet.'],
+  test: ['Test modu', 'Yayına çıkmadan oyunları ve komutları dene.'],
+  yedek: ['Yedekleme ve taşıma', 'Ayarlarını dosyaya al, başka bilgisayara taşı ya da sıfırla.'],
+  yardim: ['Güncellemeler ve yardım', 'Sürüm, rehber ve kurulum sihirbazı.'],
+};
 function ayarBolum(b) {
-  if (!document.querySelector(`#ayarIcerik [data-bolum="${b}"]`)) b = 'hesap';
+  if (!document.querySelector(`#ayarIcerik [data-bolum="${b}"]`)) b = 'genel';
   ayarSon = b;
+  const [bAd, bYazi] = AYAR_BOLUM[b] || ['', ''];
+  $('ayBasAd').textContent = bAd; $('ayBasYazi').textContent = bYazi;
+  if (b === 'gorunum') gorunumCiz();
   document.querySelectorAll('#ayarIcerik > [data-bolum]').forEach(k => k.classList.toggle('bolum-acik', k.dataset.bolum === b));
   document.querySelectorAll('#ayarMenu [data-bolum-ac]').forEach(a => a.classList.toggle('aktif', a.dataset.bolumAc === b));
   if (b === 'telefon') { telefonCiz(); gonder({ t: 'telefon' }); }
@@ -439,6 +465,125 @@ function ayarBolum(b) {
   if (b === 'kisayol') { slashTaslak = null; slashAyarCiz(); }
 }
 $('ayarMenu').addEventListener('click', e => { const a = e.target.closest('[data-bolum-ac]'); if (a) { ayarBolum(a.dataset.bolumAc); document.querySelector('main').scrollTop = 0; } });
+// ---------- Ayarlar › Görünüm (panelin kişiselleştirilmesi) ----------
+const GR_VURGU = [['#ffcc3d', 'Altın'], ['#53fc18', 'Kick yeşili'], ['#4cc2ff', 'Gök'], ['#8b7bff', 'Mor'], ['#ff5fa2', 'Pembe'], ['#ff8a3d', 'Turuncu'], ['#ff5c6c', 'Kırmızı'], ['#2ee6c5', 'Turkuaz'], ['#eceff6', 'Beyaz']];
+const GR_ZEMIN = {
+  // kabuk: pencere çerçevesi (üst çubuk + sol menü), bg: içerik sayfası, panel: kart, panel2: alan/üzerine gelme, panel3: seçili
+  gece: ['Gece', { bg: '#141518', zemin2: '#17181b', panel: '#1b1c20', panel2: '#232429', panel3: '#2c2d33', cizgi: '#26272c', cizgi2: '#34353c', kabuk: '#0e0f11', 'kabuk-cizgi': '#1e1f23', 'kabuk-koyu': '#0a0b0c' }],
+  siyah: ['Siyah', { bg: '#09090a', zemin2: '#0c0c0e', panel: '#111113', panel2: '#18181b', panel3: '#202024', cizgi: '#1c1c20', cizgi2: '#2a2a2f', kabuk: '#000000', 'kabuk-cizgi': '#151518', 'kabuk-koyu': '#000000' }],
+  grafit: ['Grafit', { bg: '#1c1c1f', zemin2: '#202023', panel: '#242428', panel2: '#2c2c31', panel3: '#36363c', cizgi: '#2f2f34', cizgi2: '#3d3d44', kabuk: '#111113', 'kabuk-cizgi': '#252528', 'kabuk-koyu': '#0c0c0e' }],
+  lacivert: ['Lacivert', { bg: '#0c1522', zemin2: '#0f1928', panel: '#121d2e', panel2: '#182539', panel3: '#1f2e46', cizgi: '#1c2a3f', cizgi2: '#283a55', kabuk: '#060d18', 'kabuk-cizgi': '#14203a', 'kabuk-koyu': '#040912' }],
+  mor: ['Mor gece', { bg: '#130e1d', zemin2: '#171122', panel: '#1b1428', panel2: '#231a33', panel3: '#2c213f', cizgi: '#291f39', cizgi2: '#382a4d', kabuk: '#0c0814', 'kabuk-cizgi': '#1d1529', 'kabuk-koyu': '#08050e' }],
+  orman: ['Orman', { bg: '#0d1511', zemin2: '#101914', panel: '#141e19', panel2: '#1a271f', panel3: '#213028', cizgi: '#1d2b23', cizgi2: '#2a3d32', kabuk: '#070d0a', 'kabuk-cizgi': '#16221b', 'kabuk-koyu': '#050907' }],
+};
+// hazır görünüm paketleri: tek tıkla renk, zemin, köşe ve yazı tipi birlikte değişir (sol menü düzenine dokunulmaz)
+const GR_PAKET = [
+  ['varsayilan', 'Chatpark', { vurgu: '#ffcc3d', dugme: 'kick', zemin: 'gece', kose: 'normal', yazi: 'inter' }],
+  ['neon', 'Neon', { vurgu: '#ff2bd6', dugme: '#00e5ff', zemin: 'siyah', kose: 'yumusak', yazi: 'inter' }],
+  ['minimal', 'Minimal', { vurgu: '#eceff6', dugme: 'vurgu', zemin: 'grafit', kose: 'keskin', yazi: 'sistem' }],
+  ['retro', 'Retro', { vurgu: '#ff8a3d', dugme: '#ffcc3d', zemin: 'mor', kose: 'keskin', yazi: 'mono' }],
+  ['okyanus', 'Okyanus', { vurgu: '#4cc2ff', dugme: 'vurgu', zemin: 'lacivert', kose: 'yumusak', yazi: 'inter' }],
+  ['orman', 'Orman', { vurgu: '#53fc18', dugme: 'vurgu', zemin: 'orman', kose: 'normal', yazi: 'bahnschrift' }],
+  ['gul', 'Gül', { vurgu: '#ff5fa2', dugme: '#8b7bff', zemin: 'mor', kose: 'yumusak', yazi: 'inter' }],
+  ['kizil', 'Kızıl', { vurgu: '#ff5c6c', dugme: 'vurgu', zemin: 'siyah', kose: 'normal', yazi: 'bahnschrift' }],
+];
+const grPaketSecili = g => (GR_PAKET.find(([, , p]) => Object.entries(p).every(([k, v]) => String(g[k]) === String(v))) || [])[0];
+const GR_KOSE = { keskin: ['Keskin', 3, 4, 6], normal: ['Normal', 6, 8, 12], yumusak: ['Yumuşak', 9, 13, 18] };
+const GR_BOYUT = [[85, 'Çok küçük'], [90, 'Küçük'], [100, 'Normal'], [110, 'Büyük'], [125, 'Çok büyük']];
+const GR_YAZI = { inter: ['Inter', '"Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif'], sistem: ['Windows', '"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif'], bahnschrift: ['Bahnschrift', 'Bahnschrift, "Segoe UI", system-ui, sans-serif'], mono: ['Kod', '"Cascadia Code", Consolas, "Courier New", monospace'] };
+const grAl = () => ({ vurgu: '#ffcc3d', dugme: 'kick', zemin: 'gece', boyut: 100, kose: 'normal', yazi: 'inter', animasyon: true, ...(durum.gorunum || {}), menu: { gizli: [], sira: [], ...((durum.gorunum && durum.gorunum.menu) || {}) } });
+const grRgb = h => { const n = parseInt(String(h).slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+const grAcik = h => { const [r, g, b] = grRgb(h); return 0.299 * r + 0.587 * g + 0.114 * b > 150; };
+const grKoyu = (h, o) => '#' + grRgb(h).map(v => Math.round(v * (1 - o)).toString(16).padStart(2, '0')).join('');
+const grHex = v => /^#[0-9a-f]{6}$/i.test(v || '');
+// sol menünün varsayılan dizilişi (başlık + sayfalar); sıralama yalnızca kendi bölümünün içinde yapılır
+const GR_MENU = (() => { const l = []; let grup = null; document.querySelectorAll('#sekmeler > *').forEach(el => { if (el.classList.contains('menu-baslik')) { grup = { el, ad: el.textContent.trim(), ogeler: [] }; l.push(grup); } else if (el.dataset.sayfa && grup) grup.ogeler.push(el); }); return l; })();
+function grMenuSirali(grup, g) { const sira = g.menu.sira; return [...grup.ogeler].sort((a, b) => { const ia = sira.indexOf(a.dataset.sayfa), ib = sira.indexOf(b.dataset.sayfa); return (ia < 0 ? 999 + grup.ogeler.indexOf(a) : ia) - (ib < 0 ? 999 + grup.ogeler.indexOf(b) : ib); }); }
+function gorunumUygula() {
+  const g = grAl(), v = {}, c = [];
+  const vurgu = grHex(g.vurgu) ? g.vurgu : '#ffcc3d';
+  v['--vurgu'] = vurgu; v['--vurgu-koyu'] = grKoyu(vurgu, .1); v['--vurgu-rgb'] = grRgb(vurgu).join(', '); v['--vurgu-yazi'] = grAcik(vurgu) ? '#14110a' : '#ffffff';
+  const dugme = g.dugme === 'vurgu' ? vurgu : grHex(g.dugme) ? g.dugme : '#53fc18';
+  v['--kick'] = dugme; v['--kick-koyu'] = grKoyu(dugme, .12); v['--kick-rgb'] = grRgb(dugme).join(', '); v['--kick-yazi'] = grAcik(dugme) ? '#0b0d12' : '#ffffff';
+  const z = (GR_ZEMIN[g.zemin] || GR_ZEMIN.gece)[1]; for (const k in z) v['--' + k] = z[k];
+  const k = GR_KOSE[g.kose] || GR_KOSE.normal; v['--r-s'] = k[1] + 'px'; v['--r-m'] = k[2] + 'px'; v['--r-l'] = k[3] + 'px'; v['--kose'] = g.kose === 'keskin' ? '.45' : g.kose === 'yumusak' ? '1.45' : '1';
+  v['--yazi-tipi'] = (GR_YAZI[g.yazi] || GR_YAZI.inter)[1];
+  if (g.animasyon === false) c.push('hareketsiz');
+  if (g.kose === 'keskin') c.push('kose-keskin'); if (g.kose === 'yumusak') c.push('kose-yumusak');
+  const kok = document.documentElement;
+  for (const n in v) kok.style.setProperty(n, v[n]);
+  kok.classList.toggle('hareketsiz', c.includes('hareketsiz')); kok.classList.toggle('kose-keskin', c.includes('kose-keskin')); kok.classList.toggle('kose-yumusak', c.includes('kose-yumusak'));
+  document.querySelector('meta[name="theme-color"]') && document.querySelector('meta[name="theme-color"]').setAttribute('content', z.bg);
+  // sol menü: gizlenen sayfalar ve sıra
+  const nav = $('sekmeler');
+  if (nav && GR_MENU.length) {
+    for (const grup of GR_MENU) {
+      let onceki = grup.el, gorunen = 0;
+      for (const a of grMenuSirali(grup, g)) { onceki.after(a); onceki = a; const gizli = g.menu.gizli.includes(a.dataset.sayfa); a.classList.toggle('menu-gizli', gizli); if (!gizli) gorunen++; }
+      grup.el.classList.toggle('menu-gizli', gorunen === 0);
+    }
+  }
+  try { localStorage.setItem('cp.gorunumVars', JSON.stringify({ v, c })); } catch (e) { /* */ }
+}
+let grZaman = null;
+function grKaydet(degisiklik) {
+  const g = grAl(); Object.assign(g, degisiklik);
+  durum.gorunum = g; gorunumUygula(); gorunumCiz();
+  clearTimeout(grZaman); grZaman = setTimeout(() => { gonder({ t: 'gorunumKaydet', gorunum: durum.gorunum }); kaydedildiGoster(); }, 350);
+}
+function gorunumCiz() {
+  const kart = $('gorunumKart'); if (!kart) return;
+  if (kart.contains(document.activeElement) && document.activeElement.type === 'color') return;   // renk seçerken yeniden çizilmesin
+  const g = grAl();
+  const sec = (ad, liste, deger) => `<div class="secim" data-gr="${ad}">${liste.map(([v, y]) => `<button data-v="${v}" class="${String(v) === String(deger) ? 'secili' : ''}">${esc(y)}</button>`).join('')}</div>`;
+  const renkler = (ad, deger, ekler) => `<div class="gr-renkler" data-gr-renk="${ad}">${ekler || ''}${GR_VURGU.map(([r, y]) => `<button class="gr-renk${deger === r ? ' secili' : ''}" data-v="${r}" title="${esc(y)}" aria-label="${esc(y)}" style="--r:${r}"></button>`).join('')}<label class="gr-renk gr-ozel${grHex(deger) && !GR_VURGU.some(x => x[0] === deger) ? ' secili' : ''}" title="Kendi rengin" style="--r:${grHex(deger) ? deger : '#ffffff'}"><input type="color" value="${grHex(deger) ? deger : '#ffffff'}" data-gr-ozel="${ad}">${ikon('plus', 14)}</label></div>`;
+  const secPaket = grPaketSecili(g);
+  kart.innerHTML = `
+    <div class="ay-alt-baslik">Hazır görünümler</div>
+    <div class="gr-paketler">${GR_PAKET.map(([id, ad, p]) => { const z = (GR_ZEMIN[p.zemin] || GR_ZEMIN.gece)[1], d = p.dugme === 'vurgu' ? p.vurgu : p.dugme === 'kick' ? '#53fc18' : p.dugme, k = GR_KOSE[p.kose][2] * .7; return `<button class="gr-paket${secPaket === id ? ' secili' : ''}" data-paket="${id}" style="--z1:${z.bg};--z2:${z.panel};--z3:${z.panel3};--pv:${p.vurgu};--pd:${d};--pk:${k}px;font-family:${(GR_YAZI[p.yazi] || GR_YAZI.inter)[1].replace(/"/g, "'")}">
+      <span class="gr-p-on"><b class="gr-p-kenar"><i></i><i></i><i></i></b><b class="gr-p-ic"><i class="gr-p-baslik"></i><i class="gr-p-satir"></i><i class="gr-p-dugme"></i></b></span><span class="gr-p-ad">${esc(ad)}</span></button>`; }).join('')}</div>
+    <div class="ay-alt-baslik">Renkler</div>
+    <div class="ay-satir"><div><h3>Vurgu rengi</h3><p class="aciklama">Seçili menü, anahtarlar, işaretler ve vurgular.</p></div>${renkler('vurgu', g.vurgu)}</div>
+    <div class="ay-satir"><div><h3>Düğme rengi</h3><p class="aciklama">"Kaydet", "Ekle" gibi ana düğmeler. Kick ile giriş düğmesi her zaman Kick yeşili kalır.</p></div>${renkler('dugme', g.dugme === 'vurgu' ? g.vurgu : g.dugme === 'kick' ? '#53fc18' : g.dugme, `<button class="gr-renk gr-ayni${g.dugme === 'vurgu' ? ' secili' : ''}" data-v="vurgu" title="Vurguyla aynı" style="--r:${grHex(g.vurgu) ? g.vurgu : '#ffcc3d'}">${ikon('link', 13)}</button>`)}</div>
+    <div class="ay-satir gr-zemin-satir"><div><h3>Arka plan</h3><p class="aciklama">Panelin zemini ve kartlar.</p></div>
+      <div class="gr-zeminler">${Object.entries(GR_ZEMIN).map(([id, [ad, z]]) => `<button class="gr-zemin${g.zemin === id ? ' secili' : ''}" data-zemin="${id}" style="--z1:${z.bg};--z2:${z.panel};--z3:${z.panel3}"><span class="gr-onizleme"><b class="gr-o-kenar"></b><b class="gr-o-kart"><b style="background:${grHex(g.vurgu) ? g.vurgu : '#ffcc3d'}"></b></b></span>${esc(ad)}</button>`).join('')}</div></div>
+    <div class="ay-alt-baslik">Yazı ve şekil</div>
+    <div class="ay-satir"><div><h3>Boyut</h3><p class="aciklama">Panelin tamamını büyütür ya da küçültür (yazılar, düğmeler, boşluklar).</p></div>${sec('boyut', GR_BOYUT, g.boyut)}</div>
+    <div class="ay-satir"><div><h3>Yazı tipi</h3><p class="aciklama">Paneldeki yazıların tipi. Overlay'e ve chat'e etki etmez.</p></div>${sec('yazi', Object.entries(GR_YAZI).map(([id, [ad]]) => [id, ad]), g.yazi)}</div>
+    <div class="ay-satir"><div><h3>Köşeler</h3><p class="aciklama">Kartların ve düğmelerin köşe yuvarlaklığı.</p></div>${sec('kose', Object.entries(GR_KOSE).map(([id, [ad]]) => [id, ad]), g.kose)}</div>
+    <div class="ay-satir"><div><h3>Animasyonlar</h3><p class="aciklama">Kapatınca geçişler ve kayma efektleri olmadan, anında açılır.</p></div><label class="anahtar"><input type="checkbox" data-gr-anahtar="animasyon" ${g.animasyon !== false ? 'checked' : ''}><span></span></label></div>
+    <div class="ay-satir"><div><h3>Varsayılana dön</h3><p class="aciklama">Renkleri, arka planı, yazıyı ve sol menüyü ilk hâline getirir.</p></div><button id="grSifirla"><i data-ik="rotate-ccw"></i>Sıfırla</button></div>`;
+  const mk = $('gorunumMenuKart');
+  mk.innerHTML = `<div class="gr-menu-bas"><div><h3>Sol menü</h3><p class="aciklama">Kullanmadığın sayfaları gizle, kalanları istediğin sıraya koy. Gizlenen sayfalara arama kutusundan (Ctrl K) yine ulaşabilirsin.</p></div></div>
+    <div class="gr-menu">${GR_MENU.map(grup => `<div class="gr-menu-grup"><div class="ay-grup">${esc(grup.ad)}</div>${grMenuSirali(grup, g).map((a, i, l) => { const id = a.dataset.sayfa, gizli = g.menu.gizli.includes(id); return `<div class="gr-menu-oge${gizli ? ' kapali' : ''}" data-id="${id}">${a.querySelector('svg') ? a.querySelector('svg').outerHTML : ''}<span>${esc(a.querySelector('span').textContent)}</span>
+      <button class="ikon-buton" data-yon="-1" ${i === 0 ? 'disabled' : ''} title="Yukarı" aria-label="Yukarı">${ikon('chevron-up', 16)}</button><button class="ikon-buton" data-yon="1" ${i === l.length - 1 ? 'disabled' : ''} title="Aşağı" aria-label="Aşağı">${ikon('chevron-down', 16)}</button>
+      <button class="ikon-buton" data-goz title="${gizli ? 'Göster' : 'Gizle'}" aria-label="${gizli ? 'Göster' : 'Gizle'}">${ikon(gizli ? 'eye-off' : 'eye', 16)}</button></div>`; }).join('')}</div>`).join('')}</div>`;
+  ikonlariYerlestir(kart);
+}
+$('gorunumKart').addEventListener('click', async e => {
+  const s = e.target.closest('[data-gr] [data-v]'); if (s) { const ad = s.closest('[data-gr]').dataset.gr; grKaydet({ [ad]: ad === 'boyut' ? Number(s.dataset.v) : s.dataset.v }); return; }
+  const r = e.target.closest('[data-gr-renk] button[data-v]'); if (r) { grKaydet({ [r.closest('[data-gr-renk]').dataset.grRenk]: r.dataset.v === '#53fc18' && r.closest('[data-gr-renk]').dataset.grRenk === 'dugme' ? 'kick' : r.dataset.v }); return; }
+  const z = e.target.closest('[data-zemin]'); if (z) { grKaydet({ zemin: z.dataset.zemin }); return; }
+  const pk = e.target.closest('[data-paket]'); if (pk) { const p = GR_PAKET.find(x => x[0] === pk.dataset.paket); if (p) grKaydet({ ...p[2] }); return; }
+  if (e.target.closest('#grSifirla')) { if (await onay('Görünüm ayarları varsayılana dönsün mü?')) { durum.gorunum = {}; gorunumUygula(); gorunumCiz(); gonder({ t: 'gorunumKaydet', gorunum: {} }); kaydedildiGoster(); } }
+});
+$('gorunumKart').addEventListener('input', e => { const o = e.target.closest('[data-gr-ozel]'); if (!o) return; const ad = o.dataset.grOzel; durum.gorunum = { ...grAl(), [ad]: o.value }; gorunumUygula(); o.closest('.gr-renk').style.setProperty('--r', o.value); });
+$('gorunumKart').addEventListener('change', e => {
+  const o = e.target.closest('[data-gr-ozel]'); if (o) { const ad = o.dataset.grOzel; o.blur(); grKaydet({ [ad]: o.value }); return; }
+  const a = e.target.closest('[data-gr-anahtar]'); if (a) grKaydet({ [a.dataset.grAnahtar]: a.checked });
+});
+$('gorunumMenuKart').addEventListener('click', e => {
+  const oge = e.target.closest('.gr-menu-oge'); if (!oge) return;
+  const g = grAl(), id = oge.dataset.id;
+  if (e.target.closest('[data-goz]')) { const gizli = g.menu.gizli.includes(id) ? g.menu.gizli.filter(x => x !== id) : [...g.menu.gizli, id]; grKaydet({ menu: { ...g.menu, gizli } }); return; }
+  const y = e.target.closest('[data-yon]'); if (!y) return;
+  const grup = GR_MENU.find(gr => gr.ogeler.some(a => a.dataset.sayfa === id)); if (!grup) return;
+  const l = grMenuSirali(grup, g).map(a => a.dataset.sayfa), i = l.indexOf(id), j = i + Number(y.dataset.yon);
+  if (j < 0 || j >= l.length) return;
+  [l[i], l[j]] = [l[j], l[i]];
+  const sira = [...g.menu.sira.filter(x => !l.includes(x)), ...l];
+  grKaydet({ menu: { ...g.menu, sira } });
+});
 // ---------- Kick hesabı (giriş + bot) ----------
 function kickAuthCiz() {
   const k = durum.kickAuth || {};
@@ -920,7 +1065,7 @@ function guncellemeCiz(g) {
 }
 $('guncelDenetle').onclick = () => gonder({ t: 'guncellemeDenetle' });
 $('guncelKur').onclick = async () => { if (await onay('Chatpark kapanıp yeni sürüm kurulacak, ardından kendiliğinden açılacak. Yayındaysan oyun birkaç saniye duracak. Devam edilsin mi?')) gonder({ t: 'guncellemeKur' }); };
-$('guncelHap').onclick = () => sayfaAc('ayarlar', 'genel');
+$('guncelHap').onclick = () => sayfaAc('ayarlar', 'yardim');
 
 // =====================================================================
 //  İLK AÇILIŞ REHBERİ
@@ -1016,23 +1161,68 @@ $('kurulumPerde').addEventListener('keydown', e => { if (e.key === 'Escape') { e
 $('krTekrar').onclick = () => { if (!(durum.kickAuth || {}).loggedIn) { hataGoster('Önce Kick ile giriş yap.'); return; } kurulumAc(); };
 
 // ---------- Yayın sonu özeti ----------
-function ozetDugmeCiz() { const b = $('pnOzet'); if (b) b.classList.toggle('gizli', !(durum.yayinOzetleri || []).length); }
+function ozetDugmeCiz() {
+  const canli = !!(durum.kanal && durum.kanal.canli);
+  const an = $('pnAn'); if (an) an.classList.toggle('gizli', !canli);
+}
+// sohbet yoğunluğu: dakika başına mesaj, en hareketli anlar işaretli
+function yoGrafik(z) {
+  const d = Array.isArray(z.dakika) ? z.dakika : [];
+  if (d.length < 2 || !d.some(Boolean)) return '';
+  const G = 560, Y = 90, en = Math.max(...d, 1), bw = G / d.length;
+  const cubuk = d.map((n, i) => n ? `<rect x="${(i * bw).toFixed(2)}" y="${(Y - (n / en) * (Y - 6)).toFixed(1)}" width="${Math.max(1, bw - .6).toFixed(2)}" height="${((n / en) * (Y - 6)).toFixed(1)}" rx="1"><title>${Math.floor(i / 60)}:${String(i % 60).padStart(2, '0')} · ${n} mesaj</title></rect>` : '').join('');
+  const isaret = (z.hareketli || []).map((h, k) => `<g class="yo-g-h"><line x1="${((h.dk + 1.5) * bw).toFixed(1)}" x2="${((h.dk + 1.5) * bw).toFixed(1)}" y1="0" y2="${Y}"/><text x="${((h.dk + 1.5) * bw).toFixed(1)}" y="11">${k + 1}</text></g>`).join('');
+  const anlar = (z.anlar || []).map(a => `<circle cx="${((a.ms / 60000) * bw).toFixed(1)}" cy="${Y + 6}" r="3"><title>${esc(a.zaman)}${a.not ? ' · ' + esc(a.not) : ''}</title></circle>`).join('');
+  const sonSa = Math.floor((d.length - 1) / 60), sonDk = (d.length - 1) % 60;
+  return `<div class="yo-blok"><b>Sohbet hareketi</b><svg class="yo-grafik" viewBox="0 0 ${G} ${Y + 12}" preserveAspectRatio="none" role="img" aria-label="Dakika başına mesaj">${cubuk}${isaret}<g class="yo-g-an">${anlar}</g></svg>
+    <div class="yo-g-alt"><span>0:00</span><span>${sonSa}:${String(sonDk).padStart(2, '0')}</span></div></div>`;
+}
 function yayinOzetAc(z) {
-  z = z || (durum.yayinOzetleri || [])[0]; if (!z) return;
+  const liste = durum.yayinOzetleri || [];
+  z = z || liste[0];
+  const ayar = durum.yayinOzetAyar || {}, A = ayar.an || { komut: '!an', rol: 'mod', cevap: true };
+  const anAyar = `<details class="yo-an-ayar"><summary>${ikon('map-pin', 14)}An işaretleme ayarları</summary>
+    <div class="bp-iki"><div class="bp-kutu"><label for="yoAnKomut">Chat komutu</label><input id="yoAnKomut" value="${esc(A.komut || '!an')}" maxlength="21"><small>"${esc(A.komut || '!an')} güzel kombo" gibi not da eklenebilir.</small></div>
+    <div class="bp-kutu"><label for="yoAnRol">Kim kullanabilir</label><select id="yoAnRol">${[['yayinci', 'Sadece ben'], ['mod', 'Moderatörler'], ['vip', "VIP'ler ve moderatörler"], ['herkes', 'Herkes']].map(([v, a]) => `<option value="${v}" ${A.rol === v ? 'selected' : ''}>${a}</option>`).join('')}</select></div></div>
+    <label class="bp-onay"><input type="checkbox" id="yoAnCevap" ${A.cevap !== false ? 'checked' : ''}> Bot chat'e "An işaretlendi" yazsın</label>
+    <small class="aciklama">Kısayol ya da Stream Deck için: Ayarlar › Kısayollar › "Yayın" › "Anı işaretle".</small></details>`;
+  if (!z) {
+    pencere('Yayın özetleri', `<div class="yo"><div class="yo-bos">${ikon('chart-column', 26)}<b>Henüz yayın özeti yok</b><span>Bir yayın bitince burada kaç kişi geldiği, kimlerin abone olduğu, hangi oyunların oynandığı ve chat'in en hareketli anları görünür.</span></div>${anAyar}</div>`, null, false, { sinif: 'yo-pencere' });
+    yoAnBagla(); return;
+  }
   const kutu = (ik, deger, ad) => `<div class="yo-kutu"><span>${ikon(ik, 18)}</span><b>${esc(String(deger))}</b><small>${esc(ad)}</small></div>`;
   const takip = z.takipciFark != null && z.takipciFark > z.takip ? z.takipciFark : z.takip;
-  const tarih = new Date(z.basla).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
-  const ayar = durum.yayinOzetAyar || {};
+  const tarih = t => new Date(t).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
+  const isimler = (baslik, ik, l) => l && l.length ? `<details class="yo-isim"><summary>${ikon(ik, 15)}${esc(baslik)} <em>${l.length}</em></summary><div>${l.map(x => `<span data-cevirme>${esc(typeof x === 'string' ? x : x.ad + (x.adet ? ` ×${x.adet}` : x.izleyici ? ` (${x.izleyici} kişi)` : ''))}</span>`).join('')}</div></details>` : '';
+  const anMetni = (z.anlar || []).map(a => `${a.zaman}${a.not ? ' ' + a.not : ''}`).join('\n');
   pencere('Yayın özeti', `<div class="yo">
-    <div class="yo-bas"><div><b data-cevirme>${esc(z.baslik || 'Yayın')}</b><span>${esc(tarih)}${z.kategori ? ' · ' + esc(z.kategori) : ''}</span></div><em>${esc(z.sureYazi)}</em></div>
-    <div class="yo-izgara">${kutu('eye', z.tepe, 'en yüksek izleyici')}${kutu('heart', takip, 'yeni takipçi')}${kutu('star', z.abone, 'abone')}${kutu('gift', z.hediye, 'hediye abonelik')}${kutu('message-square', z.mesaj, `mesaj · ${z.sohbetciSayi} kişi`)}${kutu('rocket', z.raid, 'raid')}${z.kicks ? kutu('gem', z.kicks, 'KICKs') : ''}${z.klip ? kutu('clapperboard', z.klip, 'klip') : ''}</div>
-    ${z.enCok && z.enCok.length ? `<div class="yo-liste"><b>En çok yazanlar</b><ol>${z.enCok.map(x => `<li><span data-cevirme>${esc(x.ad)}</span><em>${x.n}</em></li>`).join('')}</ol></div>` : ''}
+    ${liste.length > 1 ? `<select id="yoSec" class="yo-sec" aria-label="Yayın seç">${liste.map(x => `<option value="${esc(x.id)}" ${x.id === z.id ? 'selected' : ''}>${esc(tarih(x.basla))} · ${esc(x.sureYazi)}${x.kategori ? ' · ' + esc(x.kategori) : ''}</option>`).join('')}</select>` : ''}
+    <div class="yo-bas"><div><b data-cevirme>${esc(z.baslik || 'Yayın')}</b><span>${esc(tarih(z.basla))}${z.kategori ? ' · ' + esc(z.kategori) : ''}</span></div><em>${esc(z.sureYazi)}</em></div>
+    <div class="yo-izgara">${kutu('eye', z.tepe, 'en yüksek izleyici')}${z.ortalama != null ? kutu('users', z.ortalama, 'ortalama izleyici') : ''}${kutu('heart', takip, 'yeni takipçi')}${kutu('star', z.abone, 'abone')}${kutu('gift', z.hediye, 'hediye abonelik')}${kutu('message-square', z.mesaj, `mesaj · ${z.sohbetciSayi} kişi`)}${kutu('rocket', z.raid, 'raid')}${z.kicks ? kutu('gem', z.kicks, 'KICKs') : ''}${z.klip ? kutu('clapperboard', z.klip, 'klip') : ''}</div>
+    ${yoGrafik(z)}
+    <div class="yo-iki">
+      ${z.hareketli && z.hareketli.length ? `<div class="yo-blok"><b>En hareketli anlar</b><ol class="yo-sira">${z.hareketli.map(h => `<li><span>${esc(h.zaman)}</span><em>${h.mesaj} mesaj / 3 dk</em></li>`).join('')}</ol></div>` : ''}
+      ${z.oyunlar && z.oyunlar.length ? `<div class="yo-blok"><b>Oynanan oyunlar</b><ol class="yo-sira">${z.oyunlar.map(o => `<li><span>${esc(o.ad)}</span><em>${o.dk} dk</em></li>`).join('')}</ol></div>` : ''}
+      ${z.enCok && z.enCok.length ? `<div class="yo-blok"><b>En çok yazanlar</b><ol class="yo-sira">${z.enCok.map(x => `<li><span data-cevirme>${esc(x.ad)}</span><em>${x.n}</em></li>`).join('')}</ol></div>` : ''}
+    </div>
+    ${z.anlar && z.anlar.length ? `<div class="yo-blok"><div class="yo-blok-bas"><b>İşaretlenen anlar</b><button type="button" class="kucuk-buton" id="yoAnKopya" title="YouTube bölümleri gibi zaman damgalı liste">${ikon('copy', 13)}Listeyi kopyala</button></div><ol class="yo-anlar">${z.anlar.map(a => `<li><code>${esc(a.zaman)}</code><span>${a.not ? esc(a.not) : '<i>not yok</i>'}</span><small data-cevirme>${esc(a.kim)}</small></li>`).join('')}</ol></div>` : ''}
+    ${isimler('Yeni takipçiler', 'heart', z.takipciler)}${isimler('Abone olanlar', 'star', z.aboneler)}${isimler('Hediye edenler', 'gift', z.hediyeler)}${isimler('Baskın yapanlar', 'rocket', z.raidler)}
+    ${anAyar}
     <div class="yo-alt"><label class="yo-otomatik"><span class="anahtar"><input type="checkbox" id="yoOto"${ayar.discord ? ' checked' : ''}><span></span></span>Her yayın sonunda Discord'a gönder</label><button type="button" class="kucuk-buton" id="yoDiscord">${ikon('send', 14)}Discord'a gönder</button></div>
   </div>`, null, false, { sinif: 'yo-pencere' });
   $('yoOto').onchange = e => gonder({ t: 'yayinOzeti', islem: 'ayar', discord: e.target.checked });
   $('yoDiscord').onclick = () => gonder({ t: 'yayinOzeti', islem: 'discord', id: z.id });
+  if ($('yoSec')) $('yoSec').onchange = e => { const y = liste.find(x => x.id === e.target.value); if (y) yayinOzetAc(y); };
+  if ($('yoAnKopya')) $('yoAnKopya').onclick = () => { (navigator.clipboard ? navigator.clipboard.writeText(anMetni) : Promise.reject()).then(() => kaydedildiGoster('Liste kopyalandı')).catch(() => hataGoster('Kopyalanamadı')); };
+  yoAnBagla();
+}
+function yoAnBagla() {
+  const kaydet = () => { const an = { komut: $('yoAnKomut').value.trim() || '!an', rol: $('yoAnRol').value, cevap: $('yoAnCevap').checked }; durum.yayinOzetAyar = { ...(durum.yayinOzetAyar || {}), an }; gonder({ t: 'yayinOzeti', islem: 'ayar', an }); kaydedildiGoster(); };
+  ['yoAnKomut', 'yoAnRol', 'yoAnCevap'].forEach(id => { if ($(id)) $(id).onchange = kaydet; });
 }
 $('pnOzet').onclick = () => yayinOzetAc();
+$('pnAn').onclick = () => gonder({ t: 'anIsaretle' });
+
 
 function rehberAc() { rehberAdim = 0; $('rehber').classList.remove('gizli'); rehberCiz(); }
 function rehberKapat(tamam) {
@@ -1047,7 +1237,7 @@ function rehberIcerik() {
   if (rehberAdim === 0) return `
     <div class="rehber-sahne"><img src="/demo/games/atla/assets/avatar-insan.png" alt=""></div>
     <h2 class="marka-baslik">Chatpark'a hoş geldin</h2>
-    <p class="aciklama">Chatpark, izleyicilerinin chat'e yazdığı komutlarla yayında oynanan oyunlar sunar. Kurulum üç adım, iki dakikanı alır.</p>
+    <p class="aciklama">Sohbet oyunları, widget'lar, uyarılar, sohbet botu ve moderasyon Kick yayının için tek yerde. Kurulum birkaç adım, iki dakikanı alır.</p>
     <div class="secim rehber-dil" data-cevirme><button data-dil="tr" class="${durum.dil !== 'en' ? 'secili' : ''}">Türkçe</button><button data-dil="en" class="${durum.dil === 'en' ? 'secili' : ''}">English</button></div>`;
   if (rehberAdim === 1) return k.loggedIn ? `
     <div class="basari-isaret">${ikon('check', 28)}</div>
@@ -1063,6 +1253,7 @@ function rehberIcerik() {
     <div class="obs-adim"><span class="obs-no">2</span><div>Aşağıdaki adresi yapıştır. "Yerel dosya" kutusu boş kalsın.</div></div>
     <div class="obs-adim"><span class="obs-no">3</span><div>Genişlik <b>1920</b>, yükseklik <b>1080</b> yap.</div></div>
     <div class="satir" style="margin-top:14px"><input id="rehberUrl" readonly value="${esc(durum.overlayUrl || '')}"><button class="kopyala birincil" data-hedef="rehberUrl">${ikon('copy')}Kopyala</button></div>
+    ${(durum.obsCanli || {}).kod === 'bagli' ? `<div class="ent-sonuc tamam rehber-obs">${ikon('plug', 16)}<span>OBS'e bağlısın: önizleme, sahneler ve yayın sağlığı panelde görünecek.</span></div>` : `<div class="rehber-obs-bagla"><div><b>OBS'i Chatpark'a bağla</b><small>Panelde önizleme, sahne geçişi ve yayın sağlığı için. İstersen sonra da yapabilirsin.</small></div><button class="kucuk-buton" data-obs="ayar" type="button">${ikon('plug', 14)}Bağlan</button></div>`}
     <div class="ent-sonuc ${durum.overlaySayi ? 'tamam' : 'bilgi'} rehber-obs">${ikon(durum.overlaySayi ? 'circle-check' : 'loader-circle', 16)}<span>${durum.overlaySayi ? "OBS bağlandı! Chatpark'ın ekranı yayınında." : "OBS'e eklemeni bekliyorum… Eklediğin an burada göreceksin."}</span></div>`;
   if (rehberAdim === 3) {
     const g = id => durum.games.find(x => x.id === id);
@@ -1072,8 +1263,8 @@ function rehberIcerik() {
     <div class="rehber-sec">${sec.map(([id, ik, ad, ac]) => `<label class="rehber-sec-k${g(id).enabled ? ' acik' : ''}"><span class="ent-ik" style="--ent:#53fc18;width:40px;height:40px;border-radius:10px">${ikon(ik, 18)}</span><span><b>${esc(ad)}</b><small>${esc(ac)}</small></span><span class="anahtar"><input type="checkbox" data-rehber-ac="${id}" ${g(id).enabled ? 'checked' : ''}><span></span></span></label>`).join('')}</div>`;
   }
   return `
-    <h2>Oyunu başlat</h2>
-    <p class="aciklama">Oyunlar sayfasından ${ilk ? '<b>' + esc(ilk.name) + '</b>' : 'bir oyun'} seç ve <b>Başlat</b>'a bas. Ayarları yandaki önizlemede canlı görürsün.</p>
+    <h2>Hazırsın</h2>
+    <p class="aciklama">Yayın sırasında her şey <b>Yayıncı paneli</b>'nde: sohbet, önizleme, olaylar ve yayın sağlığı. Bir oyun açmak için Oyunlar sayfasından ${ilk ? '<b>' + esc(ilk.name) + '</b>' : 'bir oyun'} seç ve <b>Başlat</b>'a bas.</p>
     <p class="aciklama">Yayındayken panele dönmen gerekmez: moderatörler chat'ten <code>${esc((ilk && ilk.settings.acKomutu) || '!atlaac')}</code> ile açıp <code>${esc((ilk && ilk.settings.kapatKomutu) || '!atlakapat')}</code> ile kapatabilir.</p>
     <div class="rehber-ipucu">${ikon('smartphone', 16)}<span>Yayındayken telefonunu kumanda yapabilirsin: <b>Ayarlar › Telefonla kontrol</b>.</span></div>`;
 }
@@ -1087,7 +1278,7 @@ function rehberCiz() {
     <div class="rehber-govde"><div class="rehber-adim">${rehberIcerik()}</div></div>
     <div class="rehber-alt">
       <button class="sade" id="rehberGeri" ${rehberAdim ? '' : 'style="visibility:hidden"'}>${ikon('arrow-left', 16)}Geri</button>
-      <button class="birincil" id="rehberIleri">${son ? 'Oyunlara git' : rehberAdim === 0 ? 'Başlayalım' : 'Devam'}${son ? '' : ikon('chevron-right', 16)}</button>
+      <button class="birincil" id="rehberIleri">${son ? 'Panele git' : rehberAdim === 0 ? 'Başlayalım' : 'Devam'}${son ? '' : ikon('chevron-right', 16)}</button>
     </div></div>`;
 }
 $('rehber').addEventListener('click', e => {
@@ -1096,7 +1287,7 @@ $('rehber').addEventListener('click', e => {
   else if (id === 'rehberGeri') { rehberAdim--; rehberCiz(); }
   else if (id === 'rehberGiris') kickGiris();
   else if (id === 'rehberIleri') {
-    if (rehberAdim === REHBER_ADIM - 1) { rehberKapat(true); sayfaAc('oyunlar'); }
+    if (rehberAdim === REHBER_ADIM - 1) { rehberKapat(true); sayfaAc('panel'); }
     else { rehberAdim++; rehberCiz(); }
   }
 });
@@ -1139,9 +1330,9 @@ $('oyunOdulListe').addEventListener('change', e => {
 $('oyunOdulListe').addEventListener('click', e => { const s = e.target.closest('.odul-satir'); if (s && e.target.closest('.odul-dene')) gonder({ t: 'odulTest', anahtar: s.dataset.anahtar }); });
 
 
-// ---------- Ses panosu (Blerp gibi: her ses Kick marketinde ayrı ödül) ----------
+// ---------- Ses panosu (Blerp gibi: sesler izleyicinin ses sayfasında, Ses puanıyla çalar) ----------
 let onizlemeSes = null, gorselHedef = null, acikSes = null;
-const sayfaModu = () => !!(durum.oduller && durum.oduller.sayfa && durum.oduller.sayfa.acik);
+const sayfaModu = () => true;   // Ses panosu hep ses sayfası olarak çalışır (aç/kapa yok)
 function sesDurumu(x) {
   const O = durum.oduller, k = durum.kickAuth || {}, d = O.durum || {};
   if (sayfaModu()) { const sd = O.sayfa.durum || {}; return x.acik === false ? ['kapali', 'Gizli'] : sd.hata ? ['hata', 'Yayımlanamadı'] : sd.hazir ? ['bagli', 'Sayfada'] : ['baglaniyor', 'Yayımlanıyor…']; }
@@ -1311,15 +1502,15 @@ function sesSayfaCiz() {
   const kart = $('sesSayfaKart'), O = durum.oduller; if (!kart || !O || !O.sayfa) { if (kart) kart.classList.add('gizli'); return; }
   kart.classList.remove('gizli');
   const P = O.sayfa, d = P.durum || {}, k = durum.kickAuth || {};
-  const acik = !!P.acik;
   const engel = !k.loggedIn ? 'Önce Kick ile giriş yap.' : !P.bulutVar ? 'Ses sayfası bulut bağlantısıyla çalışır; bu sürümde bulut kapalı.' : '';
+  const acik = !engel;
   const hap = !acik ? '' : d.hata ? `<span class="durum-hap hata" title="${esc(d.hata)}">Yayımlanamadı</span>` : d.hazir ? `<span class="durum-hap bagli">Yayında</span>` : `<span class="durum-hap baglaniyor">Yayımlanıyor…</span>`;
   kart.innerHTML = `<div class="ss-ust">
       <span class="ss-ik">${ikon('globe', 18)}</span>
-      <div class="ss-baslik"><div class="ss-baslik-ust"><b>Ses sayfası</b>${hap}</div><span class="ss-alt">${acik ? 'İzleyiciler sesleri sayfada dinler, Ses puanıyla yayında çalar.' : 'İzleyiciler sesleri bir sayfada dinlesin, Ses puanıyla yayında çalsın.'}</span></div>
-      <label class="anahtar" title="${esc(engel)}"><input type="checkbox" id="ssAcik" ${acik ? 'checked' : ''} ${engel && !acik ? 'disabled' : ''}><span></span></label>
+      <div class="ss-baslik"><div class="ss-baslik-ust"><b>Ses sayfası</b>${hap}</div><span class="ss-alt">İzleyiciler sesleri sayfada dinler, Ses puanıyla yayında çalar. Markette ayrıca görünsün istediğin sesi Sadakat sistemi › Mağaza'dan ekle.</span></div>
     </div>
     ${engel ? `<p class="ss-not">${ikon('info', 14)}<span>${esc(engel)}</span></p>` : d.hata && acik ? `<p class="ss-not hata">${ikon('circle-alert', 14)}<span>${esc(d.hata)}</span></p>` : ''}
+    ${acik && P.eksik ? `<p class="ss-not hata">${ikon('circle-alert', 14)}<span>${P.eksik} sesin dosyası bu bilgisayarda yok, bu yüzden sayfada görünmüyor. Sesleri yüklediğin bilgisayarda Chatpark'ı aç: dosyalar buluta yedeklenir, buraya ve sayfaya kendiliğinden gelir.</span></p>` : ''}
     ${acik ? `<div class="ss-link">
         ${P.link ? `<code id="ssUrl" title="${esc(P.link)}">${esc(P.link.replace(/^https:\/\//, ''))}</code>
         <button class="kucuk-buton" id="ssKopyala">${ikon('copy', 14)}Kopyala</button>
@@ -1555,14 +1746,6 @@ function ssAyarDegisti(e) {
   if (id === 'ssKisi') return ssGonder({ kisiBekleme: v });
 }
 const ssGonder = m => gonder({ t: 'sesSayfaAyar', ...m });
-$('sesSayfaKart').addEventListener('change', async e => {
-  const id = e.target.id;
-  if (id === 'ssAcik') {
-    if (e.target.checked && !await onay('Ses sayfası açılsın mı?\n\nKick marketindeki ses ödülleri kaldırılır, yerine Ses puanı ödülü eklenir. Bekleyen ses alımları iade edilir. İstediğin zaman geri kapatabilirsin.')) { e.target.checked = false; return; }
-    if (!e.target.checked && !await onay('Ses sayfası kapatılsın mı?\n\nSayfa izleyicilere kapanır, Ses puanı ödülleri Kick marketinden kalkar ve sesler yeniden tek tek ödül olur. İzleyicilerin Ses puanları silinmez.')) { e.target.checked = true; return; }
-    ssGonder({ acik: e.target.checked });
-  }
-});
 $('sesSayfaKart').addEventListener('click', e => {
   if (e.target.closest('#ssAyarlar')) { ssAyarPenceresi(); return; }
   if (e.target.closest('#ssAfis')) { afisPenceresi(); return; }
@@ -1673,7 +1856,7 @@ $('gorselDosya').onchange = e => {
     ['Uyarılar', 'bell', () => sayfaAc('uyarilar')],
     ['Sadakat sistemi', 'crown', () => sayfaAc('sadakat')],
     ['Entegrasyonlar', 'plug', () => sayfaAc('entegrasyonlar')],
-    ['Sohbet ve moderasyon', 'message-square-text', () => sayfaAc('sohbet')],
+    ['Sohbet ve moderasyon', 'shield', () => sayfaAc('moderasyon')],
     ['Yayın başlığı ve kategori', 'pencil', () => yayinBilgisiAc()],
     ['Telefonla kontrol', 'smartphone', () => sayfaAc('ayarlar', 'telefon')],
     ['Yedekleme ve taşıma', 'history', () => sayfaAc('ayarlar', 'yedek')],
@@ -1688,8 +1871,11 @@ $('gorselDosya').onchange = e => {
     ['Hesap ve bot', 'user-round', () => sayfaAc('ayarlar', 'hesap')],
     ['Olay mesajları (abone, takip, raid)', 'zap', () => { botSekme = 'olaylar'; sayfaAc('sohbetbotu'); }],
     ['Kısayollar', 'keyboard', () => sayfaAc('ayarlar', 'kisayol')],
-    ['Test', 'play', () => sayfaAc('ayarlar', 'test')],
+    ['Test modu', 'play', () => sayfaAc('ayarlar', 'test')],
     ['Ayarlar', 'settings', () => sayfaAc('ayarlar', 'genel')],
+    ['Görünüm: renk, tema, yazı boyutu, menü', 'palette', () => sayfaAc('ayarlar', 'gorunum')],
+    ['Gizlilik: hata raporu, istatistik', 'shield-check', () => sayfaAc('ayarlar', 'gizlilik')],
+    ['Güncellemeler ve yardım', 'life-buoy', () => sayfaAc('ayarlar', 'yardim')],
     ['Kayıtlar', 'scroll-text', () => sayfaAc('kayitlar')],
   ];
   let sonuclar = [], sec = 0;
@@ -1733,7 +1919,7 @@ $('gorselDosya').onchange = e => {
 
 // ---------- Çark dilimleri düzenleyici (çark önizlemesi + dilim ekleme) ----------
 const CARK_RENK = ['#ff595e', '#ffca3a', '#8ac926', '#1982c4', '#6a4c93', '#ff8fab', '#4ee6c1', '#ff9f1c', '#b5e48c', '#90dbf4', '#f15bb5', '#fee440'];
-const CARK_TUR = [['odul', 'Özel ödül', 'trophy'], ['tekrar', 'Tekrar çevir', 'rotate-ccw'], ['bos', 'Boş', 'x']];
+const CARK_TUR = [['coin', 'Coin', 'coins'], ['odul', 'Özel ödül', 'trophy'], ['tekrar', 'Tekrar çevir', 'rotate-ccw'], ['bos', 'Boş', 'x']];
 let carkListe = [], carkAnahtar = null, carkZaman = null;
 function carkDuzelt(v) {
   let l = v;
@@ -1746,7 +1932,7 @@ function carkDuzelt(v) {
     renk: /^#[0-9a-f]{6}$/i.test(d.renk || '') ? d.renk : CARK_RENK[i % CARK_RENK.length]
   }));
 }
-const carkAd = d => d.tur === 'coin' ? `${d.miktar} puan` : (d.ad || (CARK_TUR.find(t => t[0] === d.tur) || [])[1] || '');
+const carkAd = d => d.tur === 'coin' ? `${d.miktar} coin` : (d.ad || (CARK_TUR.find(t => t[0] === d.tur) || [])[1] || '');
 function carkHtml(g, f, sifirla) {
   carkListe = carkDuzelt(g.settings[f.key]); carkAnahtar = f.key;
   const max = f.enFazla || 16, dolu = carkListe.length >= max;
@@ -1759,16 +1945,16 @@ function carkHtml(g, f, sifirla) {
         ${carkListe.map((d, i) => `<div class="cark-satir" data-i="${i}">
           <input type="color" class="cs-renk" value="${d.renk}" aria-label="Dilim rengi" title="Dilim rengi">
           ${d.tur === 'coin'
-            ? `<div class="cs-ana cs-coin"><input type="number" class="cs-miktar" min="1" max="1000000" value="${d.miktar}" aria-label="Puan miktarı"><span>puan</span></div>`
+            ? `<div class="cs-ana cs-coin"><input type="number" class="cs-miktar" min="1" max="1000000" value="${d.miktar}" aria-label="Coin miktarı"><span>coin</span></div>`
             : `<input type="text" class="cs-ana cs-ad" maxlength="40" value="${esc(d.ad)}" placeholder="${d.tur === 'odul' ? 'Ör. Yayıncı şarkı söyler' : esc(carkAd(d))}" aria-label="Ödül adı">`}
           <button class="sade kucuk-buton cs-sil" title="Dilimi sil" aria-label="Dilimi sil" ${carkListe.length <= 2 ? 'disabled' : ''}>${ikon('trash-2', 14)}</button>
-          <select class="cs-tur" aria-label="Dilim türü">${d.tur === 'coin' ? '<option value="coin" selected>Puan (artık verilmiyor)</option>' : ''}${CARK_TUR.map(([t, ad]) => `<option value="${t}" ${t === d.tur ? 'selected' : ''}>${esc(ad)}</option>`).join('')}</select>
+          <select class="cs-tur" aria-label="Dilim türü">${CARK_TUR.map(([t, ad]) => `<option value="${t}" ${t === d.tur ? 'selected' : ''}>${esc(ad)}</option>`).join('')}</select>
           <label class="cs-ag"><span>Ağırlık</span><input type="number" class="cs-agirlik" min="0" max="1000" value="${d.agirlik}"></label>
           <span class="cs-sans" title="Çıkma ihtimali"></span>
         </div>`).join('')}
       </div>
     </div>
-    <div class="yardim">Ağırlık büyüdükçe dilim daha sık çıkar; yanındaki yüzde, dilimin çıkma ihtimalini gösterir. "Tekrar çevir" bedava bir tur daha verir, "Boş" hiçbir şey vermez. Özel ödülleri sen yerine getirirsin. En az 2, en fazla ${max} dilim.</div>
+    <div class="yardim">Ağırlık büyüdükçe dilim daha sık çıkar; yanındaki yüzde, dilimin çıkma ihtimalini gösterir. Coin dilimi coin'i otomatik verir, "Tekrar çevir" bedava bir tur daha verir, "Boş" hiçbir şey vermez. Özel ödülleri sen yerine getirirsin. En az 2, en fazla ${max} dilim.</div>
   </div>`;
 }
 function carkGuncelle() {
@@ -1915,7 +2101,30 @@ function sohbetBotuCiz() {
       ${f.anahtarsiz ? '' : `<label class="anahtar"><input type="checkbox" data-bot-filtre="${f.id}" ${F.acik ? 'checked' : ''}><span></span></label>`}
     </div>`;
   }).join('') + `<div class="bot-satir bot-kademe"><div><b>Kademeli ceza</b><span>${(B.kademeli || {}).acik ? esc(((B.kademeli || {}).adimlar || []).map((a, i) => `${i + 1}. ${kademeAd(a)}`).join(' → ')) + ` · ${(B.kademeli || {}).pencere || 30} dk içinde` : 'Kapalı: her filtre kendi cezasını uygular'}</span></div>
-      <button class="bot-ayarla" data-bot-kademe>Ayarla</button><label class="anahtar"><input type="checkbox" data-bot-kademe-ac ${(B.kademeli || {}).acik ? 'checked' : ''}><span></span></label></div>` + '</div>';
+      <button class="bot-ayarla" data-bot-kademe>Ayarla</button><label class="anahtar"><input type="checkbox" data-bot-kademe-ac ${(B.kademeli || {}).acik ? 'checked' : ''}><span></span></label></div>` + '</div>' + baskinKart(B);
+}
+// Baskın koruması: sohbet botunun ana anahtarından bağımsız çalışır
+function baskinKart(B) {
+  const K = B.baskin || {}, k = B.koruma;
+  const kalan = k ? Math.max(1, Math.ceil((k.bitis - Date.now()) / 60000)) : 0;
+  return `<div class="bot-liste baskin-kart${k ? ' koruma-acik' : ''}"><div class="bot-satir">
+    <div><b>${ikon('shield-check', 16)} Baskın koruması</b><span>${k ? `Şu an açık: ${esc(k.neden)} · ${k.silinen} mesaj silindi · ${kalan} dk kaldı` : K.acik ? `Kısa sürede ${K.yeniKisi} yeni hesap ya da aynı mesajı yazan ${K.ayniMesaj} kişi gelirse ${K.sure} dakika boyunca yeni gelenlerin mesajları silinir.` : 'Kapalı. Açınca ani hesap baskınlarında chat kendini korur. Sohbet botu kapalıyken de çalışır.'}</span></div>
+    ${k ? `<button class="bot-ayarla" data-baskin-islem="bitir">Şimdi kapat</button>` : `<button class="bot-ayarla" data-baskin-islem="baslat" title="Korumayı hemen başlat">Şimdi başlat</button>`}
+    <button class="bot-ayarla" data-baskin-ayar>Ayarla</button><label class="anahtar"><input type="checkbox" data-baskin-ac ${K.acik ? 'checked' : ''}><span></span></label></div></div>`;
+}
+function baskinAyarAc() {
+  const K = { ...(bot().baskin || {}) };
+  const sec = (id, l, v, birim) => `<select id="${id}">${l.map(n => `<option value="${n}" ${n === Number(v) ? 'selected' : ''}>${n} ${birim}</option>`).join('')}</select>`;
+  pencere('Baskın koruması', `<p class="aciklama">Kısa sürede çok sayıda yeni hesap gelir ya da birçok kişi aynı mesajı yazarsa koruma kendiliğinden açılır. Açıkken o sırada ilk kez yazan hesapların ve toplu aynı mesajların yazdıkları silinir. Moderatörler, VIP'ler, aboneler ve daha önce sohbete yazmış izleyiciler etkilenmez.</p>
+    <div class="bp-iki"><div class="bp-kutu"><label for="bkYeni">Yeni hesap sayısı</label>${sec('bkYeni', [4, 6, 8, 10, 15, 20, 30], K.yeniKisi, 'kişi')}</div>
+    <div class="bp-kutu"><label for="bkPencere">Bu süre içinde</label>${sec('bkPencere', [10, 20, 30, 60], K.pencere, 'sn')}</div></div>
+    <div class="bp-iki"><div class="bp-kutu"><label for="bkAyni">Aynı mesajı yazan</label>${sec('bkAyni', [3, 4, 5, 8, 10], K.ayniMesaj, 'kişi')}</div>
+    <div class="bp-kutu"><label for="bkSure">Koruma süresi</label>${sec('bkSure', [2, 5, 10, 15, 30], K.sure, 'dakika')}</div></div>
+    <div class="bp-kutu"><label for="bkCeza">Ne yapılsın</label><select id="bkCeza"><option value="sil" ${K.ceza !== 'timeout' ? 'selected' : ''}>Mesajı sil</option><option value="timeout" ${K.ceza === 'timeout' ? 'selected' : ''}>Mesajı sil ve kısa süre sustur</option></select></div>
+    <div class="bp-kutu"><label for="bkTimeout">Susturma süresi</label>${sec('bkTimeout', [1, 5, 10, 30], K.timeoutDk, 'dakika')}</div>
+    <label class="bp-onay"><input type="checkbox" id="bkMesaj" ${K.mesaj !== false ? 'checked' : ''}> Koruma açılınca ve kapanınca bot chat'e yazsın</label>`, () => {
+    botGonder('baskin', { acik: true, yeniKisi: Number($('bkYeni').value), pencere: Number($('bkPencere').value), ayniMesaj: Number($('bkAyni').value), sure: Number($('bkSure').value), ceza: $('bkCeza').value, timeoutDk: Number($('bkTimeout').value), mesaj: $('bkMesaj').checked });
+  });
 }
 const kademeAd = a => { const c = (BOT_CEZA.find(x => x[0] === a.ceza) || [])[1] || a.ceza; return /timeout/i.test(a.ceza) ? `${c.replace(' + uyarı mesajı', '')} ${(BOT_SURE.find(x => x[0] === Number(a.sure)) || [0, a.sure + ' dk'])[1]}` : c; };
 function kademeAc() {
@@ -1932,8 +2141,8 @@ function kademeAc() {
 }
 $('botAcik').onchange = e => botGonder('acik', e.target.checked);
 $('botSekmeler').onclick = e => { const b = e.target.closest('[data-bot-sekme]'); if (!b) return; botSekme = b.dataset.botSekme; sohbetBotuCiz(); };
-$('botIcerik').addEventListener('change', e => { const c = e.target.closest('[data-bot-filtre]'); if (c) botGonder('moderasyon.' + c.dataset.botFiltre, { acik: c.checked }); if (e.target.matches('[data-bot-kademe-ac]')) botGonder('kademeli', { acik: e.target.checked }); });
-$('botIcerik').addEventListener('click', e => { const b = e.target.closest('[data-bot-ayarla]'); if (b) botAyarAc(b.dataset.botAyarla); if (e.target.closest('[data-bot-kademe]')) kademeAc(); });
+$('botIcerik').addEventListener('change', e => { const c = e.target.closest('[data-bot-filtre]'); if (c) botGonder('moderasyon.' + c.dataset.botFiltre, { acik: c.checked }); if (e.target.matches('[data-bot-kademe-ac]')) botGonder('kademeli', { acik: e.target.checked }); if (e.target.matches('[data-baskin-ac]')) botGonder('baskin', { acik: e.target.checked }); });
+$('botIcerik').addEventListener('click', e => { const b = e.target.closest('[data-bot-ayarla]'); if (b) botAyarAc(b.dataset.botAyarla); if (e.target.closest('[data-bot-kademe]')) kademeAc(); if (e.target.closest('[data-baskin-ayar]')) baskinAyarAc(); const bi = e.target.closest('[data-baskin-islem]'); if (bi) botGonder('baskin', { islem: bi.dataset.baskinIslem }); });
 
 function botAyarAc(id) {
   const f = BOT_FILTRE.find(x => x.id === id), F = JSON.parse(JSON.stringify((bot().moderasyon || {})[id] || {}));
@@ -2196,8 +2405,8 @@ function ekstraPenceresi(id) {
   if (id === 'ice') return $('botYedek').click();
   if (id === 'sifirla') return pencere('Sıralamaları sıfırla', `
     <div class="bot-uyari">${ikon('triangle-alert', 16)}<span>Bu işlem geri alınamaz. Seçtiğin değerler bütün izleyiciler için sıfırlanır.</span></div>
-    <div class="bp-kutu"><label>Neyi sıfırlayalım?</label>${secimGrup('srTur', [['puan', 'İzleme süreleri'], ['seviye', 'Seviyeler'], ['ikisi', 'Her ikisi']], 'ikisi')}<small>Seviyeler: XP. Kick kanal puanlarına dokunulmaz.</small></div>`,
-    async () => { const t = $('srTur').dataset.deger; if (!await onay('Emin misin? Geri alınamaz.')) return false; islemGonder({ islem: 'sifirla', puan: t !== 'seviye', seviye: t !== 'puan' }); });
+    <div class="bp-kutu"><label>Neyi sıfırlayalım?</label>${secimGrup('srTur', [['coin', 'Coinler'], ['puan', 'İzleme süreleri'], ['seviye', 'Seviyeler'], ['hepsi', 'Hepsi']], 'hepsi')}<small>Seviyeler: XP. Kick kanal puanlarına dokunulmaz.</small></div>`,
+    async () => { const t = $('srTur').dataset.deger; if (!await onay('Emin misin? Geri alınamaz.')) return false; islemGonder({ islem: 'sifirla', coin: t === 'coin' || t === 'hepsi', puan: t === 'puan' || t === 'hepsi', seviye: t === 'seviye' || t === 'hepsi' }); });
   if (id === 'seviye') return pencere('Seviye sistemi', `
     <div class="bp-bilgi">${ikon('info', 16)}<span>İzleyiciler dakikada en fazla bir kez, yazdıkları mesajla 15-25 XP kazanır. !level ve !xp komutlarıyla seviyelerini görürler.</span></div>
     <div class="bp-kutu"><label class="bp-onay"><input type="checkbox" id="svDuyuru" ${E.seviye && E.seviye.duyuru ? 'checked' : ''}> Seviye atlayınca chat'e yaz</label><input id="svMesaj" value="${esc((E.seviye && E.seviye.mesaj) || '')}"><small>{isim} ve {seviye} kullanabilirsin.</small></div>`,
@@ -2211,19 +2420,22 @@ function ekstraPenceresi(id) {
     <div class="bp-kutu"><label for="pnAbone">Abonelere kat</label><select id="pnAbone">${[1, 1.5, 2, 3, 5].map(n => `<option value="${n}" ${n === Number(E.puan && E.puan.aboneKat) ? 'selected' : ''}>${n}×</option>`).join('')}</select></div>`,
     () => islemGonder({ islem: 'ekstra', veri: { puan: { ...E.puan, miktar: Number($('pnMiktar').value), aralik: Number($('pnAralik').value), aboneKat: Number($('pnAbone').value) } } }));
   if (id === 'uyarilar') {
+    const coinKutu = (k, etiket, yardim) => `<div class="bp-kutu bp-ic"><label for="uy_${k}">${esc(etiket)}</label><input id="uy_${k}" type="number" min="0" max="100000" value="${Number(A[k]) || 0}"><small>${esc(yardim)}</small></div>`;
     const olay = (anahtar, mesajAnahtar, ad, ik, ipucu, ek = '') => `<div class="bp-kutu bp-olay"><label class="bp-olay-bas">${ikon(ik, 18)}<span>${esc(ad)}</span><span class="anahtar"><input type="checkbox" id="uy_${anahtar}" ${A[anahtar] !== false ? 'checked' : ''}><span></span></span></label>
       <textarea id="uy_${mesajAnahtar}" rows="2" maxlength="300">${esc(A[mesajAnahtar] || '')}</textarea><small>${esc(ipucu)}</small>${ek}</div>`;
     return pencere('Metin uyarıları', `
-      ${olay('takipAcik', 'takipMesaji', 'Takip', 'user-plus', '{isim} ve {coin}. Kalabalık yayında chat dolmasın diye boş bırakabilirsin.')}
-      ${olay('aboneAcik', 'aboneMesaji', 'Abonelik', 'star', '{isim} ve {coin}')}
+      ${olay('takipAcik', 'takipMesaji', 'Takip', 'user-plus', '{isim} ve {coin}. Kalabalık yayında chat dolmasın diye boş bırakabilirsin.', coinKutu('takipCoin', 'Takip edene coin', 'Oyunlarda harcanır. 0 = coin verilmez.'))}
+      ${olay('aboneAcik', 'aboneMesaji', 'Abonelik', 'star', '{isim} ve {coin}', coinKutu('aboneCoin', 'Abone olana coin', 'Yeni ve yenilenen aboneliklerde, hediye alanlara da verilir.'))}
       ${olay('yenidenAcik', 'yenidenMesaji', 'Yeniden abonelik', 'refresh-cw', '{isim}, {ay} ve {coin}')}
-      ${olay('hediyeAcik', 'hediyeMesaji', 'Hediye abonelik', 'gift', '{isim}, {adet} ve {coin}')}
-      ${olay('raidAcik', 'raidMesaji', 'Baskın', 'users', '{isim} ve {izleyici}', `<div class="bp-kutu bp-ic"><label for="uy_raidMin">Minimum izleyici</label><input id="uy_raidMin" type="number" min="0" value="${Number(A.raidMin) || 0}"><small>Uyarı yalnızca baskın bu kadar izleyiciyle gelirse gönderilir.</small></div>`)}
+      ${olay('hediyeAcik', 'hediyeMesaji', 'Hediye abonelik', 'gift', '{isim}, {adet} ve {coin}', coinKutu('hediyeCoin', 'Hediye edene, abonelik başına coin', 'Örn. 5 abonelik hediye eden 5 katını alır.'))}
+      ${olay('raidAcik', 'raidMesaji', 'Baskın', 'users', '{isim} ve {izleyici}', `<div class="bp-kutu bp-ic"><label for="uy_raidMin">Minimum izleyici</label><input id="uy_raidMin" type="number" min="0" value="${Number(A.raidMin) || 0}"><small>Uyarı yalnızca baskın bu kadar izleyiciyle gelirse gönderilir.</small></div>${coinKutu('raidCoin', 'Baskın yapana coin', '0 = coin verilmez.')}`)}
       <div class="bp-kutu bp-olay"><label class="bp-olay-bas">${ikon('user-round', 18)}<span>Karşılama</span><span class="anahtar"><input type="checkbox" id="uy_karsilama" ${U.karsilamaAcik ? 'checked' : ''}><span></span></span></label>
         <textarea id="uy_karsilamaMesaji" rows="2" maxlength="300">${esc(U.karsilamaMesaji || '')}</textarea><small>Yayın açıkken her izleyicinin o yayındaki ilk mesajına yazılır. {isim} kullanabilirsin.</small></div>`,
     () => {
       const ayar = {}; for (const [a, m] of [['takipAcik', 'takipMesaji'], ['aboneAcik', 'aboneMesaji'], ['yenidenAcik', 'yenidenMesaji'], ['hediyeAcik', 'hediyeMesaji'], ['raidAcik', 'raidMesaji']]) { ayar[a] = $('uy_' + a).checked; ayar[m] = $('uy_' + m).value; }
-      ayar.raidMin = Number($('uy_raidMin').value) || 0; olayKaydet(ayar);
+      ayar.raidMin = Number($('uy_raidMin').value) || 0;
+      for (const k of ['takipCoin', 'aboneCoin', 'hediyeCoin', 'raidCoin']) ayar[k] = Math.max(0, Math.round(Number($('uy_' + k).value) || 0));
+      olayKaydet(ayar);
       islemGonder({ islem: 'ekstra', veri: { uyarilar: { karsilamaAcik: $('uy_karsilama').checked, karsilamaMesaji: $('uy_karsilamaMesaji').value } } });
     });
   }
@@ -2448,10 +2660,10 @@ function siralamaCiz() {
       <div class="sd-ayarla"><button id="sdMenuAc">${ikon('settings', 16)}Ayarla${ikon('chevron-down', 16)}</button>
         <div class="sd-menu gizli" id="sdMenu"><button data-sd-menu="csv">${ikon('download', 15)}CSV olarak indir</button><button data-sd-menu="sifirla" class="tehlike-yazi">${ikon('rotate-ccw', 15)}Sıralamayı sıfırla</button></div></div>
     </div>
-    <table class="bot-tablo sd-tablo"><thead><tr><th>Sıra</th><th>İsim</th>${bas('seviye', 'Seviye')}${bas('izleme', 'İzleme süresi')}<th>İşlemler</th></tr></thead><tbody>${!L ? '<tr><td colspan="6" class="aciklama">Yükleniyor…</td></tr>' : L.satirlar.length ? L.satirlar.map(v => `<tr>
-      <td>${v.sira}</td><td class="bt-komut" data-cevirme>${esc(v.ad)}</td><td>${v.seviye}</td><td>${esc(sureYazi(v.izleme))}</td>
+    <table class="bot-tablo sd-tablo"><thead><tr><th>Sıra</th><th>İsim</th>${bas('seviye', 'Seviye')}${bas('coin', 'Coin')}${bas('izleme', 'İzleme süresi')}<th>İşlemler</th></tr></thead><tbody>${!L ? '<tr><td colspan="7" class="aciklama">Yükleniyor…</td></tr>' : L.satirlar.length ? L.satirlar.map(v => `<tr>
+      <td>${v.sira}</td><td class="bt-komut" data-cevirme>${esc(v.ad)}</td><td>${v.seviye}</td><td>${(v.puan || 0).toLocaleString('tr-TR')}</td><td>${esc(sureYazi(v.izleme))}</td>
       <td class="bt-ayar"><button class="sade kucuk-buton" data-sd-duzenle="${esc(v.k)}" aria-label="Düzenle">${ikon('pencil', 15)}</button><button class="sade kucuk-buton tehlike-yazi" data-sd-sil="${esc(v.k)}" aria-label="Sil">${ikon('trash-2', 15)}</button></td></tr>`).join('')
-      : `<tr><td colspan="5"><div class="bot-yakinda">${ikon('crown', 22)}<b>${sdAra ? 'Aramana uyan izleyici yok' : 'Kanalında henüz veri yok'}</b><span>İzleyiciler sohbet ettikçe, oyun oynadıkça ve yayın izledikçe burada sıralanır.</span></div></td></tr>`}</tbody></table>
+      : `<tr><td colspan="6"><div class="bot-yakinda">${ikon('crown', 22)}<b>${sdAra ? 'Aramana uyan izleyici yok' : 'Kanalında henüz veri yok'}</b><span>İzleyiciler sohbet ettikçe, oyun oynadıkça ve yayın izledikçe burada sıralanır.</span></div></td></tr>`}</tbody></table>
     ${L && sayfaSay > 1 ? `<div class="sd-sayfalar"><button data-sd-sayfa="1" ${sdSayfa === 1 ? 'disabled' : ''} aria-label="İlk sayfa">«</button><button data-sd-sayfa="${sdSayfa - 1}" ${sdSayfa === 1 ? 'disabled' : ''} aria-label="Önceki">‹</button>${sayfalar.map(i => `<button data-sd-sayfa="${i}" class="${i === sdSayfa ? 'secili' : ''}">${i}</button>`).join('')}<button data-sd-sayfa="${sdSayfa + 1}" ${sdSayfa === sayfaSay ? 'disabled' : ''} aria-label="Sonraki">›</button><button data-sd-sayfa="${sayfaSay}" ${sdSayfa === sayfaSay ? 'disabled' : ''} aria-label="Son sayfa">»</button></div>` : ''}`;
   const ara = () => { sdAra = $('sdAra').value.trim(); sdSayfa = 1; siralamaIste(); };
   $('sdAraBtn').onclick = ara; $('sdAra').onkeydown = e => { if (e.key === 'Enter') ara(); };
@@ -2463,9 +2675,10 @@ $('sdIcerik').addEventListener('click', async e => {
   const o = e.target.closest('[data-sd-olcut]'); if (o) { sdOlcut = o.dataset.sdOlcut; sdSayfa = 1; return siralamaIste(); }
   const p = e.target.closest('[data-sd-sayfa]'); if (p && !p.disabled) { sdSayfa = Number(p.dataset.sdSayfa); return siralamaIste(); }
   const d = e.target.closest('[data-sd-duzenle]'); if (d) { const v = sdListe.satirlar.find(x => x.k === d.dataset.sdDuzenle); if (v) return pencere(`${v.ad} düzenle`, `
+      <div class="bp-kutu"><label for="sdCoin">Coin</label><input id="sdCoin" type="number" min="0" value="${v.puan || 0}"><small>Oyunlarda kazanılır ve harcanır (Düello, Piyango, Tahmin, Çark).</small></div>
       <div class="bp-kutu"><label for="sdIzleme">İzleme süresi (dakika)</label><input id="sdIzleme" type="number" min="0" value="${Math.round(v.izleme)}"></div>
       <div class="bp-kutu"><label for="sdXp">XP</label><input id="sdXp" type="number" min="0" value="${v.xp}"><small>Şu an ${v.seviye}. seviye. Seviye XP'den hesaplanır.</small></div>`,
-      () => { gonder({ t: 'sadakatDuzenle', k: v.k, izleme: Number($('sdIzleme').value), xp: Number($('sdXp').value) }); setTimeout(siralamaIste, 200); }); }
+      () => { gonder({ t: 'sadakatDuzenle', k: v.k, coin: Number($('sdCoin').value), izleme: Number($('sdIzleme').value), xp: Number($('sdXp').value) }); setTimeout(siralamaIste, 200); }); }
   const s = e.target.closest('[data-sd-sil]'); if (s) { if (await onay('Bu izleyici sıralamadan silinsin mi? Puanı, seviyesi ve izleme süresi sıfırlanır.')) { gonder({ t: 'sadakatSil', k: s.dataset.sdSil }); setTimeout(siralamaIste, 200); } return; }
   const m = e.target.closest('[data-sd-menu]'); if (m) {
     if (m.dataset.sdMenu === 'sifirla') { ekstraPenceresi('sifirla'); const onay = $('bpOnayla'); const eski = onay.onclick; onay.onclick = () => { eski(); setTimeout(siralamaIste, 300); }; }
@@ -2474,8 +2687,8 @@ $('sdIcerik').addEventListener('click', async e => {
 });
 function sadakatListeGeldi(m) {
   if (m.csv) {
-    const satir = v => [v.sira, v.ad, v.seviye, Math.round(v.izleme)].map(x => `"${String(x).replace(/"/g, '""')}"`).join(',');
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿Sıra,İsim,Seviye,İzleme (dk)\n' + m.satirlar.map(satir).join('\n')], { type: 'text/csv' })); a.download = 'chatpark-siralama.csv'; a.click(); return;
+    const satir = v => [v.sira, v.ad, v.seviye, v.puan || 0, Math.round(v.izleme)].map(x => `"${String(x).replace(/"/g, '""')}"`).join(',');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['﻿Sıra,İsim,Seviye,Coin,İzleme (dk)\n' + m.satirlar.map(satir).join('\n')], { type: 'text/csv' })); a.download = 'chatpark-siralama.csv'; a.click(); return;
   }
   sdListe = m; if (sayfa === 'sadakat' && sdSekme === 'siralama') siralamaCiz();
 }
@@ -2541,7 +2754,7 @@ function odulPenceresi(o, sablon) {
     <div class="bp-iki">${kutu('mgAd', 'Ödülün adı', `<input id="mgAd" maxlength="60" value="${esc(T.ad)}" data-cevirme>`)}${kutu('mgFiyat', 'Fiyat (Kick kanal puanı)', `<input id="mgFiyat" type="number" min="0" value="${T.fiyat}">`)}</div>
     ${kutu('mgAciklama', 'Açıklama', `<input id="mgAciklama" maxlength="200" value="${esc(T.aciklama)}" data-cevirme>`)}
     ${kutu('mgGorsel', 'Görsel (isteğe bağlı)', `<div class="uy-dosya"><input id="mgGorsel" value="${esc(T.gorsel)}" placeholder="Resim, GIF ya da video adresi" data-cevirme><button class="kick-buton" data-mg-yukle="gorsel" aria-label="Yükle">${ikon('upload', 16)}</button></div>`)}
-    ${kutu('mgSes', 'Ses (isteğe bağlı)', `<div class="uy-dosya"><input id="mgSes" value="${esc(T.ses)}" placeholder="Ses dosyası adresi" data-cevirme><button class="kick-buton" data-mg-yukle="ses" aria-label="Yükle">${ikon('upload', 16)}</button><button class="kick-buton" id="mgKut" aria-label="Hazır sesler">${ikon('library', 16)}</button></div>`)}
+    ${kutu('mgSes', 'Ses (isteğe bağlı)', `<div class="uy-dosya"><input id="mgSes" value="${esc(T.ses)}" placeholder="Ses dosyası adresi" data-cevirme><button class="kick-buton" data-mg-yukle="ses" aria-label="Yükle">${ikon('upload', 16)}</button><button class="kick-buton" id="mgPano" aria-label="Ses panosundan seç" title="Ses panosundan seç">${ikon('volume-2', 16)}</button><button class="kick-buton" id="mgKut" aria-label="Hazır sesler" title="Hazır sesler">${ikon('library', 16)}</button></div>`)}
     <div class="bp-iki">${kutu('mgSure', 'Ekranda kalma (sn)', `<input id="mgSure" type="number" min="1" max="60" value="${T.sure}">`)}${kutu('mgSesSeviye', 'Ses düzeyi', `<input id="mgSesSeviye" type="range" min="0" max="100" value="${Math.round(T.sesSeviye * 100)}">`)}</div>
     ${kutu('mgMesaj', 'Sohbet mesajı (isteğe bağlı)', `<input id="mgMesaj" maxlength="400" value="${esc(T.mesaj)}" data-cevirme>`, 'Satın alınınca bot bunu yazar. {isim}, {odul} ve {girdi} kullanabilirsin.')}
     <div class="bp-kutu">${onay('mgGirdi', 'İzleyiciden mesaj iste (ör. şarkı adı)', T.girdi)}${onay('mgTts', 'İzleyicinin mesajını sesli oku', T.tts)}${onay('mgOnay', 'Gerçekleşmeden önce benim onayım gereksin (reddedersem Kick kanal puanı iade edilir)', T.onay)}</div>
@@ -2567,13 +2780,26 @@ function odulPenceresi(o, sablon) {
   $('mgObsSahne').oninput = obsListeGeldi;
   if (!ent) gonder({ t: 'entegrasyon' });
   if (ent && ent.obs && ent.obs.bagli) entIslem('obsListe', 'obs'); else obsListeGeldi();
-  $('mgKut').onclick = async () => {
-    if ($('botPerde').querySelector('.mg-kut-liste')) return;
-    if (!uySesler) { try { uySesler = await (await fetch('/demo/overlay-files/sesler/paket.json')).json(); } catch (e) { uySesler = []; } }
-    const kutu2 = document.createElement('div'); kutu2.className = 'mg-kut-liste';
-    kutu2.innerHTML = uySesler.map(s => `<button data-s="${s.id}">${esc(s.ikon || '')} ${esc(s.ad)}</button>`).join('');
+  // ses seçme listesi: hazır sesler ya da Ses panosundaki sesler
+  let ilkAd = T.ad;
+  const sesListesi = (tur, liste) => {
+    const eski = $('botPerde').querySelector('.mg-kut-liste'); if (eski) { const ayni = eski.dataset.tur === tur; eski.remove(); if (ayni) return; }
+    const kutu2 = document.createElement('div'); kutu2.className = 'mg-kut-liste'; kutu2.dataset.tur = tur;
+    kutu2.innerHTML = liste.length ? liste.map((x, i) => `<button data-i="${i}">${esc(x.ikon || '')} ${esc(x.ad)}</button>`).join('') : `<small>${tur === 'pano' ? 'Ses panosunda henüz ses yok.' : 'Hazır ses bulunamadı.'}</small>`;
     $('mgSes').closest('.bp-kutu').appendChild(kutu2);
-    kutu2.onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; $('mgSes').value = `/demo/overlay-files/sesler/${b.dataset.s}.ogg`; const a = new Audio($('mgSes').value); a.volume = .5; a.play().catch(() => {}); };
+    kutu2.onclick = e => {
+      const b = e.target.closest('[data-i]'); if (!b) return; const x = liste[b.dataset.i];
+      $('mgSes').value = x.url;
+      if (!$('mgAd').value.trim() || (!o && $('mgAd').value.trim() === ilkAd)) { $('mgAd').value = x.ad; ilkAd = x.ad; }   // şablonun adı seçilen sesin adıyla değişir
+      if (x.gorselUrl && !$('mgGorsel').value.trim()) $('mgGorsel').value = x.gorselUrl;
+      kutu2.querySelectorAll('.secili').forEach(y => y.classList.remove('secili')); b.classList.add('secili');
+      const a = new Audio(x.url); a.volume = .5; a.play().catch(() => {});
+    };
+  };
+  $('mgPano').onclick = () => sesListesi('pano', ((durum.oduller && durum.oduller.sesler) || []).map(x => ({ ad: x.ad, ikon: x.ikon || '🔊', url: x.url, gorselUrl: x.gorselGoster !== false ? x.gorselUrl : null })));
+  $('mgKut').onclick = async () => {
+    if (!uySesler) { try { uySesler = await (await fetch('/demo/overlay-files/sesler/paket.json')).json(); } catch (e) { uySesler = []; } }
+    sesListesi('hazir', uySesler.map(s => ({ ad: s.ad, ikon: s.ikon, url: `/demo/overlay-files/sesler/${s.id}.ogg` })));
   };
 }
 function mgDosyaGeldi(alan, url) { const el = $(alan === 'ses' ? 'mgSes' : 'mgGorsel'); if (el) el.value = url; }
@@ -2915,11 +3141,11 @@ function kategoriSonucGeldi(m) {
 }
 document.addEventListener('click', e => {
   const k = e.target.closest('.yb-kat'); if (k) { try { ybKategori = JSON.parse(k.dataset.kat); } catch (x) { return; } ybSeciliCiz(); $('ybListe').innerHTML = ''; $('ybAra').value = ''; return; }
-  if (e.target.closest('#yayinHap') || e.target.closest('#hmYayin')) { hesapMenuKapat(); yayinBilgisiAc(); }
+  if (e.target.closest('#yayinHap')) { hesapMenuKapat(); yayinBilgisiAc(); }
 });
 
 // ---------- Sohbet ve moderasyon ----------
-let shAkis = [], shKart = null, shAltta = true;
+let shAkis = [], shKart = null, shAltta = true, shKartKonum = null;
 const shSaat = t => new Date(t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
 function shRozet(u) {
   return (u.yayinci ? `<span class="sh-r yayinci" title="Yayıncı">${ikon('radio', 12)}</span>` : '') + (u.mod && !u.yayinci ? `<span class="sh-r mod" title="Moderatör">${ikon('shield', 12)}</span>` : '') + (u.abone ? `<span class="sh-r abone" title="Abone">${ikon('star', 12)}</span>` : '');
@@ -2938,7 +3164,7 @@ function shSatir(m) {
   const u = m.kullanici, test = m.platform === 'test';
   return `<div class="sh-m${m.silindi ? ' silindi' : ''}" data-mid="${esc(m.id || '')}">
     <span class="sh-z">${shSaat(m.zaman)}</span>
-    <div class="sh-g">${shRozet(u)}<button class="sh-ad" data-sh-kisi="${esc(u.ad)}" style="color:${esc(u.renk || '#53fc18')}" data-cevirme>${esc(u.ad)}</button><span class="sh-t" data-cevirme>${emoteliMetin(m.metin)}</span>${m.silindi ? `<em>${esc(m.neden && m.neden !== 'elle' ? 'Sohbet botu sildi: ' + m.neden : 'Silindi')}</em>` : ''}</div>
+    <div class="sh-g">${shRozet(u)}${u.ilk ? `<span class="sh-ilk" title="Kanalında ilk kez yazıyor">Yeni</span>` : ''}<button class="sh-ad" data-sh-kisi="${esc(u.ad)}" style="color:${esc(u.renk || '#53fc18')}" data-cevirme>${esc(u.ad)}</button><span class="sh-t" data-cevirme>${emoteliMetin(m.metin)}</span>${m.silindi ? `<em>${esc(m.neden && m.neden !== 'elle' ? 'Sohbet botu sildi: ' + m.neden : 'Silindi')}</em>` : ''}</div>
     ${u.yayinci ? '' : `<div class="sh-islem">
       ${m.silindi ? '' : `<button data-sh="sil" title="Mesajı sil" aria-label="Mesajı sil">${ikon('trash-2', 14)}</button>`}
       ${test ? '' : `<button data-sh="timeout" data-dk="1" title="1 dk sustur">1dk</button><button data-sh="timeout" data-dk="10" title="10 dk sustur">10dk</button><button data-sh="ban" title="Banla" aria-label="Banla" class="tehlike-yazi">${ikon('ban', 14)}</button>`}
@@ -2950,6 +3176,7 @@ function shGorunur() {
 }
 function shCiz(asagi) {
   if (sayfa === 'panel') return pnSohbetCiz(asagi);
+  if (sayfa === 'moderasyon') return mdCiz(asagi);
   if (sayfa !== 'sohbet') return;
   const el = $('shAkis'), l = shGorunur();
   el.innerHTML = l.length ? l.map(shSatir).join('') : `<div class="sd-bos-sade">${shAkis.length ? 'Aramana uyan mesaj yok.' : "Henüz mesaj yok. Kanalına gelen mesajlar burada canlı akar."}</div>`;
@@ -2958,6 +3185,7 @@ function shCiz(asagi) {
 function shEkle(m) {
   shAkis.push(m); if (shAkis.length > 300) shAkis.shift();
   if (sayfa === 'panel') return pnSohbetEkle(m);
+  if (sayfa === 'moderasyon') { mdEkle(m); if (shKart && m.kullanici.ad.toLowerCase() === shKart.ad.toLowerCase()) { shKart.mesajlar = [m, ...(shKart.mesajlar || [])].slice(0, 20); shKartCiz(); } return; }
   if (sayfa !== 'sohbet') return;
   const el = $('shAkis');
   if ($('shAra').value.trim()) return shCiz();
@@ -2972,9 +3200,70 @@ $('shAsagi').onclick = () => { shAltta = true; shCiz(true); $('shAsagi').classLi
 $('shAra').oninput = () => shCiz(true);
 $('shSilinen').onchange = () => shCiz(true);
 $('shYaz').onsubmit = e => { e.preventDefault(); const v = $('shMetin').value.trim(); if (!v) return; gonder({ t: 'sohbetIslem', islem: 'yaz', metin: v }); $('shMetin').value = ''; };
+// ---------- Moderasyon sayfası ----------
+let mdSuz = 'hepsi', mdAltta = true, mdCizZaman = null;
+const MD_SUZ = {
+  hepsi: () => true,
+  komut: m => /^[!/]/.test(m.metin.trim()),
+  abone: m => m.kullanici.abone,
+  mod: m => m.kullanici.mod || m.kullanici.yayinci,
+  ilk: m => m.kullanici.ilk,
+  silinen: m => m.silindi
+};
+function mdMesajlar() {
+  const q = (($('mdAra') || {}).value || '').trim().toLocaleLowerCase('tr'), f = MD_SUZ[mdSuz] || MD_SUZ.hepsi;
+  return shAkis.filter(m => f(m) && (!q || m.metin.toLocaleLowerCase('tr').includes(q) || m.kullanici.ad.toLocaleLowerCase('tr').includes(q)));
+}
+// sohbettekiler: son mesajlardan kişi başına özet (son yazan en üstte)
+function mdKisiler() {
+  const h = new Map();
+  for (const m of shAkis) {
+    const u = m.kullanici, k = u.ad.toLowerCase();
+    const x = h.get(k) || { ad: u.ad, renk: u.renk, adet: 0, son: 0, mod: false, abone: false, yayinci: false, ilk: false, seviye: 0, silinen: 0 };
+    x.adet++; x.son = Math.max(x.son, m.zaman); x.mod = x.mod || u.mod; x.abone = x.abone || u.abone; x.yayinci = x.yayinci || u.yayinci; x.ilk = x.ilk || !!u.ilk; x.seviye = u.seviye || x.seviye; if (m.silindi) x.silinen++;
+    h.set(k, x);
+  }
+  return [...h.values()].sort((a, b) => b.son - a.son);
+}
+function mdKisiCiz() {
+  const el = $('mdKisiler'); if (!el) return;
+  const q = (($('mdKisiAra') || {}).value || '').trim().toLocaleLowerCase('tr');
+  const tum = mdKisiler(), l = tum.filter(x => !q || x.ad.toLocaleLowerCase('tr').includes(q)), simdi = Date.now();
+  $('mdKisiSay').textContent = tum.length ? String(tum.length) : '';
+  const secili = shKart && shKart.ad ? shKart.ad.toLowerCase() : '';
+  el.innerHTML = l.length ? l.map(x => `<button type="button" class="md-kisi${secili === x.ad.toLowerCase() ? ' secili' : ''}" data-sh-kisi="${esc(x.ad)}">
+      <i class="md-nokta${simdi - x.son < 600000 ? ' aktif' : ''}" title="${simdi - x.son < 600000 ? 'Son 10 dakikada yazdı' : ''}"></i>
+      <span class="md-ad" style="color:${esc(x.renk || '#53fc18')}" data-cevirme>${esc(x.ad)}</span>
+      ${x.ilk ? '<span class="sh-ilk">Yeni</span>' : ''}${x.yayinci ? ikon('radio', 13) : x.mod ? ikon('shield', 13) : x.abone ? ikon('star', 13) : ''}
+      <small>${x.adet} mesaj${x.silinen ? ` · ${x.silinen} silindi` : ''}</small></button>`).join('')
+    : `<div class="sd-bos-sade">${tum.length ? 'Bu isimde kimse yok.' : 'Sohbette yazan oldukça burada listelenir.'}</div>`;
+}
+function mdCiz(asagi) {
+  const el = $('mdAkis'); if (!el) return;
+  const l = mdMesajlar();
+  el.innerHTML = l.length ? l.map(shSatir).join('') : `<div class="sd-bos-sade">${shAkis.length ? 'Bu süzgece uyan mesaj yok.' : 'Henüz mesaj yok. Kanalına gelen mesajlar burada canlı akar.'}</div>`;
+  if (asagi || mdAltta) el.scrollTop = el.scrollHeight;
+  mdKisiCiz();
+}
+function mdEkle(m) {
+  // akış hızlıyken saniyede birkaç kez yeniden çizmek yerine kısa aralıklarla topla
+  clearTimeout(mdCizZaman); mdCizZaman = setTimeout(() => mdCiz(), 120);
+}
+$('mdAkis').addEventListener('scroll', () => { const el = $('mdAkis'); mdAltta = el.scrollHeight - el.scrollTop - el.clientHeight < 40; });
+$('mdAkis').addEventListener('click', e => shTikla(e));
+$('mdKisiler').addEventListener('click', e => shTikla(e));
+$('mdAra').oninput = () => mdCiz(true);
+$('mdKisiAra').oninput = () => mdKisiCiz();
+$('mdSuzgec').addEventListener('click', e => {
+  const b = e.target.closest('[data-md-suz]'); if (!b) return;
+  mdSuz = b.dataset.mdSuz;
+  document.querySelectorAll('[data-md-suz]').forEach(x => { x.classList.toggle('secili', x === b); x.setAttribute('aria-selected', String(x === b)); });
+  mdCiz(true);
+});
+
 async function shTikla(e) {
   const ad = e.target.closest('[data-sh-kisi]');
-  if (ad) { shKart = { ad: ad.dataset.shKisi, yukleniyor: true }; shKartCiz(); gonder({ t: 'sohbetIslem', islem: 'kart', kullanici: { ad: ad.dataset.shKisi } }); return; }
+  if (ad) { shKartKonum = ad.getBoundingClientRect(); shKart = { ad: ad.dataset.shKisi, yukleniyor: true }; shKartCiz(); if (sayfa === 'moderasyon') mdKisiCiz(); gonder({ t: 'sohbetIslem', islem: 'kart', kullanici: { ad: ad.dataset.shKisi } }); return; }
   const b = e.target.closest('[data-sh]'); if (!b) return;
   const satir = b.closest('.sh-m'), m = shAkis.find(x => x.id && x.id === satir.dataset.mid) || shAkis.find(x => !x.id && satir.dataset.mid === '');
   if (!m) return;
@@ -2985,13 +3274,27 @@ async function shTikla(e) {
 }
 $('shAkis').addEventListener('click', shTikla);
 const SH_ISLEM_AD = { sil: 'Mesaj silindi', timeout: 'Susturuldu', ban: 'Banlandı', kaldir: 'Ban kaldırıldı', puan: 'Puan', uyari: 'Uyarıldı', uyar: 'Uyarıldı', silUyari: 'Silindi + uyarı', timeoutUyari: 'Susturuldu + uyarı' };
+// izleyici kartı: tıklanan ismin hemen yanında küçük pencere olarak açılır, ekrandan taşmaz
+function shKartYerlestir(el) {
+  const r = shKartKonum; if (!r) { el.style.left = el.style.top = ''; return; }
+  const g = el.offsetWidth || 340, y = el.offsetHeight || 200, bosluk = 10;
+  let x = r.right + 8; if (x + g > innerWidth - bosluk) x = Math.max(bosluk, r.left - g - 8);
+  let t = r.top - 8; if (t + y > innerHeight - bosluk) t = Math.max(bosluk, innerHeight - y - bosluk);
+  el.style.left = x + 'px'; el.style.top = t + 'px'; el.style.right = 'auto';
+}
+document.addEventListener('mousedown', e => {
+  const k = $('pnKart'); if (!k || k.classList.contains('gizli') || !shKart) return;
+  if (k.contains(e.target) || e.target.closest('[data-sh-kisi]') || e.target.closest('#onayPerde, .rehber-perde')) return;
+  shKart = null; shKartCiz();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && shKart && !onayAcik && $('pnKart') && !$('pnKart').classList.contains('gizli')) { shKart = null; shKartCiz(); } });
 function shKartCiz() {
-  const pn = sayfa === 'panel', el = $(pn ? 'pnKart' : 'shKart'); if (!el) return;
+  const pn = sayfa === 'panel', el = $(pn ? 'pnKart' : sayfa === 'moderasyon' ? 'mdKart' : 'shKart'); if (!el) return;
   const K = shKart;
   if (pn) el.classList.toggle('gizli', !K);
   if (pn && !K) { el.innerHTML = ''; return; }
-  if (!K) { el.innerHTML = `<div class="sh-kart-bos">${ikon('user-round', 26)}<b>Bir izleyici seç</b><span>Sohbette bir isme tıkla: seviyesi, izleme süresi, geçmiş uyarıları ve mağaza alımları burada görünür.</span></div>`; return; }
-  if (K.yukleniyor) { el.innerHTML = `<div class="sh-kart-bos"><b data-cevirme>${esc(K.ad)}</b><span>Yükleniyor…</span></div>`; return; }
+  if (!K) { el.innerHTML = `<div class="sh-kart-bos">${ikon('user-round', 24)}<b>Bir izleyici seç</b><span>Geçmişi, cezaları ve alımları burada görünür.</span></div>`; return; }
+  if (K.yukleniyor) { el.innerHTML = `<div class="sh-kart-bos"><b data-cevirme>${esc(K.ad)}</b><span>Yükleniyor…</span></div>`; if (pn) shKartYerlestir(el); return; }
   const son = K.mesajlar && K.mesajlar[0], uid = son && son.kullanici && son.kullanici.id, k = { id: uid, ad: K.ad };
   // kanal sahibinin kendi kartında ceza düğmeleri anlamsız
   const cz = K.ceza || null;
@@ -3015,6 +3318,7 @@ function shKartCiz() {
     <div class="sh-kl">${K.kayit.length ? K.kayit.slice(0, 10).map(x => `<div><span class="sh-z">${new Date(x.zaman).toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit' })}</span><span><b>${esc(SH_ISLEM_AD[x.islem] || x.islem)}</b> ${esc(x.neden)} <small class="aciklama">· ${esc(x.kim)}</small></span></div>`).join('') : '<small class="aciklama">Temiz sicil.</small>'}</div>
     ${K.alimlar.length ? `<h3 class="ent-h3">Mağaza alımları</h3><div class="sh-kl">${K.alimlar.map(a => `<div><span class="sh-z">${new Date(a.zaman).toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit' })}</span><span data-cevirme>${esc(a.odulAd)} · ${a.fiyat} kanal puanı</span></div>`).join('')}</div>` : ''}`;
   el.querySelector('#shKartKapat').onclick = () => { shKart = null; shKartCiz(); };
+  if (pn) shKartYerlestir(el);
   el.onclick = async e => {
     const b = e.target.closest('[data-shk]'); if (!b) return;
     const t = b.dataset.shk;
@@ -3029,22 +3333,35 @@ function shKartCiz() {
 
 // ---------- Telefonla kontrol ----------
 let telefonDurum = null;
+// QR ve adres içinde gizli anahtar var: yayında yanlışlıkla görünmesin diye bulanık durur, tıklayınca 60 sn açılır
+let tfQrAcik = false, tfQrZaman = null;
+function tfQrGoster(ac) {
+  tfQrAcik = ac; clearTimeout(tfQrZaman);
+  if (ac) tfQrZaman = setTimeout(() => tfQrGoster(false), 60000);
+  const k = document.querySelector('.tf-duzen'); if (k) k.classList.toggle('acik', ac);
+  const d = $('tfQrDugme'); if (d) { d.setAttribute('aria-pressed', String(ac)); d.innerHTML = `${ikon(ac ? 'eye-off' : 'eye', 14)}${ac ? 'QR\'ı gizle' : 'QR\'ı göster'}`; }
+}
 function telefonCiz() {
   const T = telefonDurum, el = $('telefonKart'); if (!el) return;
   el.innerHTML = `<h2>Telefonla kontrol</h2>
     <p class="aciklama">Telefonunu kumanda gibi kullan: oyunları aç/kapat, tahmin ve anket düğmelerine bas, ses panosundan ses çal, OBS sahnesi değiştir, sohbete bot olarak yaz. Sadece aynı Wi-Fi'daki telefon bağlanabilir; internete hiçbir şey açılmaz.</p>
     <label class="anahtar"><input type="checkbox" id="tfAcik" ${T && T.acik ? 'checked' : ''}><span></span>Telefonla kontrolü aç</label>
     ${!T ? '<p class="aciklama">Yükleniyor…</p>' : !T.acik ? '' : T.hata ? `<div class="ent-sonuc hata">${ikon('circle-alert', 16)}<span>${esc(T.hata)}</span></div>` : !T.url ? `<div class="ent-sonuc hata">${ikon('circle-alert', 16)}<span>Bilgisayarın bir ev ağına (Wi-Fi ya da kablo) bağlı görünmüyor.</span></div>` : `
-      <div class="tf-duzen">
-        <div class="tf-qr">${T.qr}</div>
+      <div class="tf-duzen${tfQrAcik ? ' acik' : ''}">
+        <div class="tf-qr-kap">
+          <div class="tf-qr" aria-hidden="${tfQrAcik ? 'false' : 'true'}">${T.qr}</div>
+          <button type="button" class="tf-qr-ort" id="tfQrOrt" aria-label="QR'ı göster">${ikon('eye', 22)}<b>Göstermek için tıkla</b><small>Yayında görünmesin diye gizli</small></button>
+        </div>
         <div class="tf-adim">
           <ol class="ent-adim"><li>Telefonun bu bilgisayarla <b>aynı Wi-Fi'a</b> bağlı olsun.</li><li>Telefonun kamerasıyla QR'ı okut ve açılan sayfaya git.</li><li>Windows "ağ erişimi" sorarsa <b>Özel ağlar</b>'a izin ver.</li></ol>
           <div class="ent-sonuc ${T.bagli ? 'tamam' : 'bilgi'}">${ikon(T.bagli ? 'circle-check' : 'smartphone', 16)}<span>${T.bagli ? `${T.bagli} telefon bağlı` : 'Henüz bağlı telefon yok'}</span></div>
           <details class="ent-elle"><summary>Adres ve diğer ağlar</summary>${T.adresler.map(a => `<div class="satir"><input readonly value="${esc(a.url)}" data-cevirme></div><small class="aciklama">${esc(a.ad)}</small>`).join('')}</details>
-          <div class="ent-arac"><button class="kucuk-buton" id="tfYenile">${ikon('refresh-cw', 14)}Yeni QR (eski telefonların bağlantısı kesilir)</button></div>
+          <div class="ent-arac"><button class="kucuk-buton" id="tfQrDugme" aria-pressed="${tfQrAcik}">${ikon(tfQrAcik ? 'eye-off' : 'eye', 14)}${tfQrAcik ? 'QR\'ı gizle' : 'QR\'ı göster'}</button><button class="kucuk-buton" id="tfYenile">${ikon('refresh-cw', 14)}Yeni QR (eski telefonların bağlantısı kesilir)</button></div>
         </div>
       </div>`}`;
   $('tfAcik').onchange = e => gonder({ t: 'telefonAyar', acik: e.target.checked });
+  if ($('tfQrOrt')) $('tfQrOrt').onclick = () => tfQrGoster(true);
+  if ($('tfQrDugme')) $('tfQrDugme').onclick = () => tfQrGoster(!tfQrAcik);
   if ($('tfYenile')) $('tfYenile').onclick = async () => { if (await onay('Yeni bir QR oluşturulsun mu? Bağlı telefonlar yeniden okutmak zorunda kalır.')) gonder({ t: 'telefonAyar', anahtarYenile: true }); };
 }
 
@@ -3127,10 +3444,13 @@ const PN_MODUL = {
   denetim: { ad: 'Denetim eylemleri', ik: 'shield' },
   istek: { ad: 'Video istekleri', ik: 'square-play' }
 };
-const PN_VARSAYILAN = { sutunlar: [['sohbet'], ['obs', 'istek', 'olaylar'], ['durum', 'ekran', 'ses', 'bilgi', 'denetim']], gizli: [] };
+// Kick'in yayıncı paneli gibi: solda durum + büyük önizleme + altta yan yana iki kutu, ortada boydan boya sohbet, sağda kontroller
+const PN_VARSAYILAN = { sutunlar: [['durum', 'obs', 'olaylar', 'denetim'], ['sohbet'], ['bilgi', 'ekran', 'ses']], gizli: ['istek'] };
+const PN_YARIM = new Set(['olaylar', 'denetim', 'istek', 'ses', 'bilgi', 'ekran']);   // geniş sütunda ikişer yan yana dizilebilenler
+const PN_ANAHTAR = 'cp.panelDuzen2';   // yeni düzen: eski kayıtlı yerleşim bir kez bu varsayılana döner
 let pnOlaylar = [], pnDenetim = [], pnDuzenMod = false, pnOnizlemeSlug = null;
 function pnDuzenOku() {
-  let d; try { d = JSON.parse(localStorage.getItem('cp.panelDuzen') || 'null'); } catch (e) { d = null; }
+  let d; try { d = JSON.parse(localStorage.getItem(PN_ANAHTAR) || 'null'); } catch (e) { d = null; }
   if (!d || !Array.isArray(d.sutunlar) || d.sutunlar.length !== 3) d = JSON.parse(JSON.stringify(PN_VARSAYILAN));
   const gorulen = new Set();
   d.sutunlar = d.sutunlar.map(s => (Array.isArray(s) ? s : []).filter(id => PN_MODUL[id] && !gorulen.has(id) && gorulen.add(id)));
@@ -3145,7 +3465,7 @@ function pnDuzenOku() {
   }
   return d;
 }
-function pnDuzenYaz(d) { try { localStorage.setItem('cp.panelDuzen', JSON.stringify(d)); } catch (e) { /* saklanamadı: bu oturumda geçerli */ } }
+function pnDuzenYaz(d) { try { localStorage.setItem(PN_ANAHTAR, JSON.stringify(d)); } catch (e) { /* saklanamadı: bu oturumda geçerli */ } }
 let pnDuzen = pnDuzenOku();
 
 function pnCiz() {
@@ -3161,7 +3481,23 @@ function pnCiz() {
       <header class="pn-mod-bas"${!pnDuzenMod && !tek ? ' draggable="true" title="Pencerenin dışına sürükle: ayrı pencerede açılır"' : ''}>${pnDuzenMod ? `<span class="pn-tutamak">${ikon('menu', 15)}</span>` : ''}${ikon(PN_MODUL[id].ik, 16)}<h2>${esc(PN_MODUL[id].ad)}</h2>${pnModulArac(id)}</header>
       ${id === 'obs' ? `<div class="pn-mod-govde" id="pn-obs"><div class="kp" id="pnKick"></div><div class="pn-obs-kaynak" data-obs-kok="sahne"></div></div>` : `<div class="pn-mod-govde" id="pn-${id}"${id === 'ses' ? ' data-obs-kok="ses"' : ''}></div>`}</section>`).join('');
     el.classList.toggle('bos', !duzen.sutunlar[i].length);
+    // geniş (ilk) sütun: art arda gelen iki "yarım" kutu yan yana durur, son satır kalan boşluğu doldurur
+    el.style.gridTemplateRows = '';
+    if (i === 0 && !tek) {
+      // satır boyları: önizleme ve son satır kalan yüksekliği paylaşır, diğerleri içeriği kadar; sütun kaymaz, kutuların içi kayar
+      const l = duzen.sutunlar[0], satirlar = [];
+      for (let k = 0; k < l.length; k++) {
+        const m = el.querySelector(`[data-mod="${l[k]}"]`);
+        let ikili = false;
+        if (PN_YARIM.has(l[k]) && PN_YARIM.has(l[k + 1])) { m.classList.add('yarim'); el.querySelector(`[data-mod="${l[k + 1]}"]`).classList.add('yarim'); ikili = true; }
+        satirlar.push(l[k] === 'obs' ? 'obs' : ikili || k + 1 >= l.length ? 'esnek' : 'icerik');
+        if (ikili) k++;
+      }
+      const son = satirlar.length - 1;
+      if (satirlar.length) el.style.gridTemplateRows = satirlar.map((t, i) => t === 'obs' ? 'minmax(170px, 1.55fr)' : (t === 'esnek' || i === son) ? 'minmax(150px, 1fr)' : 'max-content').join(' ');
+    }
   });
+  pnSeritCiz(tek);
   iz.classList.toggle('duzen', pnDuzenMod);
   $('pnRay').classList.toggle('gizli', !pnDuzenMod);
   $('pnDuzenle').classList.toggle('gizli', pnDuzenMod || !!tek);
@@ -3190,7 +3526,7 @@ function pnIstekCiz() {
   if (sayi) { sayi.textContent = bek; sayi.classList.toggle('gizli', !bek); sayi.title = `${bek} istek onay bekliyor`; }
   if (istekGorulen === null && g) istekGorulen = new Set(istekBekleyenler(g));
   if (!g || !g.enabled) {
-    el.innerHTML = `<div class="pn-istek-bos"><span>${ikon('square-play', 22)}</span><p>İzleyiciler <code>!istek</code> ile YouTube videosu isteyebilsin mi? Medya İsteği'ni açınca istekler burada görünür, buradan onaylarsın.</p><button type="button" class="kick-buton" data-pn-istek-ac>${ikon('power', 14)}Medya İsteği'ni aç</button></div>`;
+    el.innerHTML = `<div class="pn-istek-bos"><span class="aciklama">Medya İsteği kapalı</span><button type="button" class="kucuk-buton" data-pn-istek-ac title="İzleyiciler !istek ile YouTube videosu ister, buradan onaylarsın">${ikon('power', 13)}Aç</button></div>`;
     return;
   }
   const P = (g.overlay && g.overlay.panel) || {}, l = P.satirlar || [];
@@ -3211,9 +3547,17 @@ document.addEventListener('click', e => {
 function pnModulArac(id) {
   if (pnDuzenMod) return `<button class="pn-mod-dugme" data-pn-gizle="${id}" title="Kaldır" aria-label="Kaldır">${ikon('x', 15)}</button>`;
   if (id === 'obs' && !AYRI) return `<button class="pn-mod-dugme" data-git="obs" title="Stüdyo'da aç" aria-label="Stüdyo'da aç">${ikon('arrow-right', 15)}</button>`;
-  if (id === 'sohbet' && !AYRI) return `<button class="pn-mod-dugme" data-git="sohbet" title="Sohbet sayfasında aç" aria-label="Sohbet sayfasında aç">${ikon('arrow-right', 15)}</button>`;
+  if (id === 'sohbet') return `<button class="pn-mod-dugme${pnShAraAcik ? ' acik' : ''}" data-pn-sh="ara" title="Sohbette ara" aria-label="Sohbette ara" aria-pressed="${pnShAraAcik}">${ikon('search', 15)}</button><button class="pn-mod-dugme${pnShSilinenGizle ? '' : ' acik'}" data-pn-sh="silinen" title="${pnShSilinenGizle ? 'Silinen mesajları göster' : 'Silinen mesajları gizle'}" aria-label="Silinen mesajlar" aria-pressed="${!pnShSilinenGizle}">${ikon(pnShSilinenGizle ? 'eye-off' : 'eye', 15)}</button>`;
   if (id === 'istek') return `<span class="pn-istek-sayi gizli" id="pnIstekSayi"></span>${AYRI ? '' : `<button class="pn-mod-dugme" data-pn-istek-ayar title="Medya İsteği ayarları" aria-label="Medya İsteği ayarları">${ikon('settings', 15)}</button>`}`;
   return '';
+}
+// sağdaki ikon şeridi: her kutuyu tek tıkla aç / kapat (Kick'in panelindeki gibi)
+function pnSeritCiz(tek) {
+  const r = $('pnSerit'); if (!r) return;
+  r.classList.toggle('gizli', !!tek);
+  r.innerHTML = ['durum', 'obs', 'olaylar', 'denetim', 'sohbet', 'bilgi', 'ekran', 'ses', 'istek'].filter(id => PN_MODUL[id]).map(id => { const acik = !pnDuzen.gizli.includes(id); return `<button type="button" class="pn-serit-d${acik ? ' acik' : ''}" data-pn-ac="${id}" title="${esc(PN_MODUL[id].ad)}${acik ? ' · gizle' : ' · göster'}" aria-label="${esc(PN_MODUL[id].ad)}" aria-pressed="${acik}">${ikon(PN_MODUL[id].ik, 17)}</button>`; }).join('')
+    + `<span class="pn-serit-ara"></span><button type="button" class="pn-serit-d" id="pnSeritDuzen" title="Düzeni değiştir" aria-label="Düzeni değiştir">${ikon('pencil', 16)}</button>`;
+  const d = $('pnSeritDuzen'); if (d) d.onclick = () => $('pnDuzenle').click();
 }
 function pnRayCiz() {
   const r = $('pnRay');
@@ -3223,6 +3567,17 @@ function pnRayCiz() {
     <button class="kucuk-buton pn-sifirla" data-pn="sifirla">${ikon('rotate-ccw', 15)}Varsayılan düzen</button>`;
 }
 
+// Kick'teki sohbet modları (yavaş mod, takipçiye / aboneye özel, sadece emote): Kick'in resmî API'si değiştirmeye izin vermiyor, burada yalnızca görünür
+function pnSohbetModu(m) {
+  if (!m) return '';
+  const satir = (ad, acik, ek) => `<div class="pn-mod-satir"><span>${ad}</span><b class="${acik ? 'acik' : ''}">${acik ? (ek || 'Açık') : 'Kapalı'}</b></div>`;
+  return `<div class="pn-sohbet-modu" title="Bu ayarlar Kick'teki sohbetin ayarlarından değiştirilir">
+    <div class="pn-ekran-bolum"><span>${ikon('message-square', 13)}Sohbet modu</span></div>
+    ${satir('Yavaş mod', m.yavas, m.yavasSn ? m.yavasSn + ' sn' : '')}
+    ${satir('Takipçilere özel', m.takipci, m.takipciDk ? m.takipciDk + ' dk takip' : '')}
+    ${satir('Abonelere özel', m.abone)}
+    ${satir('Sadece emote', m.emote)}</div>`;
+}
 // yayın durumu, önizleme ve yayın bilgisi: kanal bilgisinden
 function pnKanalCiz() {
   const k = durum.kanal, d = $('pn-durum'), b = $('pn-bilgi');
@@ -3236,15 +3591,17 @@ function pnKanalCiz() {
       ${hucre(sure != null ? `<span id="pnSure">${pnSureYazi(sure)}</span>` : '—', 'Süre')}
       ${hucre(sayi(k.takipci), 'Takipçi')}
       ${hucre(sayi(k.abone), 'Abone')}</div>`;
+    d.insertAdjacentHTML('beforeend', `<div class="pn-saglik" id="pnSaglik" aria-live="polite"></div>`);
+    saglikCiz();
   }
   // aynı bilgi tekrar gelince kutuyu yeniden çizme (kategori görseli yanıp sönmesin)
-  const imza = k ? [k.baslik, k.kategori, k.kategoriResim, k.sonBilinen ? 1 : 0].join('|') : pnKanalBos();
+  const imza = k ? [k.baslik, k.kategori, k.kategoriResim, k.sonBilinen ? 1 : 0, JSON.stringify(k.sohbetModu || null)].join('|') : pnKanalBos();
   if (b && b.dataset.imza !== imza) {
     b.dataset.imza = imza;
     b.innerHTML = !k ? `<div class="sd-bos-sade">${pnKanalBos()}</div>` : `<div class="pn-bilgi">
       <div class="pn-bilgi-baslik" data-cevirme>${esc(k.baslik || 'Başlık yok')}</div>
       <div class="pn-bilgi-kat">${k.kategoriResim ? `<img src="${esc(k.kategoriResim)}" alt="">` : ikon('gamepad-2', 15)}<span data-cevirme>${esc(k.kategori || 'Kategori seçilmedi')}</span></div>
-      <button class="kucuk-buton" data-pn="bilgiDuzenle">${ikon('pencil', 15)}Başlığı ve kategoriyi değiştir</button></div>`;
+      <button class="kucuk-buton" data-pn="bilgiDuzenle">${ikon('pencil', 15)}Başlığı ve kategoriyi değiştir</button></div>${pnSohbetModu(k.sohbetModu)}`;
   }
   kpKanalDegisti();
 }
@@ -3432,22 +3789,32 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && sa
 let pnAltta = true;
 function pnSohbetHazirla() {
   const g = $('pn-sohbet'); if (!g) return;
-  g.innerHTML = `<div class="sh-akis pn-akis" id="pnAkis" aria-live="polite"></div><button class="sh-asagi gizli" id="pnAsagi">${ikon('chevron-down', 16)}Yeni mesajlar</button>
+  g.innerHTML = `<div class="pn-sh-ara${pnShAraAcik ? '' : ' gizli'}"><input id="pnShAra" type="search" placeholder="İsim ya da mesaj ara" autocomplete="off" value="${esc(pnShSorgu)}"></div><div class="sh-akis pn-akis" id="pnAkis" aria-live="polite"></div><button class="sh-asagi gizli" id="pnAsagi">${ikon('chevron-down', 16)}Yeni mesajlar</button>
     <form class="sh-yaz" id="pnYaz"><input id="pnMetin" maxlength="500" placeholder="Bot olarak sohbete yaz…" autocomplete="off"><button class="kick-buton" aria-label="Gönder">${ikon('send', 16)}</button></form>`;
   const a = $('pnAkis');
+  $('pnShAra').oninput = e => { pnShSorgu = e.target.value; pnSohbetCiz(true); };
+  $('pnShAra').onkeydown = e => { if (e.key === 'Escape') { pnShSorgu = ''; e.target.value = ''; pnShAraAcik = false; pnShAracYenile(); } };
   a.addEventListener('click', shTikla);
   a.addEventListener('scroll', () => { pnAltta = a.scrollHeight - a.scrollTop - a.clientHeight < 40; if (pnAltta) $('pnAsagi').classList.add('gizli'); });
   $('pnAsagi').onclick = () => { pnAltta = true; a.scrollTop = a.scrollHeight; $('pnAsagi').classList.add('gizli'); };
   $('pnYaz').onsubmit = e => { e.preventDefault(); const v = $('pnMetin').value.trim(); if (!v) return; gonder({ t: 'sohbetIslem', islem: 'yaz', metin: v }); $('pnMetin').value = ''; };
   pnSohbetCiz(true);
 }
+// paneldeki sohbetin araması ve "silinenler" süzgeci (eski Sohbet sayfasındaki seçenekler)
+let pnShSorgu = '', pnShAraAcik = false, pnShSilinenGizle = false;
+function pnShGorunur() {
+  const q = pnShAraAcik ? pnShSorgu.trim().toLocaleLowerCase('tr') : '';
+  return shAkis.filter(m => (!pnShSilinenGizle || !m.silindi) && (!q || m.metin.toLocaleLowerCase('tr').includes(q) || m.kullanici.ad.toLocaleLowerCase('tr').includes(q)));
+}
 function pnSohbetCiz(asagi) {
   const el = $('pnAkis'); if (!el) return;
-  el.innerHTML = shAkis.length ? shAkis.map(shSatir).join('') : `<div class="sd-bos-sade">Henüz mesaj yok. Kanalına gelen mesajlar burada canlı akar.</div>`;
+  const l = pnShGorunur();
+  el.innerHTML = l.length ? l.map(shSatir).join('') : `<div class="sd-bos-sade">${shAkis.length ? 'Aramana uyan mesaj yok.' : 'Henüz mesaj yok. Kanalına gelen mesajlar burada canlı akar.'}</div>`;
   if (asagi || pnAltta) el.scrollTop = el.scrollHeight;
 }
 function pnSohbetEkle(m) {
   const el = $('pnAkis'); if (!el) return;
+  if ((pnShAraAcik && pnShSorgu.trim()) || (pnShSilinenGizle && m.silindi)) return pnSohbetCiz();
   if (el.querySelector('.sd-bos-sade')) el.innerHTML = '';
   el.insertAdjacentHTML('beforeend', shSatir(m));
   while (el.children.length > 300) el.firstElementChild.remove();
@@ -3475,6 +3842,21 @@ function pnListeCiz(tur) {
 }
 setInterval(() => { if (sayfa === 'panel') { pnListeCiz('olaylar'); pnListeCiz('denetim'); } }, 60000);
 
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-pn-sh]'); if (!b) return;
+  if (b.dataset.pnSh === 'ara') { pnShAraAcik = !pnShAraAcik; if (!pnShAraAcik) { pnShSorgu = ''; if ($('pnShAra')) $('pnShAra').value = ''; } }
+  if (b.dataset.pnSh === 'silinen') pnShSilinenGizle = !pnShSilinenGizle;
+  pnShAracYenile();
+  if (b.dataset.pnSh === 'ara' && pnShAraAcik) setTimeout(() => $('pnShAra') && $('pnShAra').focus(), 30);
+});
+// önizlemeyi yeniden yüklememek için yalnızca sohbet kutusunun başlık düğmeleri ve arama satırı güncellenir
+function pnShAracYenile() {
+  const bas = document.querySelector('.pn-m-sohbet .pn-mod-bas'); if (!bas) return;
+  bas.querySelectorAll('[data-pn-sh]').forEach(x => x.remove());
+  bas.insertAdjacentHTML('beforeend', pnModulArac('sohbet'));
+  const ara = document.querySelector('.pn-m-sohbet .pn-sh-ara'); if (ara) ara.classList.toggle('gizli', !pnShAraAcik);
+  pnSohbetCiz(true);
+}
 // düzenleme modu: kutuları sürükle, gizle, geri aç
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-pn],[data-pn-gizle],[data-pn-ac]'); if (!b || !b.closest('#sayfa-panel')) return;
@@ -3485,8 +3867,10 @@ document.addEventListener('click', e => {
     pnDuzen.sutunlar = pnDuzen.sutunlar.map(s => s.filter(x => x !== id)); pnDuzen.gizli.push(id);
   } else if (b.dataset.pnAc) {
     pnDuzen.gizli = pnDuzen.gizli.filter(x => x !== id);
-    const enKisa = pnDuzen.sutunlar.reduce((a, s, i) => (s.length < pnDuzen.sutunlar[a].length ? i : a), 1);
-    pnDuzen.sutunlar[enKisa].push(id);
+    // açılan kutu: varsayılan düzendeki sütununa (yoksa sağ sütuna) eklenir
+    const ev = PN_VARSAYILAN.sutunlar.findIndex(s => s.includes(id));
+    const hedef = id === 'istek' ? 0 : ev >= 0 ? ev : 2;
+    pnDuzen.sutunlar[hedef].push(id);
   }
   pnDuzenYaz(pnDuzen); pnCiz();
 });
@@ -3620,22 +4004,16 @@ function pnEkranCiz() {
   if (el.dataset.imza === imza && el.firstElementChild) return;
   el.dataset.imza = imza;
   el.innerHTML = `<div class="pn-ekran">
-    <div class="pn-ekran-bolum"><span>${ikon('clapperboard', 13)}Sahneler</span>${bagli ? `<small>${sahneler.length}</small>` : ''}</div>
+    <div class="pn-ekran-bolum"><span>${ikon('clapperboard', 13)}Sahneler</span>${bagli ? `<small>${sahneler.length}</small>` : `<button type="button" class="pn-bolum-d" data-obs="ayar" title="Sahneleri görmek için OBS'e bağlan">${ikon('plug', 13)}Bağlan</button>`}</div>
     ${bagli ? `<div class="pn-sahne-izgara">${sahneler.map(x => `<button type="button" class="pn-sahne-dugme${x === ob.aktif && !(a && o.obsKurulu) ? ' acik' : ''}" data-pn-sahne="${esc(x)}" title="${esc(x)} sahnesine geç · sağ tık: diğer işlemler" data-cevirme><span>${esc(x)}</span>${x === ob.aktif ? '<i class="pn-canli" title="Ekranda"></i>' : ''}</button>`).join('')}
       <button type="button" class="pn-sahne-dugme pn-sahne-yeni" data-obs="sahneEkle" title="OBS'te yeni sahne oluştur">${ikon('plus', 14)}<span>Yeni sahne</span></button></div>`
-    : `<div class="pn-sahne-bagsiz"><span class="aciklama">OBS'e bağlanınca eklediğin tüm sahneler (ör. Valorant, CS) burada görünür, tek tıkla geçersin.</span><button type="button" class="kucuk-buton" data-obs="ayar">${ikon('plug', 14)}Bağlan</button></div>`}
-    <div class="pn-ekran-bolum"><span>${ikon('monitor-play', 13)}Chatpark ekranları</span></div>
-    <div class="pn-ekran-izgara">${ekranlar.map(x => `<button class="pn-ekran-dugme${a && a.ekran === x.id ? ' acik' : ''}" data-pn-ekran="${x.id}">${ikon(x.ikon || 'monitor', 18)}<span>${esc(x.label)}</span></button>`).join('')}</div>
-    <div class="pn-ekran-alt">
-      ${a ? `<span class="pn-ekran-durum"><i></i>${esc((ekranlar.find(x => x.id === a.ekran) || {}).label || '')}${kalan != null ? ` · <b id="pnEkranSayac">${kalan > 0 ? ekranSure(kalan) : 'süre doldu'}</b>` : ''}</span>
+    : ''}
+    <div class="pn-ekran-bolum"><span>${ikon('monitor-play', 13)}Chatpark ekranları</span>${o.obsKurulu ? `<button type="button" class="pn-bolum-d" data-pn-ekran="obsKur" title="OBS sahnelerini yenile" aria-label="OBS sahnelerini yenile">${ikon('layers', 13)}</button>` : ''}<button type="button" class="pn-bolum-d" data-git="ekranlar" title="Ekranları düzenle" aria-label="Ekranları düzenle">${ikon('pencil', 13)}</button></div>
+    <div class="pn-ekran-izgara">${ekranlar.map(x => `<button class="pn-ekran-dugme${a && a.ekran === x.id ? ' acik' : ''}" data-pn-ekran="${x.id}" title="${o.obsKurulu ? 'OBS bu sahneye geçer' : 'OBS\'teki Chatpark kaynağında tam ekran açılır'}">${ikon(x.ikon || 'monitor', 18)}<span>${esc(x.label)}</span></button>`).join('')}</div>
+    ${a ? `<div class="pn-ekran-alt"><span class="pn-ekran-durum"><i></i>${esc((ekranlar.find(x => x.id === a.ekran) || {}).label || '')}${kalan != null ? ` · <b id="pnEkranSayac">${kalan > 0 ? ekranSure(kalan) : 'süre doldu'}</b>` : ''}</span>
         ${a.bitis ? `<button class="kucuk-buton" data-pn-ekran="sure5">${ikon('plus', 14)}5 dk</button>` : ''}
-        <button class="kick-buton" data-pn-ekran="kapat">${ikon('radio', 15)}Yayına dön</button>`
-      : `<span class="aciklama">Bir ekrana basınca ${o.obsKurulu ? 'OBS o sahneye geçer' : 'OBS\'teki Chatpark kaynağında tam ekran açılır'}.</span>`}
-    </div>
-    <div class="pn-ekran-arac">
-      ${o.obsKurulu ? `<button class="kucuk-buton" data-pn-ekran="obsKur">${ikon('layers', 14)}OBS sahnelerini yenile</button>` : ''}
-      <button class="kucuk-buton" data-git="ekranlar">${ikon('pencil', 14)}Ekranları düzenle</button>
-    </div></div>`;
+        <button class="kick-buton" data-pn-ekran="kapat">${ikon('radio', 15)}Yayına dön</button></div>` : ''}
+    </div>`;
 }
 function ekranSure(sn) { const d = Math.floor(sn / 60), s = sn % 60; return `${String(d).padStart(2, '0')}:${String(s).padStart(2, '0')}`; }
 setInterval(() => { const e = $('pnEkranSayac'); if (!e) return; const g = durum.games.find(x => x.id === 'yayin-ekrani'), a = g && g.overlay && g.overlay.aktif; if (a && a.bitis) { const k = Math.max(0, Math.ceil((a.bitis - Date.now()) / 1000)); e.textContent = k > 0 ? ekranSure(k) : 'süre doldu'; } }, 1000);
@@ -3740,8 +4118,57 @@ function obsIstatGeldi(m) {
   o.istat = m.istat; o.yayin = m.yayin; o.kayit = m.kayit; o.hedefFps = m.hedefFps; if (m.simdi) obsFark = Date.now() - m.simdi;
   obsBarCiz();
   obsDurumCiz();
+  saglikGuncelle(m);
 }
-function obsCiz() { obsBarCiz(); obsSahneCiz(); obsSesCiz(); if (sayfa === 'panel') pnEkranCiz(); }
+
+// ---------- Yayın sağlığı: OBS istatistiklerinden son 1 dakikanın özeti (Kick'teki "Sorunsuz / Stabil" gibi) ----------
+let saglikOrnek = [], saglikSon = null, saglikUyariZaman = 0;
+function saglikGuncelle(m) {
+  const s = m.istat; if (!s) return;
+  const simdi = Date.now();
+  saglikOrnek.push({ z: simdi, render: s.render, cikti: s.cikti, ag: s.ag });
+  saglikOrnek = saglikOrnek.filter(x => simdi - x.z <= 62000);
+  const ilk = saglikOrnek[0], son = saglikOrnek[saglikOrnek.length - 1];
+  const oran = (a, b) => { if (!a || !b) return 0; const t = b.toplam - a.toplam, d = b.atlanan - a.atlanan; return t > 0 && d > 0 ? d / t * 100 : 0; };
+  const yayinda = !!(m.yayin && m.yayin.aktif);
+  const ag = yayinda && ilk.ag && son.ag ? oran(ilk.ag, son.ag) : 0;
+  const kodlayici = oran(ilk.cikti, son.cikti), cizim = oran(ilk.render, son.render);
+  // bit hızı: son iki örnek arasındaki gönderilen bayt
+  let kbps = null;
+  const once = saglikOrnek.length > 1 ? saglikOrnek[saglikOrnek.length - 2] : null;
+  if (yayinda && once && once.ag && son.ag && son.ag.zaman > once.ag.zaman && son.ag.bayt >= once.ag.bayt) kbps = Math.round((son.ag.bayt - once.ag.bayt) * 8 / (son.ag.zaman - once.ag.zaman));
+  const hedef = m.hedefFps || 0, fpsDusuk = hedef && s.fps < hedef * 0.9;
+  const sorunlar = [], yz = n => n.toLocaleString('tr-TR', { maximumFractionDigits: 1 });
+  if (m.yayin && m.yayin.yenidenBaglaniyor) sorunlar.push(['kotu', 'Yayın yeniden bağlanıyor: internet bağlantısı koptu']);
+  if (ag >= 5) sorunlar.push(['kotu', `Ağ: karelerin %${yz(ag)}'i düştü. İnternet yetmiyor, bit hızını düşür`]);
+  else if (ag >= 1) sorunlar.push(['dikkat', `Ağ: karelerin %${yz(ag)}'i düştü`]);
+  if (kodlayici >= 5) sorunlar.push(['kotu', `Kodlayıcı yetişemiyor (%${yz(kodlayici)} kare atlandı). Çözünürlüğü ya da ön ayarı düşür`]);
+  else if (kodlayici >= 1) sorunlar.push(['dikkat', `Kodlayıcı zorlanıyor (%${yz(kodlayici)} kare atlandı)`]);
+  if (cizim >= 5) sorunlar.push(['kotu', `Ekran kartı yetişemiyor (%${yz(cizim)} kare atlandı)`]);
+  else if (cizim >= 1) sorunlar.push(['dikkat', `Ekran kartı zorlanıyor (%${yz(cizim)} kare atlandı)`]);
+  if (fpsDusuk) sorunlar.push(['dikkat', `Kare hızı ${Math.round(s.fps)}, hedef ${Math.round(hedef)}`]);
+  if (s.cpu >= 90) sorunlar.push(['dikkat', `OBS işlemciyi %${Math.round(s.cpu)} kullanıyor`]);
+  const seviye = sorunlar.some(x => x[0] === 'kotu') ? 'kotu' : sorunlar.length ? 'dikkat' : 'iyi';
+  saglikSon = { seviye, sorunlar, yayinda, fps: s.fps, hedef, cpu: s.cpu, kbps, ag, kodlayici, cizim };
+  // yayındayken durum kötüleşirse bir kez uyar (en fazla 2 dakikada bir)
+  if (yayinda && seviye === 'kotu' && simdi - saglikUyariZaman > 120000) { saglikUyariZaman = simdi; hataGoster('Yayın sağlığı: ' + sorunlar.find(x => x[0] === 'kotu')[1]); }
+  saglikCiz();
+}
+function saglikCiz() {
+  const el = $('pnSaglik'); if (!el) return;
+  const o = durum.obsCanli || {}, S = saglikSon;
+  if (o.kod !== 'bagli' || !S) { el.innerHTML = `<span class="pn-sg-durum yok"><i></i>Yayın sağlığı</span><span class="pn-sg-not">OBS'e bağlanınca görünür</span>`; el.title = ''; return; }
+  const ad = { iyi: S.yayinda ? 'Sorunsuz' : 'Hazır', dikkat: 'Dikkat', kotu: 'Sorunlu' }[S.seviye];
+  const sayi = n => n.toLocaleString('tr-TR', { maximumFractionDigits: 1 });
+  el.innerHTML = `<span class="pn-sg-durum ${S.seviye}"><i></i>${ad}</span>
+    <span class="pn-sg-d${S.hedef && S.fps < S.hedef * 0.9 ? ' sg-uyari' : ''}"><small>Kare</small>${Math.round(S.fps)}${S.hedef ? `<small class="sg-hedef">/ ${Math.round(S.hedef)}</small>` : ''}</span>
+    <span class="pn-sg-d${S.cpu >= 90 ? ' sg-uyari' : ''}"><small>İşlemci</small>%${Math.round(S.cpu)}</span>
+    ${S.yayinda ? `<span class="pn-sg-d"><small>Bit hızı</small>${S.kbps != null ? sayi(S.kbps) + ' kb/s' : '—'}</span>
+    <span class="pn-sg-d${S.ag >= 1 ? ' sg-uyari' : ''}"><small>Düşen kare</small>%${sayi(S.ag + S.kodlayici)}</span>` : `<span class="pn-sg-not">Yayında değil</span>`}
+    ${S.sorunlar.length ? `<span class="pn-sg-sorun" data-cevirme>${esc(S.sorunlar[0][1])}</span>` : ''}`;
+  el.title = S.sorunlar.map(x => x[1]).join('\n') || 'Son 1 dakikada sorun yok';
+}
+function obsCiz() { obsBarCiz(); obsSahneCiz(); obsSesCiz(); if (sayfa === 'panel') pnEkranCiz(); if ((durum.obsCanli || {}).kod !== 'bagli') { saglikSon = null; saglikOrnek = []; } saglikCiz(); if (typeof rehberYenile === 'function') rehberYenile(); }
 const obsRozet = o => { const [y, s] = OBS_DURUM[(o && o.kod) || 'kapatildi'] || OBS_DURUM.kapatildi; return `<span class="obs-rozet ${s}"><i></i>${esc(y)}</span>`; };
 const obsSureYaz = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(n => String(n).padStart(2, '0')).join(':'); };
 
@@ -3767,7 +4194,7 @@ function obsSahneKokCiz(el) {
     if (yaziyor) return;   // yazarken formu silme
     el.dataset.kurulu = ''; el.dataset.imza = '';
     const iz = 'bagsiz' + (o.kod || ''); if (el.dataset.bagsiz === iz) return; el.dataset.bagsiz = iz;
-    el.innerHTML = `<div class="obs-bagsiz"><div class="obs-bas">${obsRozet(o)}</div><p class="aciklama">OBS'e bağlanınca sahneler, kaynaklar ve canlı önizleme burada görünür.</p><button type="button" class="kick-buton" data-obs="ayar">${ikon('plug', 15)}Bağlantı ayarları</button></div>`; return;
+    el.innerHTML = `<div class="obs-bagsiz">${obsRozet(o)}<button type="button" class="kucuk-buton" data-obs="ayar" title="OBS bağlantı ayarları">${ikon('plug', 14)}Bağlan</button></div>`; return;
   }
   // önizleme resmi kalıcı: her güncellemede yeniden yüklenip yanıp sönmesin
   if (el.dataset.kurulu !== '1') {
@@ -4772,7 +5199,27 @@ function tmMock(t, buyuk) {
     <div class="tm-m-bant"><b>kanaladi</b><span>SON TAKİPÇİ <i>yeni_izleyici</i></span><em>21:30</em></div>
   </div>`;
 }
+// Yayın rengi: oyunlar, widget'lar, ekranlar ve uyarılar tek renk ayarıyla değişir
+function yrCiz() {
+  const k = $('yrKart'); if (!k) return;
+  if (k.contains(document.activeElement) && document.activeElement.type === 'color') return;
+  const y = durum.yayinRengi || { acik: false, v1: '#ffcc3d', v2: '#53fc18' };
+  const hazir = [['#ffcc3d', '#53fc18'], ['#00e5ff', '#ff2bd6'], ['#ff4655', '#ece8e1'], ['#8b7bff', '#ff5fa2'], ['#4cc2ff', '#2ee6c5'], ['#ff8a3d', '#ffcc3d'], ['#53fc18', '#ffffff'], ['#ffffff', '#9aa3b5']];
+  k.innerHTML = `<div class="yr-bas"><div><h3>${ikon('palette', 16)}Yayın rengi</h3><p class="aciklama">Tek bir renk seç: oyunlar, widget'lar, yayın ekranları ve uyarılar bu renge geçsin. Etkin bir temaya sahipsen onun yazı tipi ve stili kalır, yalnızca renkleri değişir. Kendi ayarında bıraktığın parçalara dokunulmaz.</p></div>
+    <label class="anahtar"><input type="checkbox" id="yrAcik" ${y.acik ? 'checked' : ''}><span></span></label></div>
+    <div class="yr-ic${y.acik ? '' : ' kapali'}">
+      <div class="yr-renk"><label>Ana renk<input type="color" id="yrV1" value="${esc(y.v1 || '#ffcc3d')}"></label><label>İkinci renk<input type="color" id="yrV2" value="${esc(y.v2 || '#53fc18')}"></label></div>
+      <div class="yr-hazir">${hazir.map(([a, b]) => `<button type="button" class="yr-cift" data-yr="${a},${b}" title="${a} · ${b}"><i style="background:${a}"></i><i style="background:${b}"></i></button>`).join('')}</div>
+    </div>`;
+}
+function yrGonder(ek) { const y = { ...(durum.yayinRengi || { v1: '#ffcc3d', v2: '#53fc18' }), ...ek }; durum.yayinRengi = y; gonder({ t: 'yayinRengi', ...y }); kaydedildiGoster(); }
+$('yrKart').addEventListener('change', e => {
+  if (e.target.id === 'yrAcik') { yrGonder({ acik: e.target.checked }); yrCiz(); }
+  if (e.target.id === 'yrV1' || e.target.id === 'yrV2') { e.target.blur(); yrGonder({ acik: true, v1: $('yrV1').value, v2: $('yrV2').value }); yrCiz(); }
+});
+$('yrKart').addEventListener('click', e => { const b = e.target.closest('[data-yr]'); if (!b) return; const [v1, v2] = b.dataset.yr.split(','); yrGonder({ acik: true, v1, v2 }); yrCiz(); });
 function tmCiz(sadeceVeri) {
+  yrCiz();
   const ad = (durum.temalar || []).find(x => x.id === (durum.tema || {}).aktif);
   $('tmAktif').innerHTML = ad ? `${ikon('palette', 14)}<span>Etkin tema: <b>${esc(ad.ad)}</b></span>` : '';
   document.querySelectorAll('[data-tm-sekme]').forEach(b => { b.classList.toggle('secili', b.dataset.tmSekme === tmSekme); b.setAttribute('aria-selected', b.dataset.tmSekme === tmSekme); });
