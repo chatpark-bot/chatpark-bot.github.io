@@ -412,6 +412,7 @@ try { const g = JSON.parse(localStorage.getItem('cp.gorunumVars') || 'null'); if
       <div class="ay-grup">Araçlar</div>
       <a data-bolum-ac="kisayol"><i data-ik="keyboard"></i>Kısayollar ve Stream Deck</a>
       <a data-bolum-ac="telefon"><i data-ik="smartphone"></i>Telefonla kontrol</a>
+      <a data-bolum-ac="deck"><i data-ik="grid-3x3"></i>Deck</a>
       <a data-bolum-ac="test"><i data-ik="play"></i>Test modu</a>
       <div class="ay-grup">Veri ve destek</div>
       <a data-bolum-ac="yedek"><i data-ik="history"></i>Yedekleme ve taşıma</a>
@@ -507,6 +508,10 @@ try { const g = JSON.parse(localStorage.getItem('cp.gorunumVars') || 'null'); if
         </div></div></div>
     </div>
     <div data-bolum="telefon" class="kart" id="telefonKart"></div>
+    <div data-bolum="deck" class="kart deck-kart">
+      <p class="aciklama">Telefondaki Deck'in aynısı. Tuş ekle, düzenle, sayfaları yönet; buradaki tuşlara basınca da çalışır. "Bilgisayarda uygulama aç" eylemiyle bir tuşa Valorant, Discord gibi uygulamaları bağlayabilirsin. Uygulamalar yalnız buradan eklenir, telefon sadece eklenenleri açabilir.</p>
+      <iframe id="deckCerceve" class="deck-cerceve" title="Deck"></iframe>
+    </div>
     <div data-bolum="yedek" class="kart" id="yedekKart"></div>
 
     <div data-bolum="kisayol" class="kart">

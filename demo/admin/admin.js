@@ -452,6 +452,7 @@ const AYAR_BOLUM = {
   gizlilik: ['Gizlilik', "Chatpark'ın geliştiriciye ne gönderdiği. İkisini de istediğin zaman kapatabilirsin."],
   kisayol: ['Kısayollar ve Stream Deck', 'Klavye kısayolları, sohbet kısayolları ve Stream Deck düğmeleri.'],
   telefon: ['Telefonla kontrol', 'Chatpark’ı aynı ağdaki telefonundan yönet.'],
+  deck: ['Deck', 'Telefondaki tuşları buradan da düzenle; bilgisayardaki uygulamaları ekle.'],
   test: ['Test modu', 'Yayına çıkmadan oyunları ve komutları dene.'],
   yedek: ['Yedekleme ve taşıma', 'Ayarlarını dosyaya al, başka bilgisayara taşı ya da sıfırla.'],
   yardim: ['Güncellemeler ve yardım', 'Sürüm, rehber ve kurulum sihirbazı.'],
@@ -465,6 +466,7 @@ function ayarBolum(b) {
   document.querySelectorAll('#ayarIcerik > [data-bolum]').forEach(k => k.classList.toggle('bolum-acik', k.dataset.bolum === b));
   document.querySelectorAll('#ayarMenu [data-bolum-ac]').forEach(a => a.classList.toggle('aktif', a.dataset.bolumAc === b));
   if (b === 'telefon') { telefonCiz(); gonder({ t: 'telefon' }); }
+  if (b === 'deck') { const f = $('deckCerceve'); if (f && !f.getAttribute('src')) f.setAttribute('src', '/demo/admin/telefon.html?panel=1'); }
   if (b === 'yedek') yedekCiz();
   if (b === 'kisayol') { slashTaslak = null; slashAyarCiz(); }
 }
@@ -1987,6 +1989,7 @@ $('gorselDosya').onchange = e => {
     ['Sohbet ve moderasyon', 'shield', () => sayfaAc('moderasyon')],
     ['Yayın başlığı ve kategori', 'pencil', () => yayinBilgisiAc()],
     ['Telefonla kontrol', 'smartphone', () => sayfaAc('ayarlar', 'telefon'), 'kumanda qr mobil'],
+    ['Deck', 'grid-3x3', () => sayfaAc('ayarlar', 'deck'), 'stream deck tuş düğme makro uygulama aç oyun aç valorant kısayol'],
     ['Yedekleme ve taşıma', 'history', () => sayfaAc('ayarlar', 'yedek')],
     ['Kurulum sihirbazı', 'sparkles', () => rehberAc()],
     ['Discord bildirimleri', 'webhook', () => sayfaAc('entegrasyonlar')],
@@ -3575,7 +3578,7 @@ function tfQrGoster(ac) {
 function telefonCiz() {
   const T = telefonDurum, el = $('telefonKart'); if (!el) return;
   el.innerHTML = `<h2>Telefonla kontrol</h2>
-    <p class="aciklama">Telefonunu kumanda gibi kullan: oyunları aç/kapat, tahmin ve anket düğmelerine bas, ses panosundan ses çal ya da yeni ses ekle, OBS sahnelerini ve kaynaklarını yönet, sohbete bot olarak yaz, / komutlarıyla moderasyon yap. Sadece aynı Wi-Fi'daki telefon bağlanabilir; internete hiçbir şey açılmaz.</p>
+    <p class="aciklama">Telefonunu kumanda gibi kullan: Stream Deck gibi kendi tuşlarını kur (bir tuşla sahne değiştir, mikrofonu kapat, mola ekranına geç), oyunları aç/kapat, tahmin ve anket düğmelerine bas, ses panosundan ses çal ya da yeni ses ekle, OBS sahnelerini ve kaynaklarını yönet, sohbete bot olarak yaz, / komutlarıyla moderasyon yap. Sadece aynı Wi-Fi'daki telefon bağlanabilir; internete hiçbir şey açılmaz.</p>
     <label class="anahtar"><input type="checkbox" id="tfAcik" ${T && T.acik ? 'checked' : ''}><span></span>Telefonla kontrolü aç</label>
     ${!T ? '<p class="aciklama">Yükleniyor…</p>' : !T.acik ? '' : T.hata ? `<div class="ent-sonuc hata">${ikon('circle-alert', 16)}<span>${esc(T.hata)}</span></div>` : !T.url ? `<div class="ent-sonuc hata">${ikon('circle-alert', 16)}<span>Bilgisayarın bir ev ağına (Wi-Fi ya da kablo) bağlı görünmüyor.</span></div>` : `
       <div class="tf-duzen${tfQrAcik ? ' acik' : ''}">
