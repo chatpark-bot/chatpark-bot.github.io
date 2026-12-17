@@ -4455,6 +4455,7 @@ function obsOnizlemeGeldi(m) {
   const a = $('odArkaResim'); if (a && $('odArkaSec') && $('odArkaSec').checked) { a.src = m.resim; a.classList.remove('gizli'); }
 }
 // ---------- eklenmiş kaynakları ayarlama: önizlemede sürükle/boyutlandır + ayar paneli ----------
+let obsSurukBitti = 0;   // sürükleme bitince gelen tıklama seçimi kaldırmasın (OBS'teki gibi seçili kalır)
 let obsSec = null, obsDetay = null, obsKutuSurukle = null, obsSonGonder = 0, obsGonderZaman = null;
 const obsHex = n => { n = Number(n) >>> 0; return '#' + [n & 255, (n >> 8) & 255, (n >> 16) & 255].map(x => x.toString(16).padStart(2, '0')).join(''); };
 function obsTaban() { const o = durum.obsCanli || {}; return o.taban || { w: 1920, h: 1080 }; }
@@ -4468,7 +4469,7 @@ function obsKutularCiz(el) {
   k.dataset.imza = im;
   k.innerHTML = l.map(x => { const b = x.kutu;
     return `<div class="obs-kutu${obsSec && obsSec.id === x.id ? ' secili' : ''}${x.kilitli ? ' kilitli' : ''}" data-obs-kutu="${x.id}" style="left:${b.x / T.w * 100}%;top:${b.y / T.h * 100}%;width:${b.w / T.w * 100}%;height:${b.h / T.h * 100}%${b.r ? `;transform:rotate(${b.r}deg)` : ''}">
-      <span class="obs-kutu-ad" data-cevirme>${x.kilitli ? ikon('lock', 11) : ''}${esc(x.ad)}</span>${x.kilitli ? '' : ['nw', 'ne', 'sw', 'se'].map(c => `<i class="obs-tutamak ${c}" data-k="${c}"></i>`).join('')}</div>`; }).join('');
+      <span class="obs-kutu-ad" data-cevirme>${x.kilitli ? ikon('lock', 11) : ''}${esc(x.ad)}</span>${x.kilitli ? '' : ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'].map(c => `<i class="obs-tutamak ${c}" data-k="${c}"></i>`).join('')}</div>`; }).join('');
 }
 function obsKutuYerlestir(k, id, b) {
   const el = k.querySelector(`[data-obs-kutu="${id}"]`); if (!el || !b || (obsKutuSurukle && obsKutuSurukle.id === id)) return;
@@ -4505,7 +4506,7 @@ function obsDuzenle(veri, sessiz) { if (!obsSec) return; obsKomut('kaynakDuzenle
 function obsKutuYerel(id, b) { const x = ((durum.obsCanli || {}).kaynaklar || []).find(k => k.id === id); if (x) x.kutu = { ...x.kutu, ...b }; if (obsDetay && obsDetay.id === id) obsDetay.kutu = { ...obsDetay.kutu, ...b }; }
 function obsAyarKokCiz(el) {
   if (!el) return;
-  if (!obsSec) { el.innerHTML = `<div class="obs-ayar-bos">${ikon('mouse-pointer-2', 18)}<span>Bir kaynağı ayarlamak için listeden ya da önizlemeden seç. Önizlemede sürükleyerek taşıyabilir, köşelerinden çekerek büyütebilirsin.</span></div>`; return; }
+  if (!obsSec) { el.innerHTML = `<div class="obs-ayar-bos">${ikon('mouse-pointer-2', 18)}<span>Bir kaynağı ayarlamak için listeden ya da önizlemeden seç. OBS'teki gibi: sürükleyerek taşı, köşeden çekerek oranı koruyarak büyüt (Shift: serbest), kenardan çekerek tek yönde esnet, Alt basılıyken tutamaktan çekerek kırp.</span></div>`; return; }
   const odak = document.activeElement;
   if (odak && el.contains(odak) && /INPUT|TEXTAREA|SELECT/.test(odak.tagName) && el.dataset.id === String(obsSec.id)) {
     // yazarken paneli baştan çizme; yalnızca odakta olmayan yer/boyut kutularını güncelle
@@ -4600,6 +4601,13 @@ document.addEventListener('pointerdown', e => {
   if (x.kilitli) return;
   const el = kat.querySelector(`[data-obs-kutu="${id}"]`) || kutuEl;
   obsKutuSurukle = { id, el, kat, mod: e.target.dataset.k || 'tasi', x0: e.clientX, y0: e.clientY, b0: { ...x.kutu }, olcek: kat.clientWidth / obsTaban().w, son: { ...x.kutu } };
+  // OBS gibi: Alt basılıyken tutamaktan çekmek kırpar (kaynağın gerçek boyutu ve mevcut kırpma ayar panelinden bilinir)
+  const D = obsDetay && obsDetay.id === id ? obsDetay : null;
+  if (e.altKey && e.target.dataset.k && D && D.kaynakBoyut && D.kaynakBoyut.w && D.kaynakBoyut.h && !D.sinirli) {
+    const k0 = { sol: 0, ust: 0, sag: 0, alt: 0, ...(D.kirp || {}) };
+    obsKutuSurukle.kirp = { k0, sw: D.kaynakBoyut.w, sh: D.kaynakBoyut.h, sx: x.kutu.w / Math.max(1, D.kaynakBoyut.w - k0.sol - k0.sag), sy: x.kutu.h / Math.max(1, D.kaynakBoyut.h - k0.ust - k0.alt), son: { ...k0 } };
+    el.classList.add('kirpiliyor');
+  } else if (e.altKey && e.target.dataset.k) bildirimGoster(D && D.sinirli ? 'Bu kaynak sınırlayıcı kutuyla ölçekli; kırpmak için önce sağ tık › Dönüştür › Dönüşümü sıfırla.' : 'Kırpmak için kaynağı bir kez seç, sonra Alt ile tutamaktan çek.', 'uyari');
   if (obsKameraMi(x) && obsKutuSurukle.mod === 'tasi') obsKutuSurukle.cerceve = kcCerceve();
   kat.setPointerCapture && kat.setPointerCapture(e.pointerId);
   obsOnizlemeIste(true);
@@ -4610,6 +4618,24 @@ document.addEventListener('pointermove', e => {
   if (!S.onizSon || Date.now() - S.onizSon > 700) { S.onizSon = Date.now(); obsOnizlemeIste(true); }   // sürükleme boyunca hızlı kare
   const T = obsTaban(), dx = (e.clientX - S.x0) / S.olcek, dy = (e.clientY - S.y0) / S.olcek, b0 = S.b0;
   let b = { ...b0 };
+  if (S.kirp) {   // Alt + tutamak: kırp (çekilen kenar içeri girdikçe kırpılır, dışarı çekince kırpma geri gelir)
+    const K = S.kirp, k = { ...K.k0 }, m = S.mod;
+    if (m.includes('w')) k.sol = Math.max(0, Math.min(K.sw - k.sag - 2, K.k0.sol + dx / K.sx));
+    if (m.includes('e')) k.sag = Math.max(0, Math.min(K.sw - k.sol - 2, K.k0.sag - dx / K.sx));
+    if (m.includes('n')) k.ust = Math.max(0, Math.min(K.sh - k.alt - 2, K.k0.ust + dy / K.sy));
+    if (m.includes('s')) k.alt = Math.max(0, Math.min(K.sh - k.ust - 2, K.k0.alt - dy / K.sy));
+    for (const a in k) k[a] = Math.round(k[a]);
+    b.x = b0.x + (k.sol - K.k0.sol) * K.sx; b.y = b0.y + (k.ust - K.k0.ust) * K.sy;
+    b.w = (K.sw - k.sol - k.sag) * K.sx; b.h = (K.sh - k.ust - k.alt) * K.sy;
+    K.son = k;
+    b = { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.w), h: Math.round(b.h) };
+    S.son = b;
+    Object.assign(S.el.style, { left: b.x / T.w * 100 + '%', top: b.y / T.h * 100 + '%', width: b.w / T.w * 100 + '%', height: b.h / T.h * 100 + '%' });
+    clearTimeout(obsGonderZaman);
+    const gonder = () => { obsSonGonder = Date.now(); obsDuzenle({ kirpCanli: { ...K.son, x: S.son.x, y: S.son.y } }, true); };
+    if (Date.now() - obsSonGonder > 50) gonder(); else obsGonderZaman = setTimeout(gonder, 50);
+    return;
+  }
   if (S.mod === 'tasi') {
     b.x = b0.x + dx; b.y = b0.y + dy;
     if (!e.shiftKey) {   // kenarlara ve ortaya yapış
@@ -4620,10 +4646,11 @@ document.addEventListener('pointermove', e => {
       }
     }
   } else {
-    const sag = S.mod.includes('e'), alt = S.mod.includes('s');
-    let w = Math.max(8, b0.w + (sag ? dx : -dx)), h = Math.max(8, b0.h + (alt ? dy : -dy));
-    if (!e.shiftKey) { const s = Math.max(w / b0.w, h / b0.h); w = b0.w * s; h = b0.h * s; }   // oran korunur (Shift: serbest)
-    b.w = w; b.h = h; b.x = sag ? b0.x : b0.x + b0.w - w; b.y = alt ? b0.y : b0.y + b0.h - h;
+    const sag = S.mod.includes('e'), alt = S.mod.includes('s'), kenar = S.mod.length === 1;
+    const yatay = S.mod.includes('e') || S.mod.includes('w'), dikey = S.mod.includes('n') || S.mod.includes('s');
+    let w = yatay ? Math.max(8, b0.w + (sag ? dx : -dx)) : b0.w, h = dikey ? Math.max(8, b0.h + (alt ? dy : -dy)) : b0.h;
+    if (!kenar && !e.shiftKey) { const s = Math.max(w / b0.w, h / b0.h); w = b0.w * s; h = b0.h * s; }   // köşe: oran korunur (Shift: serbest); kenar: OBS gibi tek yönde esner
+    b.w = w; b.h = h; b.x = !yatay || sag ? b0.x : b0.x + b0.w - w; b.y = !dikey || alt ? b0.y : b0.y + b0.h - h;
   }
   b = { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.w), h: Math.round(b.h) };
   S.son = b;
@@ -4637,9 +4664,15 @@ document.addEventListener('pointermove', e => {
 });
 document.addEventListener('pointerup', () => {
   const S = obsKutuSurukle; if (!S) return;
-  obsKutuSurukle = null; clearTimeout(obsGonderZaman);
+  obsKutuSurukle = null; clearTimeout(obsGonderZaman); obsSurukBitti = Date.now();
   S.el.classList.remove('surukleniyor');
   kcHedefGoster(S.kat, null);
+  if (S.kirp) {
+    S.el.classList.remove('kirpiliyor');
+    obsKutuYerel(S.id, S.son); if (obsDetay && obsDetay.id === S.id) obsDetay.kirp = { ...S.kirp.son };
+    obsDuzenle({ kirpCanli: { ...S.kirp.son, x: S.son.x, y: S.son.y } });
+    obsSahneCiz(); return;
+  }
   if (S.cerceveUstu) { const o = durum.obsCanli || {}; kcOturt(o.secili || o.aktif, S.id); return; }
   if (S.son.x !== S.b0.x || S.son.y !== S.b0.y || S.son.w !== S.b0.w || S.son.h !== S.b0.h) { obsKutuYerel(S.id, S.son); obsDuzenle({ kutu: S.son }); }
   obsSahneCiz();
@@ -5104,7 +5137,7 @@ document.addEventListener('click', async e => {
   const sec = t.closest('[data-obs-kaynak-sec]'); if (sec && !t.closest('button')) { obsKaynakSec(Number(sec.dataset.obsKaynakSec)); return; }
   if (t.closest('#obsOzellik [data-oa-kapat]')) { obsOzellikAcik = false; obsStudyoCiz(); return; }
   if (t.closest('[data-oa-kapat]')) { obsSec = null; obsDetay = null; obsSahneCiz(); return; }
-  if (t.closest('.obs-kutular') && !t.closest('.obs-kutu')) { obsSec = null; obsDetay = null; obsSahneCiz(); return; }
+  if (t.closest('.obs-kutular') && !t.closest('.obs-kutu') && Date.now() - obsSurukBitti > 400) { obsSec = null; obsDetay = null; obsSahneCiz(); return; }
   const oy = t.closest('[data-oa-yer]'); if (oy) { obsDuzenle(oy.dataset.oaYer === 'yansit' ? { obsPencere: 'yansit' } : { yer: oy.dataset.oaYer }); return; }
   const od = t.closest('[data-oa-dosya]'); if (od) { obsAyarDosya.dataset.k = od.dataset.oaDosya; obsAyarDosya.accept = od.dataset.oaDosya === 'local_file' ? 'video/*' : 'image/*'; obsAyarDosya.value = ''; obsAyarDosya.click(); return; }
   const oe = t.closest('[data-oa-eylem]');

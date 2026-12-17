@@ -746,3 +746,8 @@ body.ayri-pencere #sayfa-panel .pn-izgara.tek .pn-m-sohbet > .pn-mod-govde { fle
 .obs-cp-alan .od-tut.sw { left: -4px; bottom: -4px; } .obs-cp-alan .od-tut.se { right: -4px; bottom: -4px; }
 .obs-st-onizleme .obs-oniz-ad { display: none; }
 .obs-st-onizleme .obs-onizleme { border-radius: 0; overflow: visible; box-shadow: 0 0 0 1px #2b2e38; }
+/* kenar tutamakları (OBS gibi 8 tutamak) ve Alt ile kırparken yeşil çerçeve */
+.obs-tutamak.n, .obs-tutamak.s { left: calc(50% - 4px); cursor: ns-resize; } .obs-tutamak.n { top: -4px; } .obs-tutamak.s { bottom: -4px; }
+.obs-tutamak.e, .obs-tutamak.w { top: calc(50% - 4px); cursor: ew-resize; } .obs-tutamak.e { right: -4px; } .obs-tutamak.w { left: -4px; }
+.obs-kutular .obs-kutu.kirpiliyor { border-color: #3cdc5a; }
+.obs-kutular .obs-kutu.kirpiliyor .obs-tutamak { background: #3cdc5a; }
