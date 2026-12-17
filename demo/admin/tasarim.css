@@ -751,3 +751,20 @@ body.ayri-pencere #sayfa-panel .pn-izgara.tek .pn-m-sohbet > .pn-mod-govde { fle
 .obs-tutamak.e, .obs-tutamak.w { top: calc(50% - 4px); cursor: ew-resize; } .obs-tutamak.e { right: -4px; } .obs-tutamak.w { left: -4px; }
 .obs-kutular .obs-kutu.kirpiliyor { border-color: #3cdc5a; }
 .obs-kutular .obs-kutu.kirpiliyor .obs-tutamak { background: #3cdc5a; }
+
+/* OBS kurulumu hesapta: Stüdyo bandı, başlıktaki durum, kurulum raporu */
+#obsKurulumBant:empty { display: none; }
+.obs-kurulum-bant { display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin: 0 0 12px; border-radius: var(--r-l, 12px); background: color-mix(in srgb, var(--kick) 9%, var(--panel)); border: 1px solid color-mix(in srgb, var(--kick) 35%, transparent); font-size: 13.5px; line-height: 1.45; }
+.obs-kurulum-bant > svg { flex: none; color: var(--kick); }
+.obs-kurulum-bant > span { flex: 1; min-width: 0; }
+.obs-kurulum-bant.dikkat { background: color-mix(in srgb, #ffb020 10%, var(--panel)); border-color: color-mix(in srgb, #ffb020 40%, transparent); }
+.obs-kurulum-bant.dikkat > svg { color: #ffb020; }
+.obs-kurulum-bant.bilgi { margin: 0; background: var(--panel2); border-color: var(--cizgi2); }
+.obs-kurulum-arac { display: flex; align-items: center; gap: 8px; flex: none; white-space: nowrap; }
+.obs-kurulum-ok { display: inline-flex; align-items: center; gap: 6px; margin-left: 10px; font-size: 12px; color: var(--soluk); }
+.obs-kurulum-ok svg { color: var(--kick); }
+.obs-kurulum-eksik { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 6px; font-size: 13px; color: var(--soluk); max-height: 320px; overflow: auto; }
+.obs-kurulum-form:empty { display: none; }
+@media (max-width: 1100px) { .obs-kurulum-bant { flex-wrap: wrap; } }
+.obs-kurulum-bant > span b { display: block; font-weight: 700; }
+.obs-kurulum-bant > span small { display: block; font-size: 12.5px; color: var(--soluk); margin-top: 2px; }

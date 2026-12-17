@@ -145,7 +145,10 @@ function baglan() {
       case 'slashKomutlar': durum.slashKomutlar = m.liste; slashTaslak = null; slashAyarCiz(); break;
       case 'yerlesim': odUzaktan(m); break;
       case 'obsIstat': obsIstatGeldi(m); break;
-      case 'obsHata': hataGoster(m.mesaj); break;
+      case 'obsHata': if (/^kurulum/.test(m.islem || '')) obsKurulumMesgul = false, obsKurulumCiz(); hataGoster(m.mesaj); break;
+      case 'obsKurulum': obsKur = m.durum; obsKurulumCiz(); break;
+      case 'obsKurulumBitti': obsKurulumBitti(m); break;
+      case 'obsKurulumKaydedildi': obsKurulumMesgul = false; bildirimGoster('Bu OBS\'teki sahneler hesabına kaydedildi'); break;
       case 'obsOnizleme': obsOnizlemeGeldi(m); break;
       case 'obsKaynakEklendi': obsKaynakEklendi(m); break;
       case 'obsKaynakDetay': obsDetayGeldi(m); break;
@@ -3151,7 +3154,7 @@ function entPenceresi(bolum) {
       <div class="bp-kutu">${entOnay('enAcik', '<b>OBS\'e bağlan</b>', A.acik)}</div>
       ${A.acik ? entDurumSatiri(A.bagli ? { bilgi: 'OBS\'e bağlı' } : { hata: A.hata || 'Bağlanılıyor…' }) : ''}
       <p class="aciklama">Bağlandıktan sonra Sadakat sistemi › Mağaza'da ödül oluştururken "OBS'te" bölümünden sahne ya da kaynak seçebilirsin.</p>
-      <div class="ent-arac"><button class="kucuk-buton" id="enTest">${ikon('refresh-cw', 15)}Bağlantıyı dene</button></div><div id="entSonuc"></div>`,
+      <div class="ent-arac"><button class="kucuk-buton" id="enTest">${ikon('refresh-cw', 15)}Bağlantıyı dene</button></div><div id="entSonuc"></div><div id="enKurulum">${obsKurulumHtml(A.bagli ? 'studyo' : 'form')}</div>`,
       () => entIslem('kaydet', 'obs', { acik: $('enAcik').checked, adres: $('enAdres').value, ...($('enSifre').value ? { sifre: $('enSifre').value } : {}) }));
     $('enTest').onclick = () => { $('enAcik').checked = true; entIslem('kaydet', 'obs', { acik: true, adres: $('enAdres').value, ...($('enSifre').value ? { sifre: $('enSifre').value } : {}) }); $('entSonuc').className = 'ent-sonuc bilgi'; $('entSonuc').textContent = 'Bağlanılıyor…'; setTimeout(() => entIslem('test', 'obs'), 1500); };
   }
@@ -4328,7 +4331,45 @@ const obsKomut = (islem, veri) => gonder({ t: 'obsKomut', islem, ...veri });
 const OBS_DURUM = { bagli: ['Bağlı', 'ok'], baglaniyor: ['Bağlanıyor…', 'bekle'], kapali: ['OBS kapalı', 'kapali'], sifre: ['Şifre hatalı', 'hata'], kapatildi: ['Bağlı değil', 'kapali'], hata: ['Bağlanamadı', 'hata'] };
 const OBS_TUR_IK = { browser_source: 'globe', game_capture: 'gamepad-2', window_capture: 'app-window', monitor_capture: 'monitor', screen_capture: 'monitor', display_capture: 'monitor', dshow_input: 'camera', av_capture_input: 'camera', v4l2_input: 'camera', image_source: 'image', slideshow: 'image', ffmpeg_source: 'film', vlc_source: 'film', text_gdiplus: 'type', text_ft2_source: 'type', color_source: 'square', scene: 'clapperboard', group: 'folder', wasapi_input_capture: 'mic', wasapi_output_capture: 'volume-2', wasapi_process_output_capture: 'volume-2', coreaudio_input_capture: 'mic', coreaudio_output_capture: 'volume-2', pulse_input_capture: 'mic', pulse_output_capture: 'volume-2' };
 const obsMikrofon = t => /input_capture$/.test(t || '');
-function obsGeldi(o) { if (!o) return; durum.obsCanli = o; if (o.simdi) obsFark = Date.now() - o.simdi; obsCiz(); }
+function obsGeldi(o) { if (!o) return; durum.obsCanli = o; if (o.simdi) obsFark = Date.now() - o.simdi; obsCiz(); if (!obsKur && !obsKurIstendi) { obsKurIstendi = true; obsKomut('kurulumDurum'); } }
+// ---------- OBS kurulumu hesapta: sahneler ve kaynaklar her bilgisayarda aynı ----------
+let obsKur = null, obsKurIstendi = false, obsKurulumMesgul = false;
+const zamanOnce = t => { const dk = Math.round((Date.now() - t) / 60000); return dk < 1 ? 'az önce' : dk < 60 ? `${dk} dk önce` : dk < 1440 ? `${Math.round(dk / 60)} sa önce` : `${Math.round(dk / 1440)} gün önce`; };
+function obsKurulumHtml(yer) {
+  const d = obsKur; if (!d || !d.var) return '';
+  const sayi = `${d.sahne} sahne, ${d.kaynak} kaynak`;
+  const kim = d.buBilgisayar ? 'Bu bilgisayarda kaydedildi' : `${d.bilgisayar || ''} bilgisayarında kaydedildi`;
+  const mesgul = obsKurulumMesgul || d.calisiyor;
+  const kurBtn = `<button class="kick-buton kucuk" type="button" data-obs-kurulum="kur"${mesgul ? ' disabled' : ''}>${ikon(mesgul ? 'loader-circle' : 'download', 15)}${mesgul ? 'Kuruluyor…' : 'OBS\'e kur'}</button>`;
+  const kaydetBtn = `<button class="kucuk-buton" type="button" data-obs-kurulum="kaydet"${mesgul ? ' disabled' : ''}>${ikon('upload', 14)}Bu OBS'tekini kaydet</button>`;
+  const bant = (cls, ik, baslik, satirlar, arac) => `<div class="obs-kurulum-bant${cls ? ' ' + cls : ''}">${ikon(ik, 16)}<span><b>${baslik}</b>${satirlar.map(x => `<small>${x}</small>`).join('')}</span>${arac ? `<div class="obs-kurulum-arac">${arac}</div>` : ''}</div>`;
+  if (!d.bagli) return yer === 'form' ? bant('bilgi', 'cloud', 'Hesabında kayıtlı OBS kurulumu var', [`<span>${esc(sayi)}</span> · <span>${esc(kim)}</span>`, 'Bağlandıktan sonra "OBS\'e kur" ile bu bilgisayardaki OBS\'e kurabilirsin.']) : '';
+  if (d.senkron) return yer === 'baslik' ? `<span class="obs-kurulum-ok" title="OBS'te yaptığın değişiklikler birkaç saniye içinde hesabına kaydedilir; başka bilgisayarda aynısı kurulur">${ikon('circle-check', 14)}<span>Sahneler hesabında</span>${d.zaman ? `<span> · ${zamanOnce(d.zaman)}</span>` : ''}</span>` : '';
+  if (yer === 'baslik') return '';
+  if (d.buyukDegisim) return bant('dikkat', 'triangle-alert', 'Bu OBS\'teki sahneler hesabındakinden çok farklı', ['OBS\'te sahne koleksiyonu değişmiş olabilir. Hangisi geçerli olsun?', `<span>Hesabında:</span> <span>${esc(sayi)}</span>`], kurBtn + kaydetBtn);
+  return bant('', 'cloud', 'Hesabındaki OBS kurulumu bu OBS\'te kurulu değil', [`<span>${esc(sayi)}</span> · <span>${esc(kim)}</span>`, '"OBS\'e kur" deyince sahneler, kaynaklar, yerleri, filtreler ve ses ayarları buraya kurulur. Buradaki hiçbir şey silinmez.'], kurBtn + kaydetBtn);
+}
+function obsKurulumCiz() {
+  const b = $('obsKurulumBant'); if (b) b.innerHTML = obsKurulumHtml('studyo');
+  const h = $('obsKurulumBaslik'); if (h) h.innerHTML = obsKurulumHtml('baslik');
+  const e = $('enKurulum'); if (e) e.innerHTML = obsKurulumHtml('form');
+  document.querySelectorAll('.obs-kurulum-form').forEach(x => { x.innerHTML = obsKurulumHtml('form'); });
+}
+function obsKurulumBitti(m) {
+  obsKurulumMesgul = false; obsKurulumCiz();
+  const r = m.rapor || {}, eksik = r.eksik || [];
+  if (m.otomatik) { bildirimGoster(eksik.length ? `Başka bilgisayardaki değişiklikler OBS'e kuruldu (${eksik.length} uyarı)` : 'Başka bilgisayardaki değişiklikler OBS\'e kuruldu'); if (!eksik.length) return; }
+  pencere('OBS\'e kuruldu', `<p class="aciklama">${(obsKur || {}).sahne || 0} sahne ve ${(obsKur || {}).kaynak || 0} kaynak OBS'e kuruldu. Bundan sonra OBS'te yaptığın değişiklikler de hesabına kaydedilir.</p>
+    ${eksik.length ? `<p class="aciklama"><b>Elle bakman gerekenler:</b></p><ul class="obs-kurulum-eksik">${eksik.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`);
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-obs-kurulum]'); if (!b || b.disabled) return;
+  if (b.dataset.obsKurulum === 'kur') { obsKurulumMesgul = true; obsKurulumCiz(); obsKomut('kurulumKur'); return; }
+  if (b.dataset.obsKurulum === 'kaydet') {
+    if (obsKur && obsKur.var && !await onay('Hesabındaki OBS kurulumu bu OBS\'teki sahnelerle değiştirilsin mi? Öbür bilgisayarlarda da bundan sonra bu kurulum geçerli olur.')) return;
+    obsKurulumMesgul = true; obsKurulumCiz(); obsKomut('kurulumKaydet');
+  }
+});
 function obsIstatGeldi(m) {
   const o = durum.obsCanli; if (!o) return;
   o.istat = m.istat; o.yayin = m.yayin; o.kayit = m.kayit; o.hedefFps = m.hedefFps; if (m.simdi) obsFark = Date.now() - m.simdi;
@@ -4384,7 +4425,7 @@ function saglikCiz() {
     ${S.sorunlar.length ? `<span class="pn-sg-sorun" data-cevirme>${esc(S.sorunlar[0][1])}</span>` : ''}`;
   el.title = S.sorunlar.map(x => x[1]).join('\n') || 'Son 1 dakikada sorun yok';
 }
-function obsCiz() { obsBarCiz(); obsSahneCiz(); obsSesCiz(); if (sayfa === 'panel') pnEkranCiz(); if ((durum.obsCanli || {}).kod !== 'bagli') { saglikSon = null; saglikOrnek = []; } saglikCiz(); if (typeof rehberYenile === 'function') rehberYenile(); }
+function obsCiz() { if (!obsKur && !obsKurIstendi && typeof ws !== 'undefined' && durum.obsCanli) { obsKurIstendi = true; obsKomut('kurulumDurum'); } obsKurulumCiz(); obsBarCiz(); obsSahneCiz(); obsSesCiz(); if (sayfa === 'panel') pnEkranCiz(); if ((durum.obsCanli || {}).kod !== 'bagli') { saglikSon = null; saglikOrnek = []; } saglikCiz(); if (typeof rehberYenile === 'function') rehberYenile(); }
 const obsRozet = o => { const [y, s] = OBS_DURUM[(o && o.kod) || 'kapatildi'] || OBS_DURUM.kapatildi; return `<span class="obs-rozet ${s}"><i></i>${esc(y)}</span>`; };
 const obsSureYaz = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(n => String(n).padStart(2, '0')).join(':'); };
 
@@ -4395,6 +4436,7 @@ function obsBaglantiFormu(o) {
     : o.kod === 'kapali' ? 'OBS açık değil ya da WebSocket sunucusu kapalı. OBS açılınca Chatpark 5 saniye içinde kendiliğinden bağlanır.'
     : 'OBS › Araçlar › WebSocket Sunucu Ayarları\'nda <b>WebSocket sunucusunu etkinleştir</b>\'i aç, şifreyi <b>Bağlantı bilgilerini göster</b>\'den kopyala.';
   return `<form class="obs-form">
+    <div class="obs-kurulum-form">${obsKurulumHtml('form')}</div>
     <p class="aciklama">${ipucu}</p>
     <div class="obs-form-satir"><label>Adres<input name="adres" value="${esc(e.adres || 'ws://127.0.0.1:4455')}" placeholder="ws://127.0.0.1:4455" autocomplete="off" spellcheck="false" data-cevirme></label>
     <label>Şifre<input name="sifre" type="password" placeholder="${e.sifreVar ? 'Kayıtlı (değiştirmek için yaz)' : 'İsteğe bağlı'}" autocomplete="off"></label></div>

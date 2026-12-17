@@ -168,8 +168,9 @@ try { const g = JSON.parse(localStorage.getItem('cp.gorunumVars') || 'null'); if
 
   <!-- OBS: sahne ve kaynaklar + overlay düzeni (aynı sayfada iki sekme) -->
   <section id="sayfa-obs" class="sayfa gizli">
-    <div class="bot-bas od-bas"><h1>Stüdyo</h1><span class="stu-alt">OBS Studio ile bağlı çalışır</span><span class="stu-ipucu" title="Sağ tık: menü · Del: kaldır · F2: yeniden adlandır · Ctrl+F sığdır · Ctrl+S doldur · Ctrl+D ortala · Ctrl+↑/↓ sıra · Oklar: taşı (Shift ile 10 px) · Köşeden çek: oranı koruyarak büyüt (Shift: serbest) · Kenardan çek: esnet · Alt + tutamaktan çek: kırp · Sürüklerken Shift: yapışmadan taşı"><i data-ik="keyboard"></i>Kısayollar</span></div>
+    <div class="bot-bas od-bas"><h1>Stüdyo</h1><span class="stu-alt">OBS Studio ile bağlı çalışır</span><span id="obsKurulumBaslik"></span><span class="stu-ipucu" title="Sağ tık: menü · Del: kaldır · F2: yeniden adlandır · Ctrl+F sığdır · Ctrl+S doldur · Ctrl+D ortala · Ctrl+↑/↓ sıra · Oklar: taşı (Shift ile 10 px) · Köşeden çek: oranı koruyarak büyüt (Shift: serbest) · Kenardan çek: esnet · Alt + tutamaktan çek: kırp · Sürüklerken Shift: yapışmadan taşı"><i data-ik="keyboard"></i>Kısayollar</span></div>
 
+    <div id="obsKurulumBant"></div>
     <div data-obs-ic="obs">
       <!-- OBS Studio düzeni: önizleme, altında paneller (Sahneler, Kaynaklar, Ses mikseri, Sahne geçişleri, Denetimler), en altta durum çubuğu -->
       <div class="obs-studyo" id="obsStudyo">
