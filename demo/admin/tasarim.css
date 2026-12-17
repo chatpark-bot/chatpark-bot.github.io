@@ -727,3 +727,22 @@ body.ayri-pencere #sayfa-panel .pn-izgara.tek .pn-m-sohbet > .pn-mod-govde { fle
 .obs-kc-hedef { position: absolute; border: 2px dashed rgba(255,255,255,.7); border-radius: var(--r-s, 6px); background: rgba(255,255,255,.06); pointer-events: none; display: grid; place-items: center; z-index: 5; transition: background .12s, border-color .12s; }
 .obs-kc-hedef span { font-size: 11px; font-weight: 600; color: #fff; background: rgba(0,0,0,.6); padding: 3px 8px; border-radius: var(--r-s, 6px); text-align: center; max-width: 92%; }
 .obs-kc-hedef.ustunde { border-color: var(--kick, #53fc18); border-style: solid; background: rgba(var(--kick-rgb, 83,252,24), .18); }
+
+/* ---------- Stüdyo önizlemesi OBS gibi: kaynakların ve widget'ların çizgisi yalnız üstüne gelince ya da seçiliyken görünür ----------
+   OBS'teki gibi seçili kaynak kırmızı çerçeve ve kare tutamaklarla, üstüne gelinen ince çizgiyle gösterilir; isim etiketi ve kesik çizgiler yok. */
+.obs-kutular .obs-kutu, .obs-kutular .obs-kutu:hover, .obs-kutular .obs-kutu.kilitli { border: 1px solid transparent; background: none; border-radius: 0; }
+.obs-kutular .obs-kutu:hover { border-color: rgba(255, 255, 255, .55); }
+.obs-kutular .obs-kutu.secili, .obs-kutular .obs-kutu.surukleniyor { border: 1px solid #ff3b3b; background: none; }
+.obs-kutular .obs-kutu-ad { display: none; }
+.obs-kutular .obs-tutamak { width: 8px; height: 8px; border-radius: 0; border: 0; background: #ff3b3b; }
+.obs-kutular .obs-tutamak.nw { left: -4px; top: -4px; } .obs-kutular .obs-tutamak.ne { right: -4px; top: -4px; }
+.obs-kutular .obs-tutamak.sw { left: -4px; bottom: -4px; } .obs-kutular .obs-tutamak.se { right: -4px; bottom: -4px; }
+.obs-cp-alan .od-kutu, .obs-cp-alan .od-kutu.tahmini, .obs-cp-alan .od-kutu.gizli { border: 1px solid transparent; border-radius: 0; background: none; box-shadow: none; }
+.obs-cp-alan .od-kutu:hover { border: 1px solid rgba(255, 255, 255, .55); background: none; }
+.obs-cp-alan .od-kutu.secili { border: 1px solid #ff3b3b; background: none; box-shadow: none; }
+.obs-cp-alan .od-ad { display: none; }
+.obs-cp-alan .od-tut { width: 8px; height: 8px; border-radius: 0; border: 0; background: #ff3b3b; }
+.obs-cp-alan .od-tut.nw { left: -4px; top: -4px; } .obs-cp-alan .od-tut.ne { right: -4px; top: -4px; }
+.obs-cp-alan .od-tut.sw { left: -4px; bottom: -4px; } .obs-cp-alan .od-tut.se { right: -4px; bottom: -4px; }
+.obs-st-onizleme .obs-oniz-ad { display: none; }
+.obs-st-onizleme .obs-onizleme { border-radius: 0; overflow: visible; box-shadow: 0 0 0 1px #2b2e38; }
