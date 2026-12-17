@@ -77,6 +77,13 @@
 
   function adminMesaj(m) {
     switch (m.t) {
+      case 'deckPanel': {
+        // Deck sayfası: kayıtlı bir Deck görünümü gösterilir; tuşlar ve düzenlemeler demoda bilgisayarda çalışmaz
+        const k = m.m || {};
+        if (k.t === 'yenile') { veri('deck').then(c => c && admine({ t: 'deckPanel', cevap: c })); return; }
+        const s = Date.now(); if (s - (window.__deckTost || 0) > 4000) { window.__deckTost = s; admine({ t: 'deckPanel', cevap: { t: 'hata', mesaj: 'Demo: tuşlar ve değişiklikler yalnızca uygulamada çalışır.' } }); }
+        return;
+      }
       case 'gameEnabled': {
         const g = oyunBul(m.id); if (!g) return;
         const diger = m.enabled && anaOyun(g) && S.games.find(x => x !== g && anaOyun(x) && x.enabled);

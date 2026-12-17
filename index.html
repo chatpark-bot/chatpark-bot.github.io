@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chatpark · Kick yayının için hepsi bir arada</title>
-<meta name="description" content="Chatpark: Kick yayıncıları için yayıncı paneli, 11 chat oyunu, 26 widget, 31 tema, uyarılar, sohbet botu, ses sayfası, OBS kontrolü ve entegrasyonlar. Windows uygulaması.">
+<meta name="description" content="Chatpark: Kick yayıncıları için yayıncı paneli, telefonda Stream Deck, 14 chat oyunu, 30 widget, 31 tema, uyarılar, sohbet botu, ses sayfası, tek tıkla OBS kurulumu ve entegrasyonlar. Windows uygulaması.">
 <meta property="og:title" content="Chatpark · Kick yayının için hepsi bir arada">
-<meta property="og:description" content="11 chat oyunu, 26 widget, 31 tema, uyarılar, sohbet botu, ses sayfası, yayıncı paneli ve OBS kontrolü. Windows uygulaması.">
+<meta property="og:description" content="Telefonda Stream Deck, 14 chat oyunu, 30 widget, 31 tema, uyarılar, sohbet botu, ses sayfası ve tek tıkla OBS kurulumu. Windows uygulaması.">
 <link rel="canonical" href="https://chatpark-bot.github.io/">
 <meta property="og:url" content="https://chatpark-bot.github.io/">
 <meta property="og:image" content="https://chatpark-bot.github.io/img/og.jpg">
@@ -88,7 +88,7 @@ section.bolum.koyu { background: var(--bg2); border-top: 1px solid var(--cizgi);
 .adim p { margin: 0; color: var(--soluk); font-size: 15px; }
 
 /* bir bakışta */
-.bakis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.bakis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
 .bakis a { display: flex; flex-direction: column; gap: 10px; background: var(--panel); border: 1px solid var(--cizgi); border-radius: 16px; padding: 20px; text-decoration: none; transition: border-color .15s, transform .15s, background .15s; }
 .bakis a:hover { border-color: var(--cizgi2); background: var(--panel2); transform: translateY(-2px); }
 .bakis .simge { width: 40px; height: 40px; border-radius: 11px; background: var(--panel2); color: var(--vurgu); display: flex; align-items: center; justify-content: center; }
@@ -110,6 +110,9 @@ section.bolum.koyu { background: var(--bg2); border-top: 1px solid var(--cizgi);
 .maddeler b { color: var(--yazi); font-weight: 700; }
 .gorsel { border-radius: 16px; overflow: hidden; border: 1px solid var(--cizgi2); box-shadow: 0 26px 70px rgba(0,0,0,.45); background: var(--panel); }
 .gorsel img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.gorsel-deck { position: relative; padding: 0 0 28px; cursor: pointer; }
+.gorsel-deck .masa { width: 88%; aspect-ratio: 16 / 10; object-fit: cover; border-radius: 16px; border: 1px solid var(--cizgi2); box-shadow: 0 26px 70px rgba(0,0,0,.45); }
+.gorsel-deck .tel { position: absolute; right: 0; bottom: 0; width: 30%; border-radius: 24px; border: 6px solid #262c3c; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
 .bolum-ara { display: flex; align-items: center; gap: 14px; margin: 30px 0 6px; color: var(--soluk); font-size: 13px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase; }
 .bolum-ara::after { content: ""; flex: 1; height: 1px; background: var(--cizgi); }
 
@@ -327,7 +330,7 @@ footer { border-top: 1px solid var(--cizgi); padding: 48px 0 36px; color: var(--
       <div>
         <span class="rozet"><i></i><span data-en="For Kick streamers">Kick yayıncıları için</span></span>
         <h1 data-en="Everything your<br><span>Kick stream</span> needs">Kick yayının için<br><span>hepsi bir arada</span></h1>
-        <p class="alt" data-en="Dashboard, chat games, widgets, themes, alerts, a chat bot, a sound page for your viewers and OBS control. No juggling a dozen sites: it's all in one app.">Yayıncı paneli, chat oyunları, widget'lar, temalar, uyarılar, sohbet botu, izleyicilerine özel ses sayfası ve OBS kontrolü. Ayrı ayrı sitelere üye olmana gerek yok; hepsi tek uygulamada.</p>
+        <p class="alt" data-en="Dashboard, a Stream Deck on your phone, chat games, widgets, themes, alerts, a chat bot, a sound page for your viewers and one-click OBS setup. No juggling a dozen sites: it's all in one app.">Yayıncı paneli, telefonunda Stream Deck, chat oyunları, widget'lar, temalar, uyarılar, sohbet botu, izleyicilerine özel ses sayfası ve tek tıkla OBS kurulumu. Ayrı ayrı sitelere üye olmana gerek yok; hepsi tek uygulamada.</p>
         <div class="hero-dugmeler">
           <a class="indir indir-bag" href="https://github.com/tandeniza/chatpark-surumler/releases/latest">
             <svg class="ik"><use href="#i-indir"/></svg>
@@ -340,8 +343,8 @@ footer { border-top: 1px solid var(--cizgi); padding: 48px 0 36px; color: var(--
       <div class="ekran"><video src="img/tanitim.webm" autoplay muted loop playsinline></video></div>
     </div>
     <div class="sayilar">
-      <div><b>11</b><span data-en="chat games">chat oyunu</span></div>
-      <div><b>26</b><span data-en="widgets">widget</span></div>
+      <div><b>14</b><span data-en="chat games">chat oyunu</span></div>
+      <div><b>30</b><span data-en="widgets">widget</span></div>
       <div><b>31</b><span data-en="ready-made themes">hazır tema</span></div>
       <div><b>6</b><span data-en="alert types">uyarı türü</span></div>
     </div>
@@ -358,7 +361,7 @@ footer { border-top: 1px solid var(--cizgi); padding: 48px 0 36px; color: var(--
     <div class="adimlar">
       <div class="adim belir"><div class="simge"><svg class="ik"><use href="#i-indir"/></svg></div><h3 data-en="Download and open">İndir ve aç</h3><p data-en="Install Chatpark on your Windows PC. Updates arrive on their own.">Chatpark'ı Windows bilgisayarına kur. Güncellemeler kendiliğinden gelir.</p></div>
       <div class="adim belir"><div class="simge"><svg class="ik"><use href="#i-kick"/></svg></div><h3 data-en="Log in with Kick">Kick ile giriş yap</h3><p data-en="One click connects your channel: chat, followers, subs and channel points.">Tek tıkla kanalın bağlanır: sohbet, takipçiler, abonelikler ve kanal puanları.</p></div>
-      <div class="adim belir"><div class="simge"><svg class="ik"><use href="#i-katman"/></svg></div><h3 data-en="Add it to OBS once">OBS'e bir kez ekle</h3><p data-en="Games, widgets and alerts all appear in a single layer. Switch things on and off from the panel.">Oyunlar, widget'lar ve uyarılar tek bir katmanda görünür. Gerisini panelden açıp kapatırsın.</p></div>
+      <div class="adim belir"><div class="simge"><svg class="ik"><use href="#i-katman"/></svg></div><h3 data-en="Set up OBS in one click">OBS'e tek tıkla kur</h3><p data-en="Chatpark adds its layer and your scenes to OBS by itself, with no password to dig up. Then switch things on and off from the panel.">Chatpark katmanını ve sahnelerini OBS'e kendisi kurar; şifre aramakla uğraşmazsın. Gerisini panelden açıp kapatırsın.</p></div>
     </div>
   </div>
 </section>
@@ -397,9 +400,11 @@ footer { border-top: 1px solid var(--cizgi); padding: 48px 0 36px; color: var(--
     </div>
     <div class="bakis belir">
       <a href="#f-panel"><div class="simge"><svg class="ik"><use href="#i-monitor"/></svg></div><b data-en="Streamer dashboard">Yayıncı paneli</b><span data-en="Chat, stream, scenes and stats on one screen">Sohbet, yayın, sahneler ve durum tek ekranda</span></a>
-      <a href="#f-studyo"><div class="simge"><svg class="ik"><use href="#i-film"/></svg></div><b data-en="Studio">Stüdyo</b><span data-en="Run OBS without leaving Chatpark">OBS'i Chatpark'tan çıkmadan yönet</span></a>
-      <a href="#oyunlar"><div class="simge"><svg class="ik"><use href="#i-oyun"/></svg></div><b data-en="Chat games">Chat oyunları</b><span data-en="11 games your viewers play from chat">İzleyicilerin chat'ten oynadığı 11 oyun</span></a>
-      <a href="#widgetlar"><div class="simge"><svg class="ik"><use href="#i-grid"/></svg></div><b data-en="Widgets">Widget'lar</b><span data-en="26 on-screen tools, one click each">Tek tıkla açılan 26 ekran aracı</span></a>
+      <a href="#f-studyo"><div class="simge"><svg class="ik"><use href="#i-film"/></svg></div><b data-en="Studio">Stüdyo</b><span data-en="Set up and run OBS without leaving Chatpark">OBS'i Chatpark'tan kur ve yönet</span></a>
+      <a href="#f-deck"><div class="simge"><svg class="ik"><use href="#i-tel"/></svg></div><b data-en="Deck">Deck</b><span data-en="Your phone becomes a Stream Deck">Telefonun Stream Deck'e dönüşür</span></a>
+      <a href="#oyunlar"><div class="simge"><svg class="ik"><use href="#i-oyun"/></svg></div><b data-en="Chat games">Chat oyunları</b><span data-en="14 games your viewers play from chat">İzleyicilerin chat'ten oynadığı 14 oyun</span></a>
+      <a href="#widgetlar"><div class="simge"><svg class="ik"><use href="#i-grid"/></svg></div><b data-en="Widgets">Widget'lar</b><span data-en="30 on-screen tools, one click each">Tek tıkla açılan 30 ekran aracı</span></a>
+      <a href="#temalar"><div class="simge"><svg class="ik"><use href="#i-palet"/></svg></div><b data-en="Themes">Temalar</b><span data-en="31 looks for your whole stream">Bütün yayının için 31 görünüm</span></a>
       <a href="#f-uyarilar"><div class="simge"><svg class="ik"><use href="#i-zil"/></svg></div><b data-en="Alerts">Uyarılar</b><span data-en="Follows, subs, gifts, raids, donations">Takip, abone, hediye, raid, bağış</span></a>
       <a href="#f-bot"><div class="simge"><svg class="ik"><use href="#i-bot"/></svg></div><b data-en="Chat bot">Sohbet botu</b><span data-en="Moderation, commands and timers">Moderasyon, komutlar, zamanlayıcılar</span></a>
       <a href="#ses-sayfasi"><div class="simge"><svg class="ik"><use href="#i-ses"/></svg></div><b data-en="Sound board & page">Ses panosu ve sayfası</b><span data-en="Viewers play sounds on your stream">İzleyiciler yayında ses çalar</span></a>
@@ -427,37 +432,56 @@ footer { border-top: 1px solid var(--cizgi); padding: 48px 0 36px; color: var(--
     <div class="ozellik ters belir" id="f-studyo">
       <div class="ozellik-yazi">
         <span class="etiket"><svg class="ik"><use href="#i-film"/></svg><span data-en="Studio">Stüdyo</span></span>
-        <h3 data-en="OBS, run from Chatpark">OBS, Chatpark'tan yönetilir</h3>
-        <p data-en="Connect to OBS and control scenes, sources, audio and the layout of your screen right here.">OBS'e bağlan; sahneleri, kaynakları, sesi ve ekrandaki yerleşimi buradan yönet.</p>
+        <h3 data-en="Build it in Chatpark, it lands in OBS">Chatpark'ta kur, OBS'e kendiliğinden geçsin</h3>
+        <p data-en="Set up your scenes here with a preview that works just like OBS, then send everything to OBS in one click.">Sahnelerini OBS'e benzeyen önizlemede hazırla, sonra hepsini tek tıkla OBS'e aktar.</p>
         <ul class="maddeler">
-          <li data-en="<b>Live preview</b>: drag widgets into place on your screen"><b>Canlı önizleme</b>: widget'ları ekranda sürükleyip yerleştir</li>
-          <li data-en="<b>Scenes and sources</b>: add, show and hide"><b>Sahneler ve kaynaklar</b>: ekle, göster, gizle</li>
-          <li data-en="<b>Audio mixer</b> for mic, music and desktop audio"><b>Ses mikseri</b>: mikrofon, müzik, masaüstü sesi</li>
-          <li data-en="Start streaming and recording, pick a transition">Yayını ve kaydı başlat, geçiş efektini seç</li>
+          <li data-en="<b>Works like OBS</b>: drag, resize from the edges, hold Alt to crop"><b>OBS gibi çalışır</b>: sürükle, kenarlardan boyutlandır, Alt'a basılı tutup kırp</li>
+          <li data-en="<b>Camera frame</b>: drop your camera into the frame and it snaps into place"><b>Kamera çerçevesi</b>: kamerayı çerçevenin içine bırak, kendiliğinden otursun</li>
+          <li data-en="<b>One-click OBS setup</b>: scenes, sources, filters and audio settings go to OBS on their own"><b>Tek tıkla OBS kurulumu</b>: sahneler, kaynaklar, filtreler ve ses ayarları OBS'e kendiliğinden geçer</li>
+          <li data-en="<b>Saved to your account</b>: log in on another PC and the same setup is installed"><b>Hesabında saklı</b>: başka bilgisayarda giriş yap, aynı düzen kurulsun</li>
+          <li data-en="<b>Audio mixer</b>, start streaming and recording, pick a transition"><b>Ses mikseri</b>, yayını ve kaydı başlatma, geçiş efekti</li>
           <li data-en="<b>Clips</b>: typing <code>!klip</code> in chat saves the moment"><b>Klip</b>: sohbette <code>!klip</code> yazılınca o an kaydedilir</li>
         </ul>
       </div>
       <div class="gorsel git" data-git="obs"><img src="img/p-studyo.webp" alt="Stüdyo" loading="lazy"></div>
     </div>
 
-    <div class="ozellik belir" id="f-sohbet">
+    <div class="ozellik belir" id="f-deck">
+      <div class="ozellik-yazi">
+        <span class="etiket"><svg class="ik"><use href="#i-tel"/></svg><span data-en="Deck">Deck</span></span>
+        <h3 data-en="Your phone becomes a Stream Deck">Telefonun Stream Deck'e dönüşür</h3>
+        <p data-en="Open it on your phone and run your stream with big, clear keys. Each key shows what's happening live.">Telefonunda aç, yayını büyük ve net tuşlarla yönet. Her tuş o anki durumu canlı gösterir.</p>
+        <ul class="maddeler">
+          <li data-en="<b>One tap</b>: switch scenes, mute the mic, go to a break screen, play a sound"><b>Tek dokunuş</b>: sahne değiştir, mikrofonu kapat, mola ekranına geç, ses çal</li>
+          <li data-en="<b>Opens apps on your PC</b>: launch Valorant, Discord or Spotify from your phone"><b>Bilgisayarında uygulama açar</b>: Valorant'ı, Discord'u, Spotify'ı telefondan başlat</li>
+          <li data-en="<b>Special keys</b>: push-to-talk, volume slider, timer, counter and folders"><b>Özel tuşlar</b>: bas-konuş, ses kaydırıcısı, zamanlayıcı, sayaç ve klasör</li>
+          <li data-en="<b>Live on the keys</b>: viewers, latest follower, sub and KICKs, FPS and CPU"><b>Tuşlarda canlı bilgi</b>: izleyici, son takipçi, abone ve KICKs, FPS ve CPU</li>
+          <li data-en="<b>Your look</b>: 6 themes, backgrounds, GIF keys, big keys and profiles"><b>Senin görünümün</b>: 6 tema, arka plan, GIF tuşlar, büyük tuşlar ve profiller</li>
+          <li data-en="Arrange it on your PC with <b>drag and drop</b> and a tabbed action list">Düzeni bilgisayardan <b>sürükle-bırak</b> ile ve sekmeli eylem listesiyle kur</li>
+        </ul>
+      </div>
+      <div class="gorsel-deck git" data-git="deck"><img class="masa" src="img/p-deck.webp" alt="Deck düzenleyici" loading="lazy"><img class="tel" src="img/k-deck.webp" alt="Telefonda Deck" loading="lazy"></div>
+    </div>
+
+    <div class="ozellik ters belir" id="f-sohbet">
       <div class="ozellik-yazi">
         <span class="etiket"><svg class="ik"><use href="#i-sohbet"/></svg><span data-en="Chat and moderation">Sohbet ve moderasyon</span></span>
         <h3 data-en="Follow chat, act in one click">Sohbeti izle, tek tıkla müdahale et</h3>
         <p data-en="Your Kick chat, inside Chatpark, with everything you need to keep it friendly.">Kick sohbetin Chatpark'ın içinde; düzenli tutmak için gereken her şeyle birlikte.</p>
         <ul class="maddeler">
-          <li data-en="Live chat feed with search, and deleted messages stay visible to you">Arama yapılabilen canlı sohbet; silinen mesajlar sana görünür kalır</li>
+          <li data-en="Live chat with search and filters: commands, subs, mods, first-time chatters, deleted messages">Arama ve filtrelerle canlı sohbet: komutlar, aboneler, moderatörler, ilk kez yazanlar, silinenler</li>
+          <li data-en="<b>Who's chatting</b>: everyone in chat with their message count"><b>Sohbettekiler</b>: sohbetteki herkes, mesaj sayısıyla</li>
           <li data-en="One click to <b>warn, timeout or ban</b>">Tek tıkla <b>uyar, sustur, banla</b></li>
-          <li data-en="<b>User card</b>: level, watch time, recent messages and moderation history"><b>Kullanıcı kartı</b>: seviye, izleme süresi, son mesajlar, moderasyon geçmişi</li>
+          <li data-en="<b>User card</b>: history, penalties and purchases"><b>Kullanıcı kartı</b>: geçmiş, cezalar ve alımlar</li>
           <li data-en="Write to chat as the bot">Sohbete bot olarak yaz</li>
         </ul>
       </div>
-      <div class="gorsel git" data-git="sohbet"><img src="img/p-sohbet.webp" alt="Sohbet" loading="lazy"></div>
+      <div class="gorsel git" data-git="moderasyon"><img src="img/p-moderasyon.webp" alt="Moderasyon" loading="lazy"></div>
     </div>
 
     <div class="bolum-ara" data-en="Grow your community">Topluluğunu büyüt</div>
 
-    <div class="ozellik ters belir" id="f-bot">
+    <div class="ozellik belir" id="f-bot">
       <div class="ozellik-yazi">
         <span class="etiket"><svg class="ik"><use href="#i-bot"/></svg><span data-en="Chat bot">Sohbet botu</span></span>
         <h3 data-en="A bot that keeps chat clean on its own">Sohbeti kendi kendine temiz tutan bot</h3>
@@ -473,7 +497,7 @@ footer { border-top: 1px solid var(--cizgi); padding: 48px 0 36px; color: var(--
       <div class="gorsel git" data-git="sohbetbotu"><img src="img/p-sohbetbotu.webp" alt="Sohbet botu" loading="lazy"></div>
     </div>
 
-    <div class="ozellik belir" id="f-puan">
+    <div class="ozellik ters belir" id="f-puan">
       <div class="ozellik-yazi">
         <span class="etiket"><svg class="ik"><use href="#i-tac"/></svg><span data-en="Loyalty and channel points">Sadakat ve kanal puanları</span></span>
         <h3 data-en="Give channel points a reason">Kanal puanlarına bir anlam kat</h3>
@@ -491,7 +515,7 @@ footer { border-top: 1px solid var(--cizgi); padding: 48px 0 36px; color: var(--
 
     <div class="bolum-ara" data-en="Make it look good">Ekranı süsle</div>
 
-    <div class="ozellik ters belir" id="f-uyarilar">
+    <div class="ozellik belir" id="f-uyarilar">
       <div class="ozellik-yazi">
         <span class="etiket"><svg class="ik"><use href="#i-zil"/></svg><span data-en="Alerts">Uyarılar</span></span>
         <h3 data-en="Every support gets its moment">Her destek ekranda kutlanır</h3>
@@ -505,6 +529,21 @@ footer { border-top: 1px solid var(--cizgi); padding: 48px 0 36px; color: var(--
         </ul>
       </div>
       <div class="gorsel git" data-git="uyarilar"><img src="img/p-uyarilar.webp" alt="Uyarılar" loading="lazy"></div>
+    </div>
+
+    <div class="ozellik ters belir" id="f-paneller">
+      <div class="ozellik-yazi">
+        <span class="etiket"><svg class="ik"><use href="#i-grid"/></svg><span data-en="Channel panels">Kanal panelleri</span></span>
+        <h3 data-en="Panels for your Kick About section">Kick “Hakkında” bölümün için paneller</h3>
+        <p data-en="Make the panel images for your channel page in minutes, no design tool needed.">Kanal sayfana koyacağın panel görsellerini dakikalar içinde hazırla; tasarım programına gerek yok.</p>
+        <ul class="maddeler">
+          <li data-en="<b>14 styles</b>: neon sign, arcade, glass, metal plate, 8-bit, galaxy and more"><b>14 stil</b>: neon tabela, arcade, cam, metal plaka, 8-bit, galaksi ve fazlası</li>
+          <li data-en="Ready panels for Discord, Instagram, YouTube, TikTok, X, Twitch, Spotify and Steam">Discord, Instagram, YouTube, TikTok, X, Twitch, Spotify ve Steam için hazır paneller</li>
+          <li data-en="Pick the color, change the text, use your own background">Rengini seç, yazısını değiştir, kendi arka planını kullan</li>
+          <li data-en="Download them all as PNG in one go">Hepsini tek seferde PNG olarak indir</li>
+        </ul>
+      </div>
+      <div class="gorsel git" data-git="paneller"><img src="img/p-paneller.webp" alt="Kanal panelleri" loading="lazy"></div>
     </div>
 
     <div class="bolum-ara" data-en="Connect">Bağla</div>
@@ -530,11 +569,12 @@ footer { border-top: 1px solid var(--cizgi); padding: 48px 0 36px; color: var(--
   <div class="kap">
     <div class="belir">
       <span class="ust-yazi" data-en="Chat games">Chat oyunları</span>
-      <h2 data-en="11 games, all played from chat">11 oyun, hepsi chat'ten oynanır</h2>
-      <p class="ac" data-en="Viewers join by typing in chat; the bot posts results and the scoreboard shows on screen. One main game runs at a time and the Wheel can stay open alongside it.">İzleyiciler chat'e yazarak katılır; sonuçları bot chat'e yazar, skor tablosu ekranda görünür. Aynı anda bir ana oyun çalışır, Çark onunla birlikte açık kalabilir.</p>
+      <h2 data-en="14 games, all played from chat">14 oyun, hepsi chat'ten oynanır</h2>
+      <p class="ac" data-en="Viewers join by typing in chat; the bot posts results and the scoreboard shows on screen. One main game runs at a time; side games like Duel, Predictions, the Wheel and the Lottery can stay open alongside it.">İzleyiciler chat'e yazarak katılır; sonuçları bot chat'e yazar, skor tablosu ekranda görünür. Aynı anda bir ana oyun çalışır; Düello, Tahmin, Çark ve Piyango gibi yan oyunlar onunla birlikte açık kalabilir.</p>
     </div>
     <div class="oyun-ust belir">
       <span class="hap"><svg class="ik"><use href="#i-yenile"/></svg><span data-en="Auto schedule: games rotate on their own">Otomatik program: oyunlar sırayla gelir</span></span>
+      <span class="hap"><svg class="ik"><use href="#i-takas"/></svg><span data-en="Coin bets: viewers wager the coins they earn">Coin bahsi: izleyiciler kazandığı coin'lerle bahse girer</span></span>
       <span class="hap"><svg class="ik"><use href="#i-tac"/></svg><span data-en="Special touches for subs">Abonelere özel dokunuşlar</span></span>
       <span class="hap"><svg class="ik"><use href="#i-palet"/></svg><span data-en="Look, sounds and messages are all adjustable">Görünüm, ses ve mesajlar ayarlanır</span></span>
     </div>
@@ -546,7 +586,7 @@ footer { border-top: 1px solid var(--cizgi); padding: 48px 0 36px; color: var(--
   <div class="kap">
     <div class="belir">
       <span class="ust-yazi" data-en="Widgets">Widget'lar</span>
-      <h2 data-en="26 widgets, one click each">26 widget, her biri tek tıkla</h2>
+      <h2 data-en="30 widgets, one click each">30 widget, her biri tek tıkla</h2>
       <p class="ac" data-en="Turn one on, style it, and it's on screen. All of them follow your theme.">Aç, ayarla, ekranda. Hepsi seçtiğin temaya uyar.</p>
     </div>
     <div class="w-gruplar" id="widgetListe"></div>
@@ -607,15 +647,15 @@ footer { border-top: 1px solid var(--cizgi); padding: 48px 0 36px; color: var(--
       <h2 data-en="Small things that save your stream">Yayını kurtaran küçük şeyler</h2>
       <p class="ac" data-en="Manage everything without going back to the panel, and never lose your settings.">Panele dönmeden her şeyi yönet, ayarlarını hiç kaybetme.</p>
       <div class="kolay-liste">
-        <div><div class="simge"><svg class="ik"><use href="#i-tel"/></svg></div><b data-en="Phone control">Telefonla kontrol</b><span data-en="Your phone becomes a remote for games, scenes, sources, sounds and moderation.">Telefonun oyunlar, sahneler, kaynaklar, sesler ve moderasyon için kumandaya dönüşür.</span></div>
-        <div><div class="simge"><svg class="ik"><use href="#i-klavye"/></svg></div><b data-en="Hotkeys and Stream Deck">Kısayollar ve Stream Deck</b><span data-en="Start games and trigger game actions with a single key.">Oyunları ve oyun aksiyonlarını tek tuşla çalıştır.</span></div>
-        <div><div class="simge"><svg class="ik"><use href="#i-bulut"/></svg></div><b data-en="Cloud backup">Bulut yedek</b><span data-en="On a new PC, log in with Kick and everything comes back.">Yeni bilgisayarda Kick ile gir, her şey geri gelsin.</span></div>
+        <div><div class="simge"><svg class="ik"><use href="#i-tel"/></svg></div><b data-en="Phone control">Telefonla kontrol</b><span data-en="Your phone becomes a Stream Deck: scenes, sounds, games, moderation and even apps on your PC.">Telefonun Stream Deck'e dönüşür: sahneler, sesler, oyunlar, moderasyon, hatta bilgisayarındaki uygulamalar.</span></div>
+        <div><div class="simge"><svg class="ik"><use href="#i-klavye"/></svg></div><b data-en="Hotkeys">Kısayollar</b><span data-en="Start games and trigger game actions with a single key.">Oyunları ve oyun aksiyonlarını tek tuşla çalıştır.</span></div>
+        <div><div class="simge"><svg class="ik"><use href="#i-bulut"/></svg></div><b data-en="Cloud backup">Bulut yedek</b><span data-en="Settings, sounds and scenes are kept in your account. On a new PC, log in with Kick and everything comes back.">Ayarların, seslerin ve sahnelerin hesabında saklı. Yeni bilgisayarda Kick ile gir, her şey geri gelsin.</span></div>
         <div><div class="simge"><svg class="ik"><use href="#i-sihir"/></svg></div><b data-en="Setup wizard">Kurulum sihirbazı</b><span data-en="Starting settings that match how you stream.">Yayın tarzına uygun ilk ayarlar hazır.</span></div>
         <div><div class="simge"><svg class="ik"><use href="#i-yenile"/></svg></div><b data-en="Reconnects by itself">Kendiliğinden toparlanır</b><span data-en="If the connection drops, Chatpark reconnects on its own.">Bağlantı koparsa kendiliğinden yeniden bağlanır.</span></div>
         <div><div class="simge"><svg class="ik"><use href="#i-dunya"/></svg></div><b data-en="Turkish and English">Türkçe ve İngilizce</b><span data-en="Use the app in your language. Undo a wrong change with Ctrl+Z.">Uygulamayı kendi dilinde kullan. Yanlış bir değişikliği Ctrl+Z ile geri al.</span></div>
       </div>
     </div>
-    <div class="kolay-tel belir"><img src="img/k-telefon.webp" alt="Telefonla kontrol" loading="lazy"></div>
+    <div class="kolay-tel belir"><img src="img/k-deck.webp" alt="Telefonla kontrol" loading="lazy"></div>
   </div>
 </section>
 
@@ -627,11 +667,11 @@ footer { border-top: 1px solid var(--cizgi); padding: 48px 0 36px; color: var(--
     </div>
     <div class="sss belir" style="margin-top:34px">
       <details><summary data-en="Does the bot post with my account?">Bot benim hesabımla mı yazar?</summary><p data-en="No. The chat bot writes under the name you pick. It never posts as you.">Hayır. Sohbet botu senin seçtiğin adla yazar; senin hesabınla asla mesaj göndermez.</p></details>
-      <details><summary data-en="Do I need OBS?">OBS kullanmam gerekiyor mu?</summary><p data-en="Games, widgets and alerts appear in a single layer you add to OBS once. The Studio section also lets you control OBS from inside Chatpark.">Oyunlar, widget'lar ve uyarılar OBS'e bir kez eklediğin tek bir katmanda görünür. Stüdyo bölümüyle OBS'i Chatpark'ın içinden de yönetebilirsin.</p></details>
+      <details><summary data-en="Do I need OBS?">OBS kullanmam gerekiyor mu?</summary><p data-en="Games, widgets and alerts appear in a single Chatpark layer in OBS. You don't have to set it up by hand: Chatpark adds the layer and your scenes to OBS in one click, and you can run OBS from the Studio page.">Oyunlar, widget'lar ve uyarılar OBS'teki tek bir Chatpark katmanında görünür. Elle kurman gerekmez: Chatpark katmanı ve sahnelerini tek tıkla OBS'e kurar, OBS'i de Stüdyo sayfasından yönetirsin.</p></details>
       <details><summary data-en="Which computers does it run on?">Hangi bilgisayarlarda çalışır?</summary><p data-en="Windows 10 and Windows 11. Updates download and install on their own.">Windows 10 ve Windows 11. Güncellemeler kendiliğinden iner ve kurulur.</p></details>
-      <details><summary data-en="Will I lose my settings if I change PCs?">Bilgisayar değiştirirsem ayarlarım gider mi?</summary><p data-en="No. With cloud backup, log in with Kick on the new PC and your settings, sounds and themes come back.">Hayır. Bulut yedek sayesinde yeni bilgisayarda Kick ile giriş yapman yeterli; ayarların, seslerin ve temaların geri gelir.</p></details>
+      <details><summary data-en="Will I lose my settings if I change PCs?">Bilgisayar değiştirirsem ayarlarım gider mi?</summary><p data-en="No. Everything is kept in your account: log in with Kick on the new PC and your settings, sounds, themes and OBS scenes come back.">Hayır. Hepsi hesabında saklı: yeni bilgisayarda Kick ile giriş yapman yeterli; ayarların, seslerin, temaların ve OBS sahnelerin geri gelir.</p></details>
       <details><summary data-en="How do viewers use the sound page?">İzleyiciler ses sayfasını nasıl kullanır?</summary><p data-en="You share your page link or QR code. Viewers log in with Kick, collect Sound points with channel points and bonuses, and play sounds on your stream.">Sayfa bağlantını ya da QR kodunu paylaşırsın. İzleyiciler Kick ile giriş yapar, kanal puanı ve bonuslarla Ses puanı toplar, sesleri yayında çalar.</p></details>
-      <details><summary data-en="Can I control it from my phone?">Telefondan yönetebilir miyim?</summary><p data-en="Yes. Phone control turns your phone into a remote: start games, switch scenes and toggle sources, play or add sounds, follow chat and moderate with / commands without touching the PC.">Evet. Telefonla kontrol, telefonunu kumandaya çevirir: bilgisayara dokunmadan oyun başlat, sahne değiştir, kaynakları aç kapat, ses çal ya da yeni ses ekle, sohbeti takip et ve / komutlarıyla moderasyon yap.</p></details>
+      <details><summary data-en="Can I control it from my phone?">Telefondan yönetebilir miyim?</summary><p data-en="Yes. Your phone becomes a Stream Deck: switch scenes, mute the mic, play sounds, start games and even open apps on your PC without touching it. You can also follow chat and moderate with / commands.">Evet. Telefonun Stream Deck'e dönüşür: bilgisayara dokunmadan sahne değiştir, mikrofonu kapat, ses çal, oyun başlat, hatta bilgisayarındaki uygulamaları aç. Sohbeti takip edip / komutlarıyla moderasyon da yapabilirsin.</p></details>
       <details><summary data-en="Where can I get help?">Yardım ve destek nereden alırım?</summary><p data-en="Join our &lt;a href=&quot;https://discord.gg/NFCaXrzxCy&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Discord server&lt;/a&gt; for help, suggestions and announcements.">Yardım, öneri ve duyurular için <a href="https://discord.gg/NFCaXrzxCy" target="_blank" rel="noopener">Discord sunucumuza</a> katıl.</p></details>
       <details><summary data-en="Is Chatpark made by Kick?">Chatpark Kick'in bir ürünü mü?</summary><p data-en="No. Chatpark is an independent app made for Kick streamers.">Hayır. Chatpark, Kick yayıncıları için yapılmış bağımsız bir uygulamadır.</p></details>
     </div>
@@ -685,7 +725,10 @@ const OYUNLAR = [
   ['bomba', 'Bomba', 'Bomb', '!at', '!at', 'Bomba elden ele geçer. Fitil ne zaman biter belli değil; elinde patlayan elenir.', 'The bomb passes from hand to hand. Nobody knows when the fuse ends.', 'Sıcak patates', 'Hot potato'],
   ['boss', 'Boss Savaşı', 'Boss Battle', '!vur', '!vur', 'Chat hep birlikte vurarak dev canavarı yener; abonelikler süper vuruş sayılır.', 'Chat hits the giant monster together; subs count as super hits.', 'Ortak savaş', 'Co-op'],
   ['cizim', 'Çizim Tahmini', 'Draw & Guess', '', '', 'Çizim yavaş yavaş belirir ya da sen çizersin; chat ne olduğunu tahmin eder.', 'A drawing appears bit by bit, or you draw; chat guesses what it is.', 'Tahmin', 'Guess'],
-  ['cark', 'Çark', 'Wheel', '!cark', '!cark', 'Kick kanal puanıyla ödül çarkı çevrilir; çıkan ödül ekranda duyurulur.', 'Spin the prize wheel with Kick channel points; the prize is announced on screen.', 'Yan oyun', 'Side game', 1]
+  ['duello', 'Düello', 'Duel', '!duello', '!duello', 'İzleyiciler birbirine coin bahsiyle meydan okur; kabul edilirse ekranda kısa bir dövüş oynar, kazanan potu alır.', 'Viewers challenge each other with a coin bet; if accepted, a quick fight plays on screen and the winner takes the pot.', 'Yan oyun', 'Side game', 1],
+  ['tahmin', 'Tahmin', 'Predictions', '!tahmin', '!tahmin', 'Bir soru ve seçenekler aç; izleyiciler coin koyar, doğru bilenler bütün potu paylaşır.', 'Open a question with options; viewers put in coins and those who guess right share the whole pot.', 'Yan oyun', 'Side game', 1],
+  ['cark', 'Çark', 'Wheel', '!cark', '!cark', 'Kick kanal puanıyla ödül çarkı çevrilir; çıkan ödül ekranda duyurulur.', 'Spin the prize wheel with Kick channel points; the prize is announced on screen.', 'Yan oyun', 'Side game', 1],
+  ['piyango', 'Piyango', 'Lottery', '!bilet', '!bilet', 'İzleyiciler coin\'le bilet alır, pot büyür, çekilişte tek kişi hepsini kazanır. Bir de anında sonuçlanan kazı kazan var.', 'Viewers buy tickets with coins, the pot grows and one person wins it all in the draw. There is also an instant scratch card.', 'Yan oyun', 'Side game', 1]
 ];
 
 // [simge, TR grup, EN grup, [[TR ad, EN ad, TR açıklama, EN açıklama]]]
@@ -698,11 +741,12 @@ const WIDGETLAR = [
     ['Hype Treni', 'Hype Train', 'Sohbetin desteğiyle ilerleyen tren; süre bitmeden seviye atlayın.', 'A train powered by chat support; level up before time runs out.']
   ]],
   ['i-sohbet', 'Sohbet', 'Chat', [
-    ['Chat Overlay', 'Chat Overlay', 'Sohbeti ekrana taşır; 8 tema, emote, rozet ve ad renkleriyle.', 'Puts chat on screen; 8 themes with emotes, badges and name colors.'],
+    ['Chat Overlay', 'Chat Overlay', 'Sohbeti ekrana taşır; 13 tema, emote, rozet ve ad renkleriyle.', 'Puts chat on screen; 13 themes with emotes, badges and name colors.'],
     ['Ekranda Emojiler', 'On-screen Emotes', 'Sohbetteki emojiler ekranda uçuşur.', 'Emotes from chat fly across your screen.'],
     ['Emoji Kombosu', 'Emote Combo', 'Aynı emoji art arda gelince kombo sayacı çıkar.', 'A combo counter appears when the same emote is spammed.'],
     ['Sabitlenmiş Mesajlar', 'Pinned Messages', 'Öne çıkan mesajları yayında görünür tut.', 'Keep highlighted messages visible on stream.'],
-    ['TTS', 'TTS', 'İzleyici mesajlarını sesli dinle; komutla ya da kanal puanıyla.', 'Hear viewer messages read aloud; by command or channel points.']
+    ['TTS', 'TTS', 'İzleyici mesajlarını sesli dinle; komutla ya da kanal puanıyla.', 'Hear viewer messages read aloud; by command or channel points.'],
+    ['Sohbet Akvaryumu', 'Chat Aquarium', 'Sohbete yazan herkes ekranın altında yüzen bir balık olur; yazdıkça büyür.', 'Everyone who chats becomes a fish swimming along the bottom of your screen; they grow as they chat.']
   ]],
   ['i-el', 'Etkileşim', 'Interaction', [
     ['Anketler', 'Polls', 'Sohbet numara yazarak oy verir.', 'Chat votes by typing a number.'],
@@ -719,7 +763,10 @@ const WIDGETLAR = [
     ['Etkinlik Etiketleri', 'Event Labels', 'Son takipçi ve son abone ekranda yazı olarak.', 'Latest follower and sub as on-screen text.'],
     ['İzleyici Sayacı', 'Viewer Count', 'Yayını izleyen kişi sayısı.', 'How many people are watching.'],
     ['Yayın Takvimi', 'Stream Schedule', 'Haftalık planın ekranda, <code>!plan</code> ile sohbette.', 'Your weekly plan on screen and in chat with <code>!plan</code>.'],
-    ['Kapanış Jeneriği', 'End Credits', 'Yayın sonunda destekçilere jenerikle teşekkür.', 'Thank your supporters with credits at the end.']
+    ['Kapanış Jeneriği', 'End Credits', 'Yayın sonunda destekçilere jenerikle teşekkür.', 'Thank your supporters with credits at the end.'],
+    ['Ortam Efektleri', 'Ambient Effects', 'Kar, sakura, ateş böceği gibi atmosfer; takipte kalp yağar, abonelikte altın parıltı.', 'Snow, sakura or fireflies; hearts rain on follows, gold sparkles on subs.'],
+    ['Yayın Maskotu', 'Stream Mascot', 'Köşede yaşayan bir karakter: sohbete tepki verir, takipte el sallar, abonelikte dans eder.', 'A character in the corner that reacts to chat, waves on follows and dances on subs.'],
+    ['Ses Dalgası', 'Voice Wave', 'Mikrofonunun sesine göre hareket eden dalga, çubuk ya da halka.', 'A wave, bars or a ring that move with your mic.']
   ]],
   ['i-muzik', 'Oyun ve müzik', 'Gaming and music', [
     ['Rank Kartı', 'Rank Card', 'Rekabetçi oyundaki rankın ekranda, <code>!rank</code> ile sohbette.', 'Your competitive rank on screen and in chat with <code>!rank</code>.'],
@@ -756,18 +803,20 @@ document.querySelector('.dil').onclick = e => { const b = e.target.closest('[dat
 
 // uygulamayı gez: [id, görsel, menüdeki dikey merkez (1000 px üzerinden), TR ad, EN ad, TR açıklama, EN açıklama]
 const GEZ = [
-  ['panel', 'p-panel', 123, 'Yayıncı paneli', 'Streamer dashboard', 'Sohbet, canlı yayın, sahneler, yayın durumu ve etkinlik akışı tek ekranda.', 'Chat, your live stream, scenes, stream status and the activity feed on one screen.'],
-  ['sohbet', 'p-sohbet', 169, 'Sohbet', 'Chat', 'Canlı sohbet, arama ve kullanıcı kartı. Tek tıkla uyar, sustur ya da banla.', 'Live chat, search and user cards. Warn, timeout or ban in one click.'],
-  ['obs', 'p-studyo', 215, 'Stüdyo', 'Studio', 'OBS sahneleri, kaynaklar, ses mikseri ve canlı önizleme. Widget\'ları sürükleyip yerleştir.', 'OBS scenes, sources, audio mixer and a live preview. Drag widgets into place.'],
-  ['oyunlar', 'p-oyunlar', 300, 'Oyunlar', 'Games', '11 chat oyunu. Birini aç, görünümünü, komutlarını ve seslerini ayarla.', '11 chat games. Turn one on and set its look, commands and sounds.'],
-  ['widgetlar', 'p-widgetlar', 346, 'Widget\'lar', 'Widgets', '26 widget: hedefler, chat overlay, anket, çekiliş, subathon ve daha fazlası.', '26 widgets: goals, chat overlay, polls, giveaways, subathon and more.'],
-  ['uyarilar', 'p-uyarilar', 392, 'Uyarılar', 'Alerts', 'Takip, abone, hediye, raid, bağış ve KICKs için ayrı görünüm, animasyon ve ses.', 'Separate look, animation and sound for follows, subs, gifts, raids, donations and KICKs.'],
-  ['ekranlar', 'p-temalar', 438, 'Temalar', 'Themes', '31 hazır tema. Tek tıkla bütün yayının görünümü değişir.', '31 ready-made themes. One click changes the look of your whole stream.'],
-  ['sohbetbotu', 'p-sohbetbotu', 522, 'Sohbet botu', 'Chat bot', 'Otomatik moderasyon, küfür filtresi, özel komutlar ve zamanlayıcılar.', 'Auto moderation, swear filter, custom commands and timers.'],
-  ['sadakat', 'p-sadakat', 568, 'Sadakat sistemi', 'Loyalty system', 'Seviye ve izleme süresine göre sıralama, mağaza ve satış kayıtları.', 'Leaderboard by level and watch time, the store and sales history.'],
-  ['puanlar', 'p-puanlar', 614, 'Kanal puanları', 'Channel points', 'Kick kanal puanıyla oyunlarda özel hamleler. Ödüller Kick\'te kendiliğinden oluşur.', 'Special moves in games with Kick channel points. The rewards are created on Kick for you.'],
-  ['sesler', 'p-sesler', 660, 'Ses panosu', 'Sound board', 'Eklediğin her ses bir ödül olur; izleyiciler ses sayfasından da çalabilir.', 'Every sound you add becomes a reward; viewers can also play them from your sound page.'],
-  ['entegrasyonlar', 'p-entegrasyonlar', 745, 'Entegrasyonlar', 'Integrations', 'Discord bildirimleri, StreamElements ve Streamlabs bağışları, Spotify.', 'Discord notifications, StreamElements and Streamlabs donations, Spotify.']
+  ['panel', 'p-panel', 90, 'Yayıncı paneli', 'Streamer dashboard', 'Sohbet, canlı yayın, sahneler, yayın durumu ve etkinlik akışı tek ekranda.', 'Chat, your live stream, scenes, stream status and the activity feed on one screen.'],
+  ['obs', 'p-studyo', 123, 'Stüdyo', 'Studio', 'OBS gibi çalışan önizleme, sahneler, kaynaklar ve ses mikseri. Hepsini tek tıkla OBS\'e kur.', 'A preview that works like OBS, scenes, sources and the audio mixer. Set it all up in OBS in one click.'],
+  ['deck', 'p-deck', 156, 'Deck', 'Deck', 'Telefonundaki Stream Deck\'in düzenini buradan sürükle-bırak ile kur.', 'Lay out the Stream Deck on your phone here with drag and drop.'],
+  ['oyunlar', 'p-oyunlar', 227, 'Oyunlar', 'Games', '14 chat oyunu. Birini aç, görünümünü, komutlarını ve seslerini ayarla.', '14 chat games. Turn one on and set its look, commands and sounds.'],
+  ['widgetlar', 'p-widgetlar', 260, 'Widget\'lar', 'Widgets', '30 widget: hedefler, chat overlay, anket, çekiliş, subathon, maskot ve daha fazlası.', '30 widgets: goals, chat overlay, polls, giveaways, subathon, a mascot and more.'],
+  ['uyarilar', 'p-uyarilar', 293, 'Uyarılar', 'Alerts', 'Takip, abone, hediye, raid, bağış ve KICKs için ayrı görünüm, animasyon ve ses.', 'Separate look, animation and sound for follows, subs, gifts, raids, donations and KICKs.'],
+  ['ekranlar', 'p-temalar', 326, 'Temalar', 'Themes', '31 hazır tema. Tek tıkla bütün yayının görünümü değişir.', '31 ready-made themes. One click changes the look of your whole stream.'],
+  ['moderasyon', 'p-moderasyon', 397, 'Moderasyon', 'Moderation', 'Canlı sohbet, filtreler ve sohbettekiler listesi. Tek tıkla uyar, sustur ya da banla.', 'Live chat, filters and the list of who\'s chatting. Warn, timeout or ban in one click.'],
+  ['sohbetbotu', 'p-sohbetbotu', 430, 'Sohbet botu', 'Chat bot', 'Otomatik moderasyon, küfür filtresi, özel komutlar ve zamanlayıcılar.', 'Auto moderation, swear filter, custom commands and timers.'],
+  ['sadakat', 'p-sadakat', 463, 'Sadakat sistemi', 'Loyalty system', 'Seviye ve izleme süresine göre sıralama, mağaza ve satış kayıtları.', 'Leaderboard by level and watch time, the store and sales history.'],
+  ['puanlar', 'p-puanlar', 496, 'Kanal puanları', 'Channel points', 'Kick kanal puanıyla oyunlarda özel hamleler. Ödüller Kick\'te kendiliğinden oluşur.', 'Special moves in games with Kick channel points. The rewards are created on Kick for you.'],
+  ['sesler', 'p-sesler', 529, 'Ses panosu', 'Sound board', 'Eklediğin her ses bir ödül olur; izleyiciler ses sayfasından da çalabilir.', 'Every sound you add becomes a reward; viewers can also play them from your sound page.'],
+  ['paneller', 'p-paneller', 600, 'Paneller', 'Panels', 'Kick Hakkında bölümün için 14 stilde panel görseli hazırla.', 'Make panel images in 14 styles for your Kick About section.'],
+  ['entegrasyonlar', 'p-entegrasyonlar', 671, 'Entegrasyonlar', 'Integrations', 'Discord bildirimleri, StreamElements ve Streamlabs bağışları, Spotify.', 'Discord notifications, StreamElements and Streamlabs donations, Spotify.']
 ];
 let gezSecili = 'panel', gezDokundu = false;
 const gezResim = document.getElementById('gezResim');
