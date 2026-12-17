@@ -770,6 +770,6 @@ body.ayri-pencere #sayfa-panel .pn-izgara.tek .pn-m-sohbet > .pn-mod-govde { fle
 .obs-kurulum-bant > span small { display: block; font-size: 12.5px; color: var(--soluk); margin-top: 2px; }
 .obs-oto-yer:empty { display: none; }
 .obs-form .obs-kurulum-bant { margin: 0; }
-/* Ayarlar › Deck: telefon Deck'inin panel hali */
-.deck-kart { display: grid; gap: 12px; }
-.deck-cerceve { width: 100%; height: max(440px, calc(100vh - 330px)); border: 0; background: transparent; color-scheme: dark; }
+/* Deck sayfası: tam genişlik, kendi düzeni (admin/deck.html) */
+#sayfa-deck { padding: 0 !important; max-width: none !important; }
+.deck-sayfa-cerceve { display: block; width: 100%; height: calc(100vh - var(--ust-cubuk, 41px)); border: 0; background: transparent; color-scheme: dark; }

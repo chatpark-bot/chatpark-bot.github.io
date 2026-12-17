@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Chatpark · Deck</title>
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="deck.css">
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; background: transparent; color: #eef1f7; font: 15px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; overflow: hidden; }
+  .dkm { display: grid; grid-template-columns: minmax(0, 1fr) 372px; height: 100vh; }
+  .dkm-sol { padding: 18px 24px 16px; overflow: auto; min-width: 0; }
+  .dkm-sol .dkx-sahne { padding: 22px 0 4px; }
+  .dkm-sol .dkx-izgara { padding: 22px; margin: 0 auto; width: max-content; background: radial-gradient(120% 90% at 50% 0%, #161a22 0%, #0e1117 70%); border: 1px solid #1f2430; border-radius: 26px; box-shadow: inset 0 1px 0 rgba(255,255,255,.04), 0 30px 60px -30px rgba(0,0,0,.8); }
+  .dkm-sag { border-left: 1px solid #222734; background: #10131a; overflow-y: auto; padding: 18px 18px 28px; }
+  .dkm-bas { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .dkm-bas h2 { margin: 0; font-size: 17px; }
+  .dkm-bas p { margin: 4px 0 0; color: #8b93a7; font-size: 13px; }
+  .dkm-sag .dkx-kat-l { grid-template-columns: 1fr 1fr; }
+  .perde { position: fixed; inset: 0; display: grid; place-items: center; color: #8b93a7; }
+  @media (max-width: 860px) { .dkm { grid-template-columns: 1fr; height: auto; } html, body { overflow: auto; } .dkm-sag { border-left: 0; border-top: 1px solid #222734; } }
+</style>
+</head>
+<body>
+<div class="dkm"><section class="dkm-sol" id="deckKok"></section><aside class="dkm-sag" id="deckYan" aria-label="Tuş ayarları ve eylemler"></aside></div>
+<div class="perde" id="perde">Chatpark'a bağlanılıyor…</div>
+<script src="/demo/dil.js"></script>
+<script src="/demo/overlay-files/dil.js"></script>
+<script src="/demo/overlay-files/dil-ui.js"></script>
+<script src="ikonlar.js"></script>
+<script src="deck-ui.js"></script>
+<script>
+(function () {
+  // Bilgisayardaki panelin Deck sayfası: panelle aynı bağlantı, Deck komutları "deckPanel" zarfıyla gider
+  let D = null, ws = null, bekle = 1000;
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function onay(mesaj) {
+    return new Promise(coz => {
+      const k = document.createElement('div'); k.className = 'dkx-katman'; k.style.alignItems = 'center';
+      k.innerHTML = `<div class="dkx-yaprak" role="alertdialog" aria-modal="true" style="max-width:420px;border-radius:18px;border-bottom:1px solid #262c39"><div class="dkx-yaprak-ic" style="text-align:center"><h3 style="margin:0;font-size:16px">${esc(mesaj)}</h3><div class="dkx-alt-dugmeler"><button type="button" class="dkx-dugme" data-c="0" style="justify-content:center">Vazgeç</button><button type="button" class="dkx-dugme ana" data-c="1" style="justify-content:center">Evet</button></div></div></div>`;
+      document.body.appendChild(k);
+      k.onclick = e => { const b = e.target.closest('[data-c]'); if (!b && e.target !== k) return; k.remove(); coz(!!(b && b.dataset.c === '1')); };
+      k.querySelector('[data-c="1"]').focus();
+    });
+  }
+  const gonder = m => { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'deckPanel', m })); };
+  const deck = DeckUI({ mod: 'masaustu', kok: document.getElementById('deckKok'), yan: document.getElementById('deckYan'), durum: () => D, gonder, onay });
+  function baglan() {
+    ws = new WebSocket(`ws://${location.host}/ws?role=admin`);
+    ws.onopen = () => { bekle = 1000; gonder({ t: 'yenile' }); };
+    ws.onmessage = e => {
+      let m; try { m = JSON.parse(e.data); } catch (x) { return; }
+      if (m.t !== 'deckPanel' || !m.cevap) return;
+      m = m.cevap;
+      if (m.t === 'durum') {
+        const y = m.durum;
+        if (y.deck && !y.deck.sayfalar) { if (D && D.deck && D.deck.sayfalar && D.deck.surum === y.deck.surum) y.deck = { ...D.deck, durum: y.deck.durum }; else return gonder({ t: 'yenile' }); }
+        if (y.uygulamalar === undefined) { if (D && D.uygSurum === y.uygSurum) y.uygulamalar = D.uygulamalar; else return gonder({ t: 'yenile' }); }
+        D = y; const pr = document.getElementById('perde'); if (pr) pr.remove();
+        deck.ciz();
+      }
+      if (m.t === 'hata') deck.tost(m.mesaj, { hata: true });
+      deck.mesaj(m);
+    };
+    ws.onclose = () => { setTimeout(baglan, bekle); bekle = Math.min(bekle * 2, 10000); };
+  }
+  baglan();
+  // panel açıkken durum gelmeye devam etsin (sunucu 30 sn içinde haber almazsa göndermeyi bırakır)
+  setInterval(() => { if (document.visibilityState === 'visible') gonder({ t: 'yenile' }); }, 15000);
+})();
+</script>
+</body>
+</html>
