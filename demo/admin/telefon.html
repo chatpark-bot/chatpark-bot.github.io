@@ -231,6 +231,21 @@
   body.panel .dk { cursor: pointer; }
   body.panel .dk:hover:not(.bos) { border-color: color-mix(in srgb, var(--r) 60%, var(--cizgi)); }
   body.panel .perde { background: transparent; }
+
+  .dk.duzen, body.dk-duzenleniyor [data-dk-sayfa] { touch-action: none; }
+  .dk-hayalet { opacity: .9; transform: scale(1.06); box-shadow: 0 14px 34px rgba(0,0,0,.5); transition: none !important; }
+  .suruklenen { opacity: .3; }
+  .dk.birak, [data-dk-sayfa].birak { outline: 2px solid var(--kick); outline-offset: 2px; }
+  #dke .eylem.birak { outline: 2px solid var(--kick); }
+  body.surukleniyor, body.surukleniyor * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
+  .dke .tutamak { display: grid; place-items: center; color: var(--soluk); cursor: grab; touch-action: none; padding: 4px 2px; margin: -4px 0; }
+  .dk .si.resim { height: auto; }
+  .dk .si.resim img { width: 46cqi; height: 46cqi; max-width: 56px; max-height: 56px; border-radius: 10px; object-fit: cover; }
+  .dk img, .dke img { -webkit-user-drag: none; user-select: none; }
+  .dke .resim-sec { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .dke .resim-sec img { width: 40px; height: 40px; border-radius: 9px; object-fit: cover; }
+  .dke .resim-sec button { padding: 8px 10px; font-size: 13px; }
+  .uyg-ekli button { font-size: 12.5px; gap: 4px; }
 </style>
 </head>
 <body>
@@ -291,7 +306,13 @@ function emoteli(t) { const esc = s => String(s ?? '').replace(/[&<>"']/g, c => 
       if (PANEL) { if (m.t !== 'deckPanel' || !m.cevap) return; m = m.cevap; }
       if (m.t === 'uygulamaListe') { uygListe = m.l; uygCiz(); }
       if (m.t === 'uygulamaEklendi') uygEklendi(m.id);
-      if (m.t === 'durum') { D = m.durum; ciz(); }
+      if (m.t === 'durum') {
+        const y = m.durum;
+        // düzen ve uygulama simgeleri yalnız değişince gelir: gelmediyse eldekini koru
+        if (y.deck && !y.deck.sayfalar) { if (D && D.deck && D.deck.sayfalar && D.deck.surum === y.deck.surum) y.deck = { ...D.deck, durum: y.deck.durum }; else { gonder({ t: 'yenile' }); return; } }
+        if (y.uygulamalar === undefined) { if (D && D.uygSurum === y.uygSurum) y.uygulamalar = D.uygulamalar; else { gonder({ t: 'yenile' }); return; } }
+        D = y; ciz(); if (uygHedef != null) uygCiz();
+      }
       if (m.t === 'hata') { tost(m.mesaj, true); if (m.id) dkFlas(m.id, 'hata'); }
       if (m.t === 'deckTamam') dkFlas(m.id, 'ok');
       if (m.t === 'deckKaynaklar') { dkKaynak[m.sahne] = m.l; if (taslak) dkeCiz(); }
@@ -458,7 +479,7 @@ function emoteli(t) { const esc = s => String(s ?? '').replace(/[&<>"']/g, c => 
     if (t.gosterge) return `<span class="deger">${esc(st.d ?? '—')}</span><span class="ad" data-cevirme>${esc(t.ad || GOSTERGE[t.gosterge])}</span>`;
     const KAPALI = { mic: 'mic-off', 'volume-2': 'volume-x', 'volume-1': 'volume-x', eye: 'eye-off', headphones: 'volume-x' };
     const ui = t.ikon === 'uygulama' && !t.emoji ? uygIkon(t) : null;
-    const si = t.emoji ? `<span class="em">${esc(t.emoji)}</span>` : ui ? `<span class="si"><img src="${esc(ui)}" alt=""></span>` : `<span class="si">${ik(t.ikon === 'uygulama' ? 'app-window' : (st.k && KAPALI[t.ikon]) || t.ikon || 'zap', 28)}</span>`;
+    const si = t.resim ? `<span class="si resim"><img src="${esc(t.resim)}" alt=""></span>` : t.emoji ? `<span class="em">${esc(t.emoji)}</span>` : ui ? `<span class="si"><img src="${esc(ui)}" alt=""></span>` : `<span class="si">${ik(t.ikon === 'uygulama' ? 'app-window' : (st.k && KAPALI[t.ikon]) || t.ikon || 'zap', 28)}</span>`;
     return `${si}<span class="ad" data-cevirme>${esc(t.ad || '')}</span>${st.y ? `<span class="y">${esc(st.y)}</span>` : ''}`;
   }
   function uygIkon(t) { const e = (t.eylemler || []).find(x => x.tur === 'uygulama'); const u = e && (D.uygulamalar || []).find(x => x.id === e.id); return u && u.ikon || null; }
@@ -466,13 +487,13 @@ function emoteli(t) { const esc = s => String(s ?? '').replace(/[&<>"']/g, c => 
   function deckCiz() {
     const el = $('icerik'), K = D.deck;
     if (!K) { el.innerHTML = '<div class="bos">Deck yüklenemedi.</div>'; return; }
-    const P = dkSayfaAl(); dkSayfa = P.id;
+    const P = dkSayfaAl(); dkSayfa = P.id; document.body.classList.toggle('dk-duzenleniyor', dkDuzen);
     const n = K.sutun * K.satir, st = K.durum || {};
     const ust = `<div class="dk-ust"><div class="dk-sayfalar">${K.sayfalar.map(p => `<button data-dk-sayfa="${esc(p.id)}" class="${p.id === P.id ? 'secili' : ''}"><span data-cevirme>${esc(p.ad)}</span></button>`).join('')}</div>${PANEL ? `<button class="dk-duzen" data-uyg-ekle="-1">${ik('app-window', 17)}Uygulama ekle</button>` : ''}<button class="dk-duzen${dkDuzen ? ' acik' : ''}" data-dk-duzen aria-label="Düzenle">${ik(dkDuzen ? 'check' : 'pencil', 17)}${dkDuzen ? 'Bitti' : ''}</button></div>`;
     const arac = dkDuzen ? `<div class="dk-arac"><button data-dk-s="ekle">${ik('plus', 15)}Sayfa</button><button data-dk-s="ad">${ik('pencil-line', 15)}Adını değiştir</button><button data-dk-s="sol" aria-label="Sayfayı sola al">${ik('arrow-left', 15)}</button><button data-dk-s="sag" aria-label="Sayfayı sağa al">${ik('arrow-right', 15)}</button>${K.sayfalar.length > 1 ? `<button class="tehlike" data-dk-s="sil">${ik('trash-2', 15)}Sayfayı sil</button>` : ''}
       <select data-dk-boyut aria-label="Izgara boyutu">${[[3, 4], [3, 5], [4, 4], [4, 5], [4, 6], [5, 5], [5, 6], [5, 7]].map(([a, b]) => `<option value="${a}x${b}" ${K.sutun === a && K.satir === b ? 'selected' : ''}>${a} × ${b}</option>`).join('')}</select>
       <button data-dk-s="sifirla">${ik('rotate-ccw', 15)}Hazır düzen</button></div>
-      <div class="dk-ipucu">${dkTasi ? 'Taşımak istediğin yere dokun.' : 'Bir tuşa dokunarak düzenle, boş yere dokunarak yeni tuş ekle.'}</div>` : '';
+      <div class="dk-ipucu">${dkTasi ? 'Taşımak istediğin yere dokun.' : 'Sürükleyerek yerini değiştir (sayfa adının üstüne bırakırsan o sayfaya geçer). Dokunarak düzenle, boş yere dokunarak yeni tuş ekle.'}</div>` : '';
     const tuslar = [];
     for (let i = 0; i < n; i++) {
       const t = P.tuslar[i];
@@ -597,16 +618,97 @@ function emoteli(t) { const esc = s => String(s ?? '').replace(/[&<>"']/g, c => 
       <h3>${T.yeni ? 'Yeni tuş' : 'Tuşu düzenle'}</h3>
       <div class="bas-satir">${onIzleme}<label>Tuşun adı<input data-t="ad" maxlength="24" value="${esc(t.ad)}" placeholder="${eylemli ? 'Örn. Mola' : 'Örn. İzleyici'}"></label></div>
       <div class="tur-sec"><button type="button" data-tur="eylem" class="${eylemli ? 'secili' : ''}">${ik('zap', 16)}Eylem tuşu</button><button type="button" data-tur="gosterge" class="${eylemli ? '' : 'secili'}">${ik('gauge', 16)}Gösterge</button></div>
-      ${eylemli ? `<div class="alan">Simge<div class="simgeler">${t.eylemler.some(x => x.tur === 'uygulama') ? `<button type="button" data-simge="uygulama" class="${!t.emoji && t.ikon === 'uygulama' ? 'secili' : ''}" aria-label="Uygulamanın simgesi">${uygIkon(t) ? `<img src="${esc(uygIkon(t))}" alt="" style="width:22px;height:22px">` : ik('app-window', 20)}</button>` : ''}${SIMGELER.map(a => `<button type="button" data-simge="${a}" class="${!t.emoji && t.ikon === a ? 'secili' : ''}" aria-label="${a}">${ik(a, 20)}</button>`).join('')}</div><input data-t="emoji" maxlength="8" placeholder="ya da bir emoji yaz" value="${esc(t.emoji)}"></div>`
+      ${eylemli ? `<div class="alan">Simge<div class="simgeler">${t.eylemler.some(x => x.tur === 'uygulama') ? `<button type="button" data-simge="uygulama" class="${!t.emoji && t.ikon === 'uygulama' ? 'secili' : ''}" aria-label="Uygulamanın simgesi">${uygIkon(t) ? `<img src="${esc(uygIkon(t))}" alt="" style="width:22px;height:22px">` : ik('app-window', 20)}</button>` : ''}${SIMGELER.map(a => `<button type="button" data-simge="${a}" class="${!t.emoji && t.ikon === a ? 'secili' : ''}" aria-label="${a}">${ik(a, 20)}</button>`).join('')}</div><input data-t="emoji" maxlength="8" placeholder="ya da bir emoji yaz" value="${esc(t.emoji)}"><div class="resim-sec">${t.resim ? `<img src="${esc(t.resim)}" alt="">` : ''}<button type="button" data-resim="yukle">${ik('image', 16)}${t.resim ? 'Görseli değiştir' : 'Kendi görselini yükle'}</button>${t.resim ? `<button type="button" data-resim="kaldir">${ik('x', 15)}Görseli kaldır</button>` : ''}</div></div>`
         : `<label>Ne göstersin${sec('gosterge', 'Gösterge', Object.entries(GOSTERGE), t.gosterge || 'izleyici')}</label>`}
       <div class="alan">Renk<div class="renkler">${RENKLER.map(r => `<button type="button" data-renk="${r}" class="${t.renk === r ? 'secili' : ''}" style="background:${r}" aria-label="${r}"></button>`).join('')}</div></div>
-      ${eylemli ? `<div class="alan">Basınca sırayla yapılacaklar${t.eylemler.map((e, i) => `<div class="eylem"><div class="eylem-bas"><span>${i + 1}. <span>${esc(EYLEM[e.tur])}</span></span><button type="button" data-ey="yukari:${i}" aria-label="Yukarı" ${i ? '' : 'disabled'}>${ik('arrow-up', 15)}</button><button type="button" data-ey="asagi:${i}" aria-label="Aşağı" ${i < t.eylemler.length - 1 ? '' : 'disabled'}>${ik('arrow-down', 15)}</button><button type="button" data-ey="sil:${i}" aria-label="Kaldır">${ik('x', 15)}</button></div>${eylemForm(e, i)}</div>`).join('')}
+      ${eylemli ? `<div class="alan">Basınca sırayla yapılacaklar${t.eylemler.map((e, i) => `<div class="eylem"><div class="eylem-bas">${t.eylemler.length > 1 ? `<i class="tutamak" data-ey-tut aria-label="Sürükleyerek sırala">${ik('grip-vertical', 16)}</i>` : ''}<span>${i + 1}. <span>${esc(EYLEM[e.tur])}</span></span><button type="button" data-ey="sil:${i}" aria-label="Kaldır">${ik('x', 15)}</button></div>${eylemForm(e, i)}</div>`).join('')}
         ${t.eylemler.length < 12 ? sec('yeniEylem', 'Eylem ekle', Object.entries(EYLEM), '', '+ Eylem ekle') : ''}</div>
         <label class="onay-sec"><input type="checkbox" data-t="onay" ${t.onay ? 'checked' : ''}>Basınca önce sor</label>` : ''}
       <div class="alt"><button type="button" data-dke="vazgec">Vazgeç</button><button type="button" class="ana" data-dke="kaydet">${ik('check', 17)}Kaydet</button>
         ${T.yeni ? '' : `<button type="button" data-dke="tasi">${ik('move', 16)}Yerini değiştir</button><button type="button" class="tehlike" data-dke="sil">${ik('trash-2', 16)}Sil</button>`}</div>
     </div>`;
     k.firstElementChild.scrollTop = kaydirma;
+  }
+  // ----- sürükle-bırak (düzenleme modunda): tuşlar, sayfalar ve tuşun eylem listesi -----
+  // fareyle ve dokunmayla çalışır; 6 px'ten az kıpırdarsa normal dokunma sayılır
+  let sk = null, surukBitti = 0;
+  function skHedef(x, y, tur) {
+    const el = document.elementFromPoint(x, y); if (!el) return null;
+    if (tur === 'tus') return el.closest('.dk[data-yer]:not(.dk-hayalet)') || el.closest('[data-dk-sayfa]');
+    if (tur === 'sayfa') return el.closest('[data-dk-sayfa]');
+    if (tur === 'eylem') return el.closest('#dke .eylem');
+    return null;
+  }
+  document.addEventListener('pointerdown', e => {
+    if (e.button > 0) return;
+    let tur = null, el = null;
+    const tutamak = e.target.closest('#dke [data-ey-tut]');
+    if (tutamak) { tur = 'eylem'; el = tutamak.closest('.eylem'); }
+    else if (dkDuzen && !e.target.closest('.dke')) {
+      el = e.target.closest('.dk[data-tus]'); if (el) tur = 'tus';
+      else { el = e.target.closest('[data-dk-sayfa]'); if (el) tur = 'sayfa'; }
+    }
+    if (!tur) return;
+    sk = { tur, el, x: e.clientX, y: e.clientY, basladi: false, id: e.pointerId };
+    if (tur === 'eylem') e.preventDefault();
+  });
+  document.addEventListener('pointermove', e => {
+    if (!sk || e.pointerId !== sk.id) return;
+    if (!sk.basladi) {
+      if (Math.hypot(e.clientX - sk.x, e.clientY - sk.y) < 6) return;
+      sk.basladi = true; clearTimeout(basZaman);
+      const r = sk.el.getBoundingClientRect(), h = sk.el.cloneNode(true);
+      h.classList.add('dk-hayalet'); h.removeAttribute('data-yer'); h.removeAttribute('data-tus'); h.removeAttribute('data-dk-sayfa');
+      Object.assign(h.style, { position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', margin: 0, zIndex: 60, pointerEvents: 'none' });
+      document.body.appendChild(h); sk.h = h; sk.dx = sk.x - r.left; sk.dy = sk.y - r.top;
+      sk.el.classList.add('suruklenen'); document.body.classList.add('surukleniyor');
+      if (navigator.vibrate) navigator.vibrate(12);
+    }
+    e.preventDefault();
+    sk.h.style.left = (e.clientX - sk.dx) + 'px'; sk.h.style.top = (sk.tur === 'sayfa' ? sk.el.getBoundingClientRect().top : e.clientY - sk.dy) + 'px';
+    const hd = skHedef(e.clientX, e.clientY, sk.tur);
+    if (sk.hd !== hd) { if (sk.hd) sk.hd.classList.remove('birak'); sk.hd = hd && hd !== sk.el ? hd : null; if (sk.hd) sk.hd.classList.add('birak'); }
+  }, { passive: false });
+  function skBitir(e) {
+    if (!sk || (e && e.pointerId !== sk.id)) return;
+    const s0 = sk; sk = null;
+    if (!s0.basladi) return;
+    surukBitti = Date.now();
+    s0.h.remove(); s0.el.classList.remove('suruklenen'); document.body.classList.remove('surukleniyor');
+    if (s0.hd) s0.hd.classList.remove('birak');
+    const hd = e && e.type === 'pointerup' ? s0.hd : null; if (!hd) return;
+    const P = dkSayfaAl();
+    if (s0.tur === 'tus') {
+      const yer = Number(s0.el.dataset.yer);
+      if (hd.dataset.dkSayfa) { if (hd.dataset.dkSayfa !== P.id) dkKaydet({ islem: 'sayfayaTasi', sayfa: P.id, yer, hedefSayfa: hd.dataset.dkSayfa }); }
+      else dkKaydet({ islem: 'tasi', sayfa: P.id, yer, hedef: Number(hd.dataset.yer) });
+    } else if (s0.tur === 'sayfa') {
+      const l = [...document.querySelectorAll('[data-dk-sayfa]')]; dkKaydet({ islem: 'sayfaTasi', sayfa: s0.el.dataset.dkSayfa, hedef: l.indexOf(hd) });
+    } else if (s0.tur === 'eylem' && taslak) {
+      const l = [...document.querySelectorAll('#dke .eylem')], i = l.indexOf(s0.el), j = l.indexOf(hd), E = taslak.tus.eylemler;
+      if (i >= 0 && j >= 0 && i !== j) { const [x] = E.splice(i, 1); E.splice(j, 0, x); dkeCiz(); }
+    }
+    if (navigator.vibrate) navigator.vibrate(15);
+  }
+  document.addEventListener('dragstart', e => { if (e.target.closest && e.target.closest('.dk, .dke, [data-dk-sayfa]')) e.preventDefault(); });
+  document.addEventListener('pointerup', skBitir);
+  document.addEventListener('pointercancel', skBitir);
+  // sürüklemeden hemen sonra gelen tıklamayı yut (tuş çalışmasın / düzenleyici açılmasın)
+  document.addEventListener('click', e => { if (Date.now() - surukBitti < 350) { e.stopPropagation(); e.preventDefault(); } }, true);
+
+  // ----- kendi görselini yükleme: telefonda galeriden, panelde dosyadan; küçültülüp kaydedilir -----
+  function resimSec() {
+    return new Promise(coz => {
+      const g = document.createElement('input'); g.type = 'file'; g.accept = 'image/*';
+      g.onchange = () => { const f = g.files[0]; if (!f) return coz(null); const im = new Image(), u = URL.createObjectURL(f);
+        im.onload = () => { const n = 96, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'), k = Math.max(n / im.width, n / im.height), w = im.width * k, h = im.height * k;
+          x.imageSmoothingQuality = 'high'; x.drawImage(im, (n - w) / 2, (n - h) / 2, w, h); URL.revokeObjectURL(u);
+          let d = c.toDataURL('image/webp', 0.86); if (!d.startsWith('data:image/webp')) d = c.toDataURL('image/png');
+          if (d.length > 60000) d = c.toDataURL('image/jpeg', 0.8);
+          coz(d); };
+        im.onerror = () => { URL.revokeObjectURL(u); tost('Bu görsel açılamadı', true); coz(null); }; im.src = u; };
+      g.click();
+    });
   }
   // ----- uygulama ekleme (yalnız panelde) -----
   let uygListe = null, uygHedef = null, uygAra = '';
@@ -618,7 +720,7 @@ function emoteli(t) { const esc = s => String(s ?? '').replace(/[&<>"']/g, c => 
     const q = uygAra.toLocaleLowerCase('tr'), l = (uygListe || []).filter(u => !q || u.ad.toLocaleLowerCase('tr').includes(q)).slice(0, 120);
     const ekli = D.uygulamalar || [];
     const liste = `<div class="uyg-liste">${uygListe == null ? '<div class="bos" style="padding:14px">Bilgisayardaki uygulamalar aranıyor…</div>' : l.length ? l.map(u => `<button type="button" data-uyg-yol="${esc(u.yol)}" data-uyg-ad="${esc(u.ad)}">${ik('app-window', 16)}<span data-cevirme>${esc(u.ad)}</span></button>`).join('') : '<div class="bos" style="padding:14px">Uygulama bulunamadı. Aşağıdan dosyasını seçebilirsin.</div>'}</div>`;
-    const ekliHtml = ekli.length ? `<div class="alan">Ekli uygulamalar${ekli.map(u => `<div class="uyg-ekli">${u.ikon ? `<img src="${esc(u.ikon)}" alt="">` : ik('app-window', 16)}<span data-cevirme>${esc(u.ad)}</span>${u.var ? '' : '<small>bu bilgisayarda yok</small>'}<button type="button" data-uyg-sil="${esc(u.id)}" aria-label="Kaldır">${ik('x', 14)}</button></div>`).join('')}</div>` : '';
+    const ekliHtml = ekli.length ? `<div class="alan">Ekli uygulamalar${ekli.map(u => `<div class="uyg-ekli">${u.ikon ? `<img src="${esc(u.ikon)}" alt="">` : ik('app-window', 16)}<span data-cevirme>${esc(u.ad)}</span>${u.var ? '' : '<small>bu bilgisayarda yok</small>'}<button type="button" data-uyg-ikon="${esc(u.id)}" title="Simgeyi değiştir">${ik('image', 14)}Simge</button>${u.ozel ? `<button type="button" data-uyg-ikon-sifirla="${esc(u.id)}" title="Uygulamanın kendi simgesine dön">${ik('rotate-ccw', 14)}</button>` : ''}<button type="button" data-uyg-ad="${esc(u.id)}" aria-label="Adını değiştir">${ik('pencil-line', 14)}</button><button type="button" data-uyg-sil="${esc(u.id)}" aria-label="Kaldır">${ik('x', 14)}</button></div>`).join('')}</div>` : '';
     if (k.querySelector('#uygAra')) { k.querySelector('.uyg-liste').outerHTML = liste; const e2 = k.querySelector('.uyg-ekli-yer'); if (e2) e2.innerHTML = ekliHtml; return; }
     k.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Uygulama ekle"><h3>Uygulama ekle</h3>
       <input id="uygAra" placeholder="Ara: Valorant, Discord, Spotify…" autocomplete="off" value="${esc(uygAra)}">
@@ -644,6 +746,9 @@ function emoteli(t) { const esc = s => String(s ?? '').replace(/[&<>"']/g, c => 
     if (e.target.id === 'uygSec' || e.target.closest('[data-uyg-kapat]')) return uygKapat();
     const y = e.target.closest('[data-uyg-yol]'); if (y) { gonder({ t: 'uygulamaEkle', yol: y.dataset.uygYol, ad: y.dataset.uygAd }); return; }
     if (e.target.closest('[data-uyg-dosya]')) { gonder({ t: 'uygulamaSec' }); return; }
+    const ui2 = e.target.closest('[data-uyg-ikon]'); if (ui2) { const d = await resimSec(); if (d) gonder({ t: 'uygulamaIkon', id: ui2.dataset.uygIkon, resim: d }); return; }
+    const us = e.target.closest('[data-uyg-ikon-sifirla]'); if (us) { gonder({ t: 'uygulamaIkon', id: us.dataset.uygIkonSifirla, resim: null }); return; }
+    const ua = e.target.closest('[data-uyg-ad]'); if (ua) { const u = (D.uygulamalar || []).find(x => x.id === ua.dataset.uygAd); const ad = await metinSor('Uygulamanın adı', u ? u.ad : ''); if (ad) gonder({ t: 'uygulamaAd', id: ua.dataset.uygAd, ad }); return; }
     const sl = e.target.closest('[data-uyg-sil]'); if (sl) { if (await onay('Bu uygulama listeden kaldırılsın mı? Onu açan tuşlar çalışmaz.')) { gonder({ t: 'uygulamaSil', id: sl.dataset.uygSil }); setTimeout(uygCiz, 400); } }
   });
   function dkeKapat() { taslak = null; const k = $('dke'); if (k) k.remove(); }
@@ -652,7 +757,7 @@ function emoteli(t) { const esc = s => String(s ?? '').replace(/[&<>"']/g, c => 
     if (!taslak || !e.target.closest('#dke')) return;
     const g = e.target, t = taslak.tus;
     if (g.dataset.t === 'ad') { t.ad = g.value; taslak.otoAd = !g.value.trim(); dkeOnizle(); }
-    if (g.dataset.t === 'emoji') { t.emoji = g.value.trim(); dkeOnizle(); document.querySelectorAll('#dke [data-simge]').forEach(b => b.classList.toggle('secili', !t.emoji && b.dataset.simge === t.ikon)); }
+    if (g.dataset.t === 'emoji') { t.emoji = g.value.trim(); if (t.emoji && t.resim) { t.resim = ''; const rr = document.querySelector('#dke .resim-sec'); if (rr) { rr.querySelector('img')?.remove(); rr.querySelector('[data-resim="kaldir"]')?.remove(); } } dkeOnizle(); document.querySelectorAll('#dke [data-simge]').forEach(b => b.classList.toggle('secili', !t.emoji && b.dataset.simge === t.ikon)); }
     if (g.dataset.e && /^(metin|sn):/.test(g.dataset.e)) { const [a, i] = g.dataset.e.split(':'); t.eylemler[i][a] = a === 'sn' ? Number(g.value) || 1 : g.value; }
   });
   document.addEventListener('change', e => {
@@ -676,7 +781,8 @@ function emoteli(t) { const esc = s => String(s ?? '').replace(/[&<>"']/g, c => 
     if (e.target.closest('[data-uyg-ekle]')) return;
     if (e.target.id === 'dke') return dkeKapat();
     const T = taslak, t = T.tus;
-    const s1 = e.target.closest('[data-simge]'); if (s1) { t.ikon = s1.dataset.simge; t.emoji = ''; const em = document.querySelector('#dke [data-t="emoji"]'); if (em) em.value = ''; document.querySelectorAll('#dke [data-simge]').forEach(b => b.classList.toggle('secili', b === s1)); dkeOnizle(); return; }
+    const rs = e.target.closest('[data-resim]'); if (rs) { if (rs.dataset.resim === 'kaldir') { t.resim = ''; dkeCiz(); return; } const d = await resimSec(); if (d && taslak) { taslak.tus.resim = d; dkeCiz(); } return; }
+    const s1 = e.target.closest('[data-simge]'); if (s1) { t.ikon = s1.dataset.simge; t.emoji = ''; if (t.resim) { t.resim = ''; return dkeCiz(); } const em = document.querySelector('#dke [data-t="emoji"]'); if (em) em.value = ''; document.querySelectorAll('#dke [data-simge]').forEach(b => b.classList.toggle('secili', b === s1)); dkeOnizle(); return; }
     const rn = e.target.closest('[data-renk]'); if (rn) { t.renk = rn.dataset.renk; document.querySelectorAll('#dke [data-renk]').forEach(b => b.classList.toggle('secili', b === rn)); dkeOnizle(); return; }
     const tr = e.target.closest('[data-tur]'); if (tr) { T.tur = tr.dataset.tur; t.gosterge = T.tur === 'gosterge' ? (t.gosterge || 'izleyici') : null; if (T.tur === 'gosterge' && !t.ad) t.ad = GOSTERGE[t.gosterge]; dkeCiz(); return; }
     const ey = e.target.closest('[data-ey]'); if (ey) { const [a, i0] = ey.dataset.ey.split(':'), i = Number(i0), l = t.eylemler; if (a === 'sil') l.splice(i, 1); if (a === 'yukari' && i > 0) [l[i - 1], l[i]] = [l[i], l[i - 1]]; if (a === 'asagi' && i < l.length - 1) [l[i + 1], l[i]] = [l[i], l[i + 1]]; dkeCiz(); return; }

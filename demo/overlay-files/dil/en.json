@@ -5252,5 +5252,13 @@
  "Deck'e uygulama ekle": "Add app to Deck",
  "Uygulama ya da kısayol": "App or shortcut",
  "Uygulama kısayolları": "App shortcuts",
- "Uygulama kısayolları sekmesine eklendi": "Added to the App shortcuts tab"
+ "Uygulama kısayolları sekmesine eklendi": "Added to the App shortcuts tab",
+ "Sürükleyerek yerini değiştir (sayfa adının üstüne bırakırsan o sayfaya geçer). Dokunarak düzenle, boş yere dokunarak yeni tuş ekle.": "Drag to move (drop on a page name to move it to that page). Tap to edit, tap an empty spot to add a new button.",
+ "Sürükleyerek sırala": "Drag to reorder",
+ "Bu görsel açılamadı": "Couldn't open this image",
+ "Simgeyi değiştir": "Change icon",
+ "Uygulamanın kendi simgesine dön": "Use the app's own icon",
+ "Uygulamanın adı": "App name",
+ "O sayfada boş yer yok": "There's no empty spot on that page",
+ "Görsel çok büyük ya da desteklenmiyor": "The image is too large or not supported"
 }
