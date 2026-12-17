@@ -3065,8 +3065,19 @@ const entIslem = (islem, bolum, veri) => gonder({ t: 'entegrasyonIslem', islem, 
 function entSonucGeldi(m) {
   const el = $('entSonuc');
   if (el && !$('botPerde').classList.contains('gizli')) { el.className = 'ent-sonuc ' + (m.ok ? 'tamam' : 'hata'); el.innerHTML = ikon(m.ok ? 'circle-check' : 'circle-alert', 16) + `<span>${esc(m.mesaj)}</span>`; return; }
+  if (m.bolum === 'obs' && m.ok && /WebSocket/.test(m.mesaj || '')) { obsWsAcildi = true; bildirimGoster(m.mesaj); obsCiz(); return; }
   if (!m.ok) hataGoster(m.mesaj);
 }
+let obsWsAcildi = false;
+// OBS'e kendiliğinden bağlanma durumu (OBS ayarı bu bilgisayardaki OBS klasöründen okunur)
+function obsOtoHtml() {
+  const e = (typeof ent !== 'undefined' && ent && ent.obs) || {}, o = e.oto; if (!o || e.bagli) return '';
+  if (!o.bulundu) return `<div class="obs-kurulum-bant bilgi">${ikon('info', 16)}<span><b>Bu bilgisayarda OBS bulunamadı</b><small>OBS Studio'yu kurup bir kez açınca Chatpark ona kendiliğinden bağlanır.</small></span></div>`;
+  if (!o.etkin && !obsWsAcildi && !o.yeniBaslat) return `<div class="obs-kurulum-bant">${ikon('plug', 16)}<span><b>OBS'te WebSocket kapalı</b><small>Chatpark'ın OBS'e bağlanabilmesi için açık olmalı. Senin yerine açabilirim; şifreyi de kendim ayarlarım.</small></span><div class="obs-kurulum-arac"><button class="kick-buton kucuk" type="button" data-obs-ws-ac>${ikon('plug', 15)}WebSocket'i aç</button></div></div>`;
+  if (obsWsAcildi || o.yeniBaslat) return `<div class="obs-kurulum-bant">${ikon('rotate-ccw', 16)}<span><b>OBS'i kapatıp yeniden aç</b><small>WebSocket açıldı. OBS yeniden açılınca Chatpark kendiliğinden bağlanır, sahnelerin de kurulur.</small></span></div>`;
+  return `<div class="obs-kurulum-bant bilgi">${ikon('loader-circle', 16)}<span><b>OBS'e bağlanılıyor</b><small>Şifre bu bilgisayardaki OBS'ten okundu; OBS açık değilse açınca bağlanır.</small></span></div>`;
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-obs-ws-ac]')) entIslem('obsWebsocketAc', 'obs'); });
 // Discord bildirim penceresi: mesajın Discord'da nasıl görüneceği (sunucudaki kartla aynı düzen)
 const DC_RENK = { kick: '#53fc18', twitch: '#9146ff', ytLive: '#ff0000', ytVideo: '#ff0000', tiktok: '#fe2c55' };
 const DC_PLATFORM = { kick: 'Kick', twitch: 'Twitch', ytLive: 'YouTube', ytVideo: 'YouTube', tiktok: 'TikTok' };
@@ -3154,7 +3165,7 @@ function entPenceresi(bolum) {
       <div class="bp-kutu">${entOnay('enAcik', '<b>OBS\'e bağlan</b>', A.acik)}</div>
       ${A.acik ? entDurumSatiri(A.bagli ? { bilgi: 'OBS\'e bağlı' } : { hata: A.hata || 'Bağlanılıyor…' }) : ''}
       <p class="aciklama">Bağlandıktan sonra Sadakat sistemi › Mağaza'da ödül oluştururken "OBS'te" bölümünden sahne ya da kaynak seçebilirsin.</p>
-      <div class="ent-arac"><button class="kucuk-buton" id="enTest">${ikon('refresh-cw', 15)}Bağlantıyı dene</button></div><div id="entSonuc"></div><div id="enKurulum">${obsKurulumHtml(A.bagli ? 'studyo' : 'form')}</div>`,
+      <div class="ent-arac"><button class="kucuk-buton" id="enTest">${ikon('refresh-cw', 15)}Bağlantıyı dene</button></div><div id="entSonuc"></div><div id="enKurulum">${obsKurulumHtml(A.bagli ? 'studyo' : 'form')}</div><div class="obs-oto-yer">${obsOtoHtml()}</div>`,
       () => entIslem('kaydet', 'obs', { acik: $('enAcik').checked, adres: $('enAdres').value, ...($('enSifre').value ? { sifre: $('enSifre').value } : {}) }));
     $('enTest').onclick = () => { $('enAcik').checked = true; entIslem('kaydet', 'obs', { acik: true, adres: $('enAdres').value, ...($('enSifre').value ? { sifre: $('enSifre').value } : {}) }); $('entSonuc').className = 'ent-sonuc bilgi'; $('entSonuc').textContent = 'Bağlanılıyor…'; setTimeout(() => entIslem('test', 'obs'), 1500); };
   }
@@ -3294,6 +3305,7 @@ function spotifyPenceresi() {
 function entegrasyonGeldi(m) {
   ent = m.entegrasyon;
   if (sayfa === 'panel') obsSahneCiz();
+  if (typeof obsKurulumCiz === 'function') obsKurulumCiz();
   // Discord ile bağlanınca açık pencereyi yeni durumla yeniden çiz
   if (entPencere && !$('botPerde').classList.contains('gizli')) {
     const [, alt] = entPencere.bolum.split('.'), A = ent.discord && ent.discord[alt];
@@ -4354,11 +4366,13 @@ function obsKurulumCiz() {
   const h = $('obsKurulumBaslik'); if (h) h.innerHTML = obsKurulumHtml('baslik');
   const e = $('enKurulum'); if (e) e.innerHTML = obsKurulumHtml('form');
   document.querySelectorAll('.obs-kurulum-form').forEach(x => { x.innerHTML = obsKurulumHtml('form'); });
+  document.querySelectorAll('.obs-oto-yer').forEach(x => { x.innerHTML = obsOtoHtml(); });
 }
 function obsKurulumBitti(m) {
   obsKurulumMesgul = false; obsKurulumCiz();
   const r = m.rapor || {}, eksik = r.eksik || [];
-  if (m.otomatik) { bildirimGoster(eksik.length ? `Başka bilgisayardaki değişiklikler OBS'e kuruldu (${eksik.length} uyarı)` : 'Başka bilgisayardaki değişiklikler OBS\'e kuruldu'); if (!eksik.length) return; }
+  if (m.birlesti) { bildirimGoster('Bu bilgisayardaki OBS sahneleri hesabındakilerle birleştirildi; ikisi de artık aynı'); if (!eksik.length) return; }
+  else if (m.otomatik) { bildirimGoster(eksik.length ? `Başka bilgisayardaki değişiklikler OBS'e kuruldu (${eksik.length} uyarı)` : 'Başka bilgisayardaki değişiklikler OBS\'e kuruldu'); if (!eksik.length) return; }
   pencere('OBS\'e kuruldu', `<p class="aciklama">${(obsKur || {}).sahne || 0} sahne ve ${(obsKur || {}).kaynak || 0} kaynak OBS'e kuruldu. Bundan sonra OBS'te yaptığın değişiklikler de hesabına kaydedilir.</p>
     ${eksik.length ? `<p class="aciklama"><b>Elle bakman gerekenler:</b></p><ul class="obs-kurulum-eksik">${eksik.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}`);
 }
@@ -4436,6 +4450,7 @@ function obsBaglantiFormu(o) {
     : o.kod === 'kapali' ? 'OBS açık değil ya da WebSocket sunucusu kapalı. OBS açılınca Chatpark 5 saniye içinde kendiliğinden bağlanır.'
     : 'OBS › Araçlar › WebSocket Sunucu Ayarları\'nda <b>WebSocket sunucusunu etkinleştir</b>\'i aç, şifreyi <b>Bağlantı bilgilerini göster</b>\'den kopyala.';
   return `<form class="obs-form">
+    <div class="obs-oto-yer">${obsOtoHtml()}</div>
     <div class="obs-kurulum-form">${obsKurulumHtml('form')}</div>
     <p class="aciklama">${ipucu}</p>
     <div class="obs-form-satir"><label>Adres<input name="adres" value="${esc(e.adres || 'ws://127.0.0.1:4455')}" placeholder="ws://127.0.0.1:4455" autocomplete="off" spellcheck="false" data-cevirme></label>
