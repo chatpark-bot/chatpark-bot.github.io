@@ -5482,5 +5482,9 @@
  "Ses panosunda ses yok": "The soundboard has no sounds",
  "O sayfada yeterince boş yer yok": "Not enough empty spots on that page",
  "Bu yer dolu": "This spot is taken",
- "Z": "Z"
+ "Z": "Z",
+ "Sık": "Frequent",
+ "Özel": "Special",
+ "Bu kategoride henüz bir şey yok.": "Nothing in this category yet.",
+ "\"{a}\" için {b} sonuç": "{b} results for \"{a}\""
 }

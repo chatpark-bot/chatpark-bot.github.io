@@ -18,7 +18,7 @@
     sayfa: ['Sayfaya git', 'layers', 'Akış', '#8b93a7'], bekle: ['Bekle', 'hourglass', 'Akış', '#8b93a7']
   };
   const TIP = { tut: ['Bas-konuş', 'mic-vocal', 'Basılı tuttukça açık, bırakınca kapalı', '#53fc18'], kaydirici: ['Ses kaydırıcısı', 'sliders-horizontal', 'Kaydırarak sesi aç/kıs', '#2dd4bf'], zamanlayici: ['Zamanlayıcı', 'timer', 'Geri sayar, bitince eylem çalışır', '#ff9f43'], sayac: ['Sayaç', 'hash', 'Her basışta bir artar', '#ff5ca8'], klasor: ['Klasör', 'folder', 'İçinde başka tuşlar', '#ffd23f'] };
-  const KATLAR = [['Özel tuşlar', 'sparkles'], ['OBS', 'clapperboard'], ['Yayın', 'radio'], ['Sohbet', 'message-square'], ['Ses ve oyunlar', 'gamepad-2'], ['Bilgisayar', 'monitor'], ['Gösterge', 'gauge'], ['Akış', 'layers']];
+  const KATLAR = [['Sık', 'star'], ['OBS', 'clapperboard'], ['Yayın', 'radio'], ['Ses', 'volume-2'], ['Bilgisayar', 'monitor'], ['Gösterge', 'gauge'], ['Özel', 'sparkles']];
   const KAPALI_SIMGE = { mic: 'mic-off', 'mic-vocal': 'mic-off', 'volume-2': 'volume-x', 'volume-1': 'volume-x', headphones: 'volume-x', eye: 'eye-off' };
   const MODLU = ['kaynak', 'sustur', 'oyun', 'baskin', 'kayit'];
   const TEMA = { koyu: 'Koyu', cam: 'Cam', neon: 'Neon', mat: 'Mat', minimal: 'Sade', kick: 'Kick' };
@@ -315,6 +315,7 @@
       titre(14);
     }
     function ogeBirak(kod, yer) {
+      sikKaydet(kod);
       const P = sayfaAl(), var_ = P.tuslar[yer];
       if (kod === 'tip|klasor') { if (var_) return tost('Klasör boş bir yere eklenir', { hata: true }); return klasorYap(yer); }
       const t = ogeTus(kod); if (!t) return;
@@ -328,7 +329,7 @@
       if (e.button > 0 || sk) return;
       const tut = e.target.closest('.dkx-tut');
       if (tut) { sk = { tur: 'eylem', el: tut.closest('.dkx-eylem'), x: e.clientX, y: e.clientY, id: e.pointerId, basladi: false }; e.preventDefault(); return; }
-      const og = MASA && e.target.closest('.dkm-sag .dkx-oge[data-oge]');
+      const og = MASA && e.target.closest('.dkm-sag [data-oge]');
       if (og) sk = { tur: 'oge', el: og, x: e.clientX, y: e.clientY, id: e.pointerId, basladi: false };
     });
     document.addEventListener('click', e => { if (Date.now() - yut < 350) { e.stopPropagation(); e.preventDefault(); } }, true);
@@ -558,7 +559,7 @@
     function ogeler(amac) {
       const d = D(), O = d.obs || {}, l = [];
       const ekle = (kat, kod, ad, alt, ikon, renk, resim) => l.push({ kat, kod, ad, alt, ikon, renk, resim });
-      if (amac !== 'eylem') for (const [id, [ad, ikon, alt, renk]] of Object.entries(TIP)) ekle('Özel tuşlar', 'tip|' + id, ad, alt, ikon, renk);
+      if (amac !== 'eylem') for (const [id, [ad, ikon, alt, renk]] of Object.entries(TIP)) ekle('Özel', 'tip|' + id, ad, alt, ikon, renk);
       for (const s of O.sahneler || []) ekle('OBS', 'sahne|' + s, s, 'Sahneye geç', 'clapperboard', '#3ea6ff');
       for (const x of (O.ses || [])) ekle('OBS', 'sustur|' + x.ad, x.ad, 'Sesi aç/kapat', /mic|mik|aux/i.test(x.ad) ? 'mic' : 'volume-2', '#53fc18');
       ekle('OBS', 'kaynak', 'Kaynağı göster/gizle', 'Sahnedeki bir kaynak', 'eye', '#2dd4bf');
@@ -567,17 +568,17 @@
       for (const [id, [ad, ikon]] of Object.entries(EKRAN)) ekle('Yayın', 'ekran|' + id, ad, 'Yayın ekranı', ikon, id === 'kapat' ? '#53fc18' : '#ff9f43');
       ekle('Yayın', 'an', 'Anı işaretle', 'Yayın özetine', 'map-pin', '#ffd23f');
       ekle('Yayın', 'baskin', 'Baskın koruması', 'Aç/kapat', 'shield-check', '#ff9f43');
-      ekle('Sohbet', 'yaz', 'Sohbete yaz', 'Bot hesabıyla mesaj ya da /komut', 'send', '#3ea6ff');
-      for (const s of (d.sesler || [])) ekle('Ses ve oyunlar', 'ses|' + s.id, s.ad, 'Ses efekti', null, '#a78bfa', s.ikon);
-      for (const g of (d.oyunlar || []).filter(x => !x.widget)) ekle('Ses ve oyunlar', 'oyun|' + g.id, g.ad, 'Oyunu aç/kapat', 'gamepad-2', '#ff9f43');
-      ekle('Ses ve oyunlar', 'oyun', 'Widget aç/kapat', 'Bir widget seç', 'layout-grid', '#ff9f43');
-      ekle('Ses ve oyunlar', 'aksiyon', 'Oyun düğmesi', 'Çark çevir, oylama aç…', 'zap', '#ff5ca8');
+      ekle('Yayın', 'yaz', 'Sohbete yaz', 'Bot hesabıyla mesaj ya da /komut', 'send', '#3ea6ff');
+      for (const s of (d.sesler || [])) ekle('Ses', 'ses|' + s.id, s.ad, 'Ses efekti', null, '#a78bfa', s.ikon);
+      for (const g of (d.oyunlar || []).filter(x => !x.widget)) ekle('Ses', 'oyun|' + g.id, g.ad, 'Oyunu aç/kapat', 'gamepad-2', '#ff9f43');
+      ekle('Ses', 'oyun', 'Widget aç/kapat', 'Bir widget seç', 'layout-grid', '#ff9f43');
+      ekle('Ses', 'aksiyon', 'Oyun düğmesi', 'Çark çevir, oylama aç…', 'zap', '#ff5ca8');
       for (const u of (d.uygulamalar || [])) ekle('Bilgisayar', 'uygulama|' + u.id, u.ad, u.var ? 'Uygulamayı aç' : 'Bu bilgisayarda yok', 'app-window', '#3ea6ff', u.ikon);
       ekle('Bilgisayar', 'link', 'Web sitesi aç', 'Bilgisayarın tarayıcısında', 'globe', '#2dd4bf');
       ekle('Bilgisayar', 'kisayol', 'Kısayol tuşu', 'Ör. Discord\'da sesi kapat', 'keyboard', '#6d7cff');
       if (amac !== 'eylem') for (const [g, [ad, ikon]] of Object.entries(GOSTERGE)) ekle('Gösterge', 'g|' + g, ad, 'Canlı bilgi', ikon, '#53fc18');
-      for (const p of gorunenler()) ekle('Akış', 'sayfa|' + p.id, p.ad, 'Sayfaya git', 'layers', '#8b93a7');
-      ekle('Akış', 'bekle', 'Bekle', 'Sonraki eylemden önce', 'hourglass', '#8b93a7');
+      for (const p of gorunenler()) ekle('Özel', 'sayfa|' + p.id, p.ad, 'Sayfaya git', 'layers', '#8b93a7');
+      ekle('Özel', 'bekle', 'Bekle', 'Sonraki eylemden önce', 'hourglass', '#8b93a7');
       return l;
     }
     // öğeden eylem / tuş
@@ -612,19 +613,44 @@
       const e = ogeEylem(kod), bos = !kod.includes('|') && ['kaynak', 'oyun', 'aksiyon', 'yaz', 'bekle', 'link', 'kisayol'].includes(tur);
       return { ad: bos ? '' : String(oge.ad || '').slice(0, 24), ikon: tur === 'uygulama' ? 'uygulama' : oge.ikon || TUR[tur][1], emoji: oge.resim && !/^data:/.test(oge.resim) ? oge.resim : '', renk: oge.renk || TUR[tur][3], eylemler: [e], etiket: true, stil: 'sade' };
     }
-    function oyeHtml(x) { const oi = x.resim ? (/^data:/.test(x.resim) ? `<img src="${esc(x.resim)}" alt="">` : esc(x.resim)) : ik(x.ikon || 'zap', 17); return `<button type="button" class="dkx-oge" data-oge="${esc(x.kod)}" style="--r:${esc(x.renk || '#53fc18')}"><span class="oi">${oi}</span><span><span data-cevirme>${esc(x.ad)}</span><small>${esc(x.alt || '')}</small></span></button>`; }
-    function kutuphaneHtml(amac, ara) {
-      const q = String(ara || '').toLocaleLowerCase('tr'), l = ogeler(amac).filter(x => !q || (x.ad + ' ' + x.alt).toLocaleLowerCase('tr').includes(q));
-      const gruplar = KATLAR.map(([kat, ikon]) => { const g = l.filter(x => x.kat === kat); const ekUyg = kat === 'Bilgisayar' && MASA && !q; if (!g.length && !ekUyg) return ''; return `<div class="dkx-kat"><h4>${ik(ikon, 14)}<span>${esc(kat)}</span></h4><div class="dkx-kat-l">${g.map(oyeHtml).join('')}${ekUyg ? `<button type="button" class="dkx-oge" data-uyg-ekle style="--r:#8b93a7"><span class="oi">${ik('plus', 17)}</span><span>Uygulama ekle<small>Valorant, Discord…</small></span></button>` : ''}</div></div>`; }).join('');
-      return gruplar || '<div class="dkx-ipucu">Sonuç yok.</div>';
+    // kütüphane: üstte kategori sekmeleri, içeride kompakt kutular; "Sık" en çok eklediklerin
+    let kutKat = 'Sık';
+    function sikKaydet(kod) { cihaz.sik = cihaz.sik || {}; cihaz.sik[kod] = (cihaz.sik[kod] || 0) + 1; cihazKaydet(); }
+    function sikListe(l) {
+      const say = cihaz.sik || {}, sirali = l.filter(x => say[x.kod]).sort((a, b) => say[b.kod] - say[a.kod]);
+      if (sirali.length >= 6) return sirali.slice(0, 12);
+      // henüz az kullanıldıysa en işe yarar olanlarla tamamla
+      const oneri = [x => /^sustur\|/.test(x.kod) && /mic|mik|aux/i.test(x.ad), x => /^sahne\|/.test(x.kod), x => x.kod === 'an', x => x.kod === 'replay', x => x.kod === 'ekran|ara', x => x.kod === 'ekran|kapat', x => x.kod === 'tip|tut', x => x.kod === 'g|izleyici', x => /^ses\|/.test(x.kod), x => /^uygulama\|/.test(x.kod), x => x.kod === 'kayit'];
+      const ek = []; for (const f of oneri) for (const x of l.filter(f).slice(0, 2)) if (!sirali.includes(x) && !ek.includes(x)) ek.push(x);
+      return [...sirali, ...ek].slice(0, 12);
     }
+    function oyeHtml(x, altGoster) {
+      const oi = x.resim ? (/^data:/.test(x.resim) ? `<img src="${esc(x.resim)}" alt="">` : `<span class="emo">${esc(x.resim)}</span>`) : ik(x.ikon || 'zap', 20);
+      return `<button type="button" class="dkx-kutu" data-oge="${esc(x.kod)}" style="--r:${esc(x.renk || '#53fc18')}" title="${esc(x.ad)} · ${esc(x.alt || '')}"><span class="oi">${oi}</span><span class="oa" data-cevirme>${esc(x.ad)}</span>${altGoster && x.alt ? `<span class="ot">${esc(x.alt)}</span>` : ''}</button>`;
+    }
+    function kutuphaneHtml(amac, ara) {
+      const q = String(ara || '').toLocaleLowerCase('tr'), hepsi = ogeler(amac);
+      const katlar = KATLAR.filter(([k]) => k === 'Sık' || hepsi.some(x => x.kat === k) || (k === 'Bilgisayar' && MASA));
+      if (!katlar.some(([k]) => k === kutKat)) kutKat = 'Sık';
+      const uygEkle = MASA ? `<button type="button" class="dkx-kutu ekle" data-uyg-ekle style="--r:#8b93a7"><span class="oi">${ik('plus', 20)}</span><span class="oa">Uygulama ekle</span></button>` : '';
+      const l = q ? hepsi.filter(x => (x.ad + ' ' + x.alt + ' ' + x.kat).toLocaleLowerCase('tr').includes(q)) : kutKat === 'Sık' ? sikListe(hepsi) : hepsi.filter(x => x.kat === kutKat);
+      const sekmeler = `<div class="dkx-katlar" role="tablist">${katlar.map(([k, i]) => `<button type="button" role="tab" data-kat-sec="${esc(k)}" class="${!q && kutKat === k ? 'secili' : ''}" aria-selected="${!q && kutKat === k}">${ik(i, 14)}<span>${esc(k)}</span></button>`).join('')}</div>`;
+      const izgara = l.length || (!q && kutKat === 'Bilgisayar') ? `<div class="dkx-kutular">${l.map(x => oyeHtml(x, q || kutKat === 'Sık')).join('')}${!q && kutKat === 'Bilgisayar' ? uygEkle : ''}</div>` : `<div class="dkx-ipucu">${q ? 'Sonuç yok.' : 'Bu kategoride henüz bir şey yok.'}</div>`;
+      return sekmeler + (q ? `<div class="dkx-ipucu sol">"${esc(ara)}" için ${l.length} sonuç</div>` : '') + izgara;
+    }
+    document.addEventListener('click', e => {
+      const ks = e.target.closest('[data-kat-sec]'); if (!ks) return;
+      kutKat = ks.dataset.katSec;
+      for (const [kut, ara] of [['dkxKut', 'dkxAra'], ['dkxYanKut', 'dkxYanAra']]) { const el = document.getElementById(kut); if (!el) continue; const a = document.getElementById(ara); if (a) a.value = ''; if (kut === 'dkxYanKut') yanAra = ''; el.innerHTML = kutuphaneHtml(el.dataset.amac || 'tus', ''); }
+    });
     // telefonda: yeni tuş ya da tuşa eylem eklemek için seçici
     function secici(ops) {
-      const ic = `<div class="dkx-secici"><label class="ara">${ik('search', 16)}<input id="dkxAra" placeholder="Ara: sahne, mikrofon, Valorant…" autocomplete="off"></label><div id="dkxKut">${kutuphaneHtml(ops.amac, '')}</div></div>`;
+      const ic = `<div class="dkx-secici"><label class="ara">${ik('search', 16)}<input id="dkxAra" placeholder="Ara: sahne, mikrofon, Valorant…" autocomplete="off"></label><div id="dkxKut" data-amac="${ops.amac}">${kutuphaneHtml(ops.amac, '')}</div></div>`;
       const k = katman(ops.amac === 'eylem' ? 'Eylem ekle' : 'Bu tuş ne yapsın?', ic, { kapat: ops.kapat });
       k.querySelector('#dkxAra').oninput = e => { k.querySelector('#dkxKut').innerHTML = kutuphaneHtml(ops.amac, e.target.value); };
       k.addEventListener('click', e => {
         const og = e.target.closest('[data-oge]'); if (og) {
+          sikKaydet(og.dataset.oge);
           if (ops.amac === 'eylem') { katmanKapat(); taslak.tus[ops.alan || 'eylemler'].push(ogeEylem(og.dataset.oge)); otoAd(); acikDuzenleyici(); degisti(); return; }
           if (og.dataset.oge === 'tip|klasor') { katmanKapat(); return klasorYap(ops.yer); }
           const t = ogeTus(og.dataset.oge), P = sayfaAl();
@@ -875,7 +901,7 @@
       if (!yan.querySelector('#dkxYanKut') || yan.dataset.mod !== String(yanKutuphane) + secili) {
         yan.dataset.mod = String(yanKutuphane) + secili;
         yan.innerHTML = `<div class="dkm-bas"><div><h2>${esc(baslik)}</h2><p>${esc(alt)}</p></div>${yanKutuphane === 'eylem' ? `<button type="button" class="dkx-arac" data-yan="geri" aria-label="Geri">${ik('arrow-left', 17)}</button>` : ''}</div>
-          <div class="dkx-secici"><label class="ara">${ik('search', 16)}<input id="dkxYanAra" placeholder="Ara: sahne, mikrofon, Valorant…" autocomplete="off" value="${esc(yanAra)}"></label><div id="dkxYanKut">${kutuphaneHtml(yanKutuphane === 'eylem' ? 'eylem' : 'tus', yanAra)}</div></div>`;
+          <div class="dkx-secici"><label class="ara">${ik('search', 16)}<input id="dkxYanAra" placeholder="Ara: sahne, mikrofon, Valorant…" autocomplete="off" value="${esc(yanAra)}"></label><div id="dkxYanKut" data-amac="${yanKutuphane === 'eylem' ? 'eylem' : 'tus'}">${kutuphaneHtml(yanKutuphane === 'eylem' ? 'eylem' : 'tus', yanAra)}</div></div>`;
       }
     }
     if (MASA) {
@@ -891,7 +917,7 @@
         if (e.target.closest('.dkx-duz')) return;
         const og = e.target.closest('[data-oge]');
         if (og) {
-          if (yanKutuphane === 'eylem' && taslak) { taslak.tus[yanAlan].push(ogeEylem(og.dataset.oge)); otoAd(); yanKutuphane = null; yan.dataset.tus = ''; yanCiz(); degisti(); return; }
+          if (yanKutuphane === 'eylem' && taslak) { sikKaydet(og.dataset.oge); taslak.tus[yanAlan].push(ogeEylem(og.dataset.oge)); otoAd(); yanKutuphane = null; yan.dataset.tus = ''; yanCiz(); degisti(); return; }
           let yer = secili != null && !P.tuslar[secili] ? secili : null;
           if (yer == null) { const n = K().sutun * K().satir, kap = kaplanan(P, K()); for (let i = 0; i < n; i++) if (!P.tuslar[i] && !kap.has(i)) { yer = i; break; } }
           if (yer == null) return tost('Bu sayfada boş yer yok', { hata: true });
