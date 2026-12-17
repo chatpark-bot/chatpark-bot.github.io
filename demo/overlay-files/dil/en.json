@@ -5071,5 +5071,12 @@
  "{a} puan (yeni bakiye {b})": "{a} points (new balance {b})",
  "Telefondan": "From phone",
  "\"{a}\" bu sahnede zaten var.": "\"{a}\" is already in this scene.",
- "html:İzleyiciler oyunlarda coin kazanır. Sohbete <code>!coin</code> yazan kendi bakiyesini, <code>!coin @isim</code> yazan o izleyicinin bakiyesini görür.": "Viewers earn coins in games. Typing <code>!coin</code> in chat shows their own balance; <code>!coin @name</code> shows that viewer's balance."
+ "html:İzleyiciler oyunlarda coin kazanır. Sohbete <code>!coin</code> yazan kendi bakiyesini, <code>!coin @isim</code> yazan o izleyicinin bakiyesini görür.": "Viewers earn coins in games. Typing <code>!coin</code> in chat shows their own balance; <code>!coin @name</code> shows that viewer's balance.",
+ "Kamerayı bırak, çerçeveye otursun": "Drop the camera to fit it in the frame",
+ "Kamera çerçeveye oturtuldu": "Camera fitted into the frame",
+ "Kamera çerçevesine oturt": "Fit into camera frame",
+ "Kamera çerçevesi açık değil ya da bu sahnede Chatpark kaynağı yok.": "The camera frame is off, or this scene has no Chatpark source.",
+ "Çerçevenin yeri okunamadı.": "Couldn't read the frame's position.",
+ "Kameranın görüntüsü alınamadı. Kamera açık mı, başka bir uygulama kullanıyor olabilir mi?": "Couldn't get the camera image. Is the camera on, or is another app using it?",
+ "Stüdyo'da kamerayı önizlemede tutup bu çerçevenin içine bırakırsan kamera çerçeveye kendiliğinden oturur.": "In Studio, drag your camera in the preview and drop it inside this frame; it fits into the frame automatically."
 }

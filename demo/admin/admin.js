@@ -4553,6 +4553,43 @@ function obsAyarKokCiz(el) {
     <div class="obs-ayar-alt"><button type="button" class="kucuk-buton" data-oa-eylem="ozellik">${ikon('settings', 14)}OBS'te özellikler</button><button type="button" class="kucuk-buton" data-oa-eylem="filtre">${ikon('sliders-horizontal', 14)}Filtreler</button><button type="button" class="kucuk-buton tehlike-yazi" data-obs-kaynak-sil="${d.id}" data-ad="${esc(d.ad)}">${ikon('trash-2', 14)}Sahneden kaldır</button></div>
   </div>`;
 }
+// ---------- kamera çerçevesi: kamerayı çerçevenin içine bırakınca kendiliğinden oturur ----------
+const KAMERA_TUR = /dshow_input|av_capture_input|v4l2_input|camera|video_capture|ndi_source|decklink/i;
+const obsKameraMi = k => !!k && KAMERA_TUR.test(String(k.tur || ''));
+// kamera çerçevesi widget'ının OBS tuvalindeki yeri (açık değilse ya da sahnede Chatpark kaynağı yoksa null)
+function kcCerceve() {
+  const g = (durum.games || []).find(x => x.id === 'kamera-cercevesi'); if (!g || !g.enabled) return null;
+  const o = durum.obsCanli || {}, T = obsTaban();
+  const cp = (o.kaynaklar || []).find(k => k.cp && k.acik && k.kutu); if (!cp) return null;
+  const S = g.settings || {}, Y = (durum.overlayLayout || {})['kamera-cercevesi'];
+  if (Y && Y.visible === false) return null;
+  const w0 = Number(S.genislik) || 480, h0 = Number(S.yukseklik) || 270;
+  let x, y, sc;
+  if (Y && Number.isFinite(Number(Y.x)) && Number.isFinite(Number(Y.y))) { sc = Number(Y.scale) || 1; x = Number(Y.x); y = Number(Y.y); }
+  else {   // ayardaki köşe + kenar boşluğu (overlay sayfası Chatpark kaynağının boyutunda açılır)
+    sc = Number(S.boyut) || 1; const k = S.konum || 'sag-alt', b = Number(S.kenar ?? 40), w = w0 * sc, h = h0 * sc;
+    x = /sol/.test(k) ? b : /sag/.test(k) ? T.w - b - w : (T.w - w) / 2;
+    y = /ust/.test(k) ? b : /alt/.test(k) ? T.h - b - h : (T.h - h) / 2;
+  }
+  const f = cp.kutu.w / T.w, fy = cp.kutu.h / T.h;
+  return { x: Math.round(cp.kutu.x + x * f), y: Math.round(cp.kutu.y + y * fy), w: Math.round(w0 * sc * f), h: Math.round(h0 * sc * fy) };
+}
+const kcIcinde = (b, c) => { const mx = b.x + b.w / 2, my = b.y + b.h / 2; return mx > c.x && mx < c.x + c.w && my > c.y && my < c.y + c.h; };
+// sürüklerken çerçevenin yerini önizlemede göster
+function kcHedefGoster(kat, c, ustunde) {
+  let h = kat.querySelector('.obs-kc-hedef');
+  if (!c) { if (h) h.remove(); return; }
+  const T = obsTaban();
+  if (!h) { h = document.createElement('div'); h.className = 'obs-kc-hedef'; h.innerHTML = '<span>Kamerayı bırak, çerçeveye otursun</span>'; kat.appendChild(h); }
+  Object.assign(h.style, { left: c.x / T.w * 100 + '%', top: c.y / T.h * 100 + '%', width: c.w / T.w * 100 + '%', height: c.h / T.h * 100 + '%' });
+  h.classList.toggle('ustunde', !!ustunde);
+}
+function kcOturt(sahne, id) {
+  const c = kcCerceve(); if (!c) return hataGoster('Kamera çerçevesi açık değil ya da bu sahnede Chatpark kaynağı yok.');
+  obsKutuYerel(id, c); obsSahneCiz();
+  obsKomut('kaynakDuzenle', { sahne, id, cerceveye: c });
+  bildirimGoster('Kamera çerçeveye oturtuldu');
+}
 // önizlemede sürükleme ve köşeden boyutlandırma
 document.addEventListener('pointerdown', e => {
   const kutuEl = e.target.closest('.obs-kutular .obs-kutu'); if (!kutuEl || e.button !== 0) return;
@@ -4563,6 +4600,7 @@ document.addEventListener('pointerdown', e => {
   if (x.kilitli) return;
   const el = kat.querySelector(`[data-obs-kutu="${id}"]`) || kutuEl;
   obsKutuSurukle = { id, el, kat, mod: e.target.dataset.k || 'tasi', x0: e.clientX, y0: e.clientY, b0: { ...x.kutu }, olcek: kat.clientWidth / obsTaban().w, son: { ...x.kutu } };
+  if (obsKameraMi(x) && obsKutuSurukle.mod === 'tasi') obsKutuSurukle.cerceve = kcCerceve();
   kat.setPointerCapture && kat.setPointerCapture(e.pointerId);
   obsOnizlemeIste(true);
   el.classList.add('surukleniyor');
@@ -4589,6 +4627,7 @@ document.addEventListener('pointermove', e => {
   }
   b = { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.w), h: Math.round(b.h) };
   S.son = b;
+  if (S.cerceve) { S.cerceveUstu = !e.shiftKey && kcIcinde(b, S.cerceve); kcHedefGoster(S.kat, S.cerceve, S.cerceveUstu); }
   Object.assign(S.el.style, { left: b.x / T.w * 100 + '%', top: b.y / T.h * 100 + '%', width: b.w / T.w * 100 + '%', height: b.h / T.h * 100 + '%' });
   // OBS'e en fazla 10 kez/sn gönder; son konum her zaman gider
   clearTimeout(obsGonderZaman);
@@ -4600,6 +4639,8 @@ document.addEventListener('pointerup', () => {
   const S = obsKutuSurukle; if (!S) return;
   obsKutuSurukle = null; clearTimeout(obsGonderZaman);
   S.el.classList.remove('surukleniyor');
+  kcHedefGoster(S.kat, null);
+  if (S.cerceveUstu) { const o = durum.obsCanli || {}; kcOturt(o.secili || o.aktif, S.id); return; }
   if (S.son.x !== S.b0.x || S.son.y !== S.b0.y || S.son.w !== S.b0.w || S.son.h !== S.b0.h) { obsKutuYerel(S.id, S.son); obsDuzenle({ kutu: S.son }); }
   obsSahneCiz();
 });
@@ -4797,6 +4838,7 @@ function obsKaynakMenu(id, x, y, panelden) {
       { ad: 'Sağ alt köşe', ik: 'arrow-down-right', is: () => duz({ yer: 'sagAlt', sessiz: true }) },
       { ad: 'Sol alt köşe', ik: 'arrow-down-left', is: () => duz({ yer: 'solAlt', sessiz: true }) },
       { ad: 'Yatay aynala', ik: 'flip-horizontal-2', is: () => duz({ obsPencere: 'yansit', sessiz: true }) },
+      ...(obsKameraMi(k) && kcCerceve() ? [{ ad: 'Kamera çerçevesine oturt', ik: 'frame', is: () => kcOturt(sahne, id) }] : []),
       { ayrac: true },
       { ad: 'Dönüşümü sıfırla', ik: 'rotate-ccw', is: () => duz({ yer: 'sifirla', sessiz: true }) }] },
     { ayrac: true },

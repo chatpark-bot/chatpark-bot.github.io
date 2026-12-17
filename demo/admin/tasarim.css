@@ -722,3 +722,8 @@ body.ayri-pencere #sayfa-panel .pn-izgara.tek .pn-m-sohbet > .pn-mod-govde { fle
   .cark-satir { grid-template-columns: 30px minmax(0, 1fr) 54px 30px; grid-template-areas: "renk ana ana sil" "renk tur tur sil" "renk ag sans sil"; }
   .cs-ag { gap: 4px; } .cs-ag input { width: 54px !important; flex: none; }
 }
+
+/* Stüdyo: kamera sürüklenirken kamera çerçevesinin yeri */
+.obs-kc-hedef { position: absolute; border: 2px dashed rgba(255,255,255,.7); border-radius: var(--r-s, 6px); background: rgba(255,255,255,.06); pointer-events: none; display: grid; place-items: center; z-index: 5; transition: background .12s, border-color .12s; }
+.obs-kc-hedef span { font-size: 11px; font-weight: 600; color: #fff; background: rgba(0,0,0,.6); padding: 3px 8px; border-radius: var(--r-s, 6px); text-align: center; max-width: 92%; }
+.obs-kc-hedef.ustunde { border-color: var(--kick, #53fc18); border-style: solid; background: rgba(var(--kick-rgb, 83,252,24), .18); }
